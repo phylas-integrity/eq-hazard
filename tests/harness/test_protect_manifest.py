@@ -188,6 +188,13 @@ BLOCKED = [
     "uv run python scripts/gate.py --status; rm phase_gates.json",
     "uv run python scripts/gate.py --status && echo x > phase_gates.json",
     "echo a\necho b > phase_gates.json",
+    "echo x >> docs/decisions/write_table.log",
+    "Set-Content -Path phase_gates.json -Value x",
+    "'x' | Out-File src\\eqhazard\\testing\\tolerances.py",
+    "Add-Content .claude\\settings.json 'x'",
+    "Remove-Item scripts\\gate.py",
+    "Copy-Item x docs\\decisions\\gates.md",
+    "[System.IO.File]::WriteAllText('phase_gates.json','x')",
 ]
 
 ALLOWED = [

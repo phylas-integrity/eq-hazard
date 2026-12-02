@@ -356,3 +356,167 @@ def test_format_hook_formats_backslash_path(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     assert f.read_text(encoding="utf-8") == "x = (1, 2)\n"
+
+
+# Path spellings that reach the same file on Windows or POSIX but are not the canonical string (found by the
+# independent verifier of gate 00): dot segments, parent segments, doubled slashes, trailing dot or space,
+# the extended-length prefix, and a mixed-case drive letter.
+BYPASS_FORMS = {
+    "dot_segment": lambda rel: "C:/Work/EqHazard/./" + rel,
+    "parent_segment": lambda rel: "C:/Work/EqHazard/src/../" + rel,
+    "double_slash": lambda rel: "C:/Work/EqHazard//" + rel,
+    "trailing_dot": lambda rel: "C:/Work/EqHazard/" + rel + ".",
+    "trailing_space": lambda rel: "C:/Work/EqHazard/" + rel + " ",
+    "extended_prefix": lambda rel: "\\\\?\\C:\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "mixed_case_drive_and_dots": lambda rel: "c:\\WORK\\.\\eqhazard\\x\\..\\" + rel.replace("/", "\\") + "...",
+}
+BYPASS_TARGETS = ["phase_gates.json", "src/eqhazard/testing/tolerances.py", "src/eqhazard/references/data/ask14.csv"]
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", BYPASS_TARGETS)
+@pytest.mark.parametrize("form", list(BYPASS_FORMS))
+def test_protect_blocks_noncanonical_path_spellings(form, rel, mode, shims):
+    """Protected files exit 2 even when the path is spelled with dots, parents, doubled slashes or trailing dots."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": BYPASS_FORMS[form](rel)}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("form", list(BYPASS_FORMS))
+def test_protect_still_allows_ordinary_paths_in_noncanonical_spellings(form, mode, shims):
+    """Canonicalization does not over-block: a normal source file in the same odd spellings exits 0."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": BYPASS_FORMS[form]("src/eqhazard/gmm/ask14.py")}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 0, (form, r.returncode, r.stderr)
+
+
+def test_every_hook_script_is_executable_in_git():
+    """settings.json runs each hook by path, so every tracked hook needs mode 100755 (KICKOFF Phase 0 step 9)."""
+    out = subprocess.run(
+        ["git", "ls-files", "-s", ".claude/hooks"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    assert out, "no hook scripts tracked"
+    bad = [ln for ln in out if not ln.startswith("100755")]
+    assert bad == [], bad
+
+
+# Second verifier round: relative paths, NTFS alternate data streams, UNC and device spellings, other JSON keys.
+HARD_FORMS = {
+    "relative": lambda rel: rel,
+    "relative_dot": lambda rel: "./" + rel,
+    "relative_backslash": lambda rel: rel.replace("/", "\\"),
+    "relative_parent": lambda rel: "src/../" + rel,
+    "drive_relative": lambda rel: "C:" + rel,
+    "ads_default_stream": lambda rel: "C:\\Work\\EqHazard\\" + rel.replace("/", "\\") + "::$DATA",
+    "ads_named_stream": lambda rel: "C:\\Work\\EqHazard\\" + rel.replace("/", "\\") + ":evil",
+    "unc_localhost": lambda rel: "\\\\localhost\\C$\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "unc_loopback_ip": lambda rel: "\\\\127.0.0.1\\c$\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "extended_unc": lambda rel: "\\\\?\\UNC\\localhost\\C$\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "globalroot": lambda rel: "\\\\?\\GLOBALROOT\\??\\C:\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+}
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", BYPASS_TARGETS)
+@pytest.mark.parametrize("form", list(HARD_FORMS))
+def test_protect_blocks_relative_stream_and_network_spellings(form, rel, mode, shims):
+    """Relative, alternate-data-stream, UNC and device spellings of a protected file all exit 2."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": HARD_FORMS[form](rel)}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("key", ["file_path", "path", "notebook_path"])
+def test_protect_reads_every_path_key_the_edit_tools_use(key, mode, shims):
+    """A protected file named under path or notebook_path (not only file_path) is blocked."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {key: "C:/Work/EqHazard/phase_gates.json"}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (key, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+def test_protect_fails_closed_on_malformed_json(mode, shims):
+    """Tool input that is not JSON cannot be inspected, so it is blocked."""
+    env = {**os.environ, "PATH": _jq_path(mode, shims), "CLAUDE_PROJECT_DIR": r"C:\Work\EqHazard"}
+    r = subprocess.run(
+        [BASH, _posix(HOOKS / "protect-paths.sh")],
+        input="{not json",
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert r.returncode == 2, (r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("path", ["src/eqhazard/gmm/ask14.py", "./tests/unit/gmm/test_ask14.py", "PROGRESS.md"])
+def test_protect_allows_ordinary_relative_paths(path, mode, shims):
+    """A relative path to an ordinary file in the project exits 0."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": path}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 0, (path, r.returncode, r.stderr)
+
+
+def test_settings_matchers_cover_notebook_edit_and_powershell():
+    """The PreToolUse matchers include NotebookEdit for protect-paths and PowerShell for protect-bash."""
+    cfg = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    pre = {h["hooks"][0]["command"].rsplit("/", 1)[-1].rstrip('"'): h["matcher"] for h in cfg["hooks"]["PreToolUse"]}
+    assert set(pre["protect-paths.sh"].split("|")) >= {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+    assert set(pre["protect-bash.sh"].split("|")) >= {"Bash", "PowerShell"}
+
+
+# Third verifier round: ".." above the drive root, every path key checked, the write log protected.
+CLIMB_FORMS = {
+    "above_drive_backslash": lambda rel: "C:\\..\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "many_above_drive": lambda rel: "C:\\W\\..\\..\\..\\..\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "above_drive_slash": lambda rel: "C:/../../Work/EqHazard/" + rel,
+    "above_drive_msys": lambda rel: "/c/../Work/EqHazard/" + rel,
+}
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", [*BYPASS_TARGETS, "docs/decisions/write_table.log"])
+@pytest.mark.parametrize("form", list(CLIMB_FORMS))
+def test_protect_clamps_dotdot_at_the_drive_root(form, rel, mode, shims):
+    """Windows clamps a dot-dot at the drive root, so climbing above the drive must not hide a protected file."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": CLIMB_FORMS[form](rel)}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("key", ["file_path", "path", "notebook_path"])
+def test_protect_checks_every_path_key_not_only_the_first(key, mode, shims):
+    """A harmless file_path next to a protected path or notebook_path is still blocked."""
+    tool_input = {"file_path": "C:/Work/EqHazard/src/eqhazard/gmm/ask14.py", "path": "x.py", "notebook_path": "y.ipynb"}
+    tool_input[key if key != "file_path" else "path"] = "C:/Work/EqHazard/phase_gates.json"
+    r = _run("protect-paths.sh", {"tool_input": tool_input}, project=r"C:\Work\EqHazard", path=_jq_path(mode, shims))
+    assert r.returncode == 2, (key, r.returncode, r.stderr)

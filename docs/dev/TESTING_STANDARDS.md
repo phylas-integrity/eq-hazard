@@ -35,7 +35,7 @@ Walk all subclasses of the abstract interfaces in eqhazard. Assert: (a) a class 
 import jax.numpy as jnp
 import pytest
 from eqhazard.im.sdof import sdof_response
-from eqhazard.testing.motions import harmonic_motion
+from eqhazard.testing.motions import harmonic
 from eqhazard.testing.tolerances import assert_roundoff
 
 
@@ -43,7 +43,7 @@ from eqhazard.testing.tolerances import assert_roundoff
 @pytest.mark.parametrize("period", [0.2, 1.0, 3.0])
 def test_nigam_jennings_harmonic_steady_state(period):
     """Nigam-Jennings recurrence (1969) reproduces the closed-form steady-state amplitude of a damped SDOF."""
-    motion, _ = harmonic_motion(freq_hz=2.0, amplitude=1.0, dt=0.005, duration=40.0)
+    motion = harmonic(frequency=2.0, amplitude=1.0, dt=0.005, n=8000)
     resp = sdof_response(motion, periods=jnp.array([period]), damping=0.05)
     wn, w, z = 2 * jnp.pi / period, 2 * jnp.pi * 2.0, 0.05
     amp = 1.0 / jnp.sqrt((wn**2 - w**2) ** 2 + (2 * z * wn * w) ** 2)

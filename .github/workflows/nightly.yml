@@ -25,6 +25,18 @@ jobs:
           name: coverage
           path: coverage.xml
 
+  mutation:
+    if: github.event.schedule == '0 3 * * 0' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+      - run: uv sync --frozen
+      - name: Weekly mutmut on the tolerance helpers (grows with each phase: IMs, GMM terms, PSHA integrals)
+        run: uv run mutmut run --paths-to-mutate src/eqhazard/testing/tolerances.py
+
   # OpenQuake (AGPL-3.0) runs only as an external oracle in Docker, pinned by image digest (docs/decisions/deps.md).
   # The job may fail only when the digest is UNSET or the image cannot be pulled; that case is logged and the job
   # still reports success. Any other failure (a test difference, a missing script) fails the job.

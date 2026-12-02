@@ -18,8 +18,8 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fbda71fd0ede3a8e6990504b12f3003a7cb2a5d472ac853069e387a624bd0995` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cf0bac30f22f7e78e8707102b55b2d60a52d794c768a0a480afd9d76eea3af95` |
-| `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `bfd952d01676419ea623af847f8212017410f03a44734ce6f9a8b3281e2118b4` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `aeca07ab09024669fad10f25e735a38221b6252ea5a3cf745e1250c30eb23baa` |
+| `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `616c377d06c6735e8bd78ca6849e3d4f68136fdddc9b2272aa4f085ae097801c` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
 | `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a12fd570b5b0786eaf274af4fa01bcd22fc29339cfd070f8ed05e52aadf5afc7` |
 | `tests/harness/test_regen_golden.py` | `tests/harness/test_regen_golden.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `69046af46ed7554a94895e948909fc4a7fed3952edd30eed394c69b734d84813` |
@@ -27,15 +27,15 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/test_wheel.py` | `tests/harness/test_wheel.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `90c05b2a0e418be6af5fdadcc0d1f2636999fbe76b2d74c2ae73445d5bc03209` |
 | `tests/unit/testing/test_tolerances.py` | `tests/unit/testing/test_tolerances.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `9c4611f7c757f2698139c4ba4800750401b4523d30606b179aac0263eefb2493` |
 | `tests/unit/testing/test_jaxprs.py` | `tests/unit/testing/test_jaxprs.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `e0c2e3e8458536274534f3266936e8b704a54258d948777f8e58b749ea7da05f` |
-| `.pre-commit-config.yaml` | `.pre-commit-config.yaml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `9c0cd4aa4fb924dfdbc0281772bea3482bfc240c892245b3826b26f3e18f253c` |
-| `.gitattributes` | `.gitattributes` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cb7c0f574b2629642474410ddc736787f39be09837213aa2da1c5a433276e15b` |
-| `.python-version` | `.python-version` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a7b9da5e355ce2ea4508cc53756849f44c960d87a38e5a76d0c734d7512c5371` |
+| `.pre-commit-config.yaml` | `.pre-commit-config.yaml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `4c3c427e2d376f9809df2266dd9435a23f6ecf3187716903b31190f7638ebfb4` |
+| `.gitattributes` | `.gitattributes` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `da0523dfd3c5b7ff875df97e19706aa71b46e5cb0e7427bc509faee725bea7c2` |
+| `.python-version` | `.python-version` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398` |
 | `docs/conf.py` | `docs/conf.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `897ff8ed55909d01530c2d4c2e86f3298c79dd74376f48979e598768033b214d` |
 | `docs/dev/PROGRESS_TEMPLATE.md` | `docs/dev/PROGRESS_TEMPLATE.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `1ab44386a7c8f6732a60ddfa3e0e7f1c96edfb6676ec63bb699ade47a3f04eaa` |
 | `docs/dev/CODING_STANDARDS.md` | `docs/dev/CODING_STANDARDS.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a1039d5bc54cc1d507ed57bc776ba93979857f5d25b0653666d04d2113827791` |
-| `docs/dev/TESTING_STANDARDS.md` | `docs/dev/TESTING_STANDARDS.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `8e6a20a1be201c0c7f0101c93a7665cc0cebe1ea31d245f0df6d43980530808d` |
+| `docs/dev/TESTING_STANDARDS.md` | `docs/dev/TESTING_STANDARDS.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `d04fef2236a3770e2d54d9ae3ea439df934ba61c47890acfc2df956985e6258a` |
 | `.github/workflows/fast.yml` | `.github/workflows/fast.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `610c1b40fe57cb766a01ba523820d2551486671fa0d77787cb0cd34cb5dccc13` |
-| `.github/workflows/nightly.yml` | `.github/workflows/nightly.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `1f20053c193366128422a92a9fa0b1489e13b797d695a8a51dd1fed1eb2d7f8f` |
+| `.github/workflows/nightly.yml` | `.github/workflows/nightly.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0f96e615aea1dc789868b062e58352e2d3cb004b173f45ff1738a0967861a9b8` |
 | `.github/workflows/docs.yml` | `.github/workflows/docs.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `dbfed5e9d8a4f14f8c2ca2f0852a96b17c99890c44d92467efc65ca6103b85a9` |
 
 ## Hand edits to imported files (assumptions fixed in eq-hazard, harness logic unchanged)
@@ -76,4 +76,57 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
   not the anaconda copy (0.6.12).
 - The 10 DOIs in `licensing.md` and the theory stubs were checked against Crossref (title and year match the cited
   paper); this verifies bibliographic identity only, not any equation or coefficient.
+- `.gitattributes`: `* text=auto` became `* text=auto eol=lf`. With `core.autocrlf=true` on Windows a fresh clone
+  checked out `.yml`, `.yaml`, `.python-version` and `.gitattributes` with CRLF, so the raw-byte sha256 values in this
+  file did not match (found by P00-C01, `init.sh` on a fresh clone, which runs `test_harness_import`).
+- `tests/harness/test_init.py`: the fresh clone removes its `origin` remote after cloning, because a clone always
+  has one and P00-C13 requires that the working repo has no remote. The remote test itself is unchanged.
+
+## Changes after the first independent verification of gate 00 (verifier verdict FAIL, three blockers)
+
+- `.claude/hooks/protect-paths.sh`: A12 matched only the canonical spelling of a path. The verifier showed these all
+  exited 0: `./` segments, `src/../`, `//`, a trailing dot, a trailing space, the `\?\` extended prefix.
+  Paths are now canonicalized (collapse `.`, `..` and `//`; strip trailing dots and spaces per component; strip
+  `\?\`) before matching. New tests: `test_protect_blocks_noncanonical_path_spellings` (7 spellings x 3 targets x
+  real and CR jq) and `test_protect_still_allows_ordinary_paths_in_noncanonical_spellings`.
+  Known limits, not fixed: 8.3 short names, symlinks and junctions. `protect_manifest.py --check` does not cover
+  `phase_gates.json`, `references/data/` or goldens (they change legitimately), so for those the hook plus the
+  `test_tables.py` hash check are the controls.
+- `.claude/hooks/protect-bash.sh`: mode was 100644 in git, so `settings.json` could not run it on Linux. Now 100755;
+  new test `test_every_hook_script_is_executable_in_git`.
+- `.github/workflows/nightly.yml`: the weekly `mutation` job (mutmut on the tolerance helpers, Sunday cron) from
+  cfdlab was dropped when the oracle job was added; Appendix H says to add the oracle job, not replace. Restored.
+- `docs/dev/TESTING_STANDARDS.md`: the example now calls `harmonic(...)`, the real function.
+
+## Changes after the second independent verification of gate 00 (verdict FAIL, three blockers)
+
+- `.claude/hooks/protect-paths.sh` (regression found by the verifier): the first canonicalization always prefixed
+  `/`, so a relative `file_path` such as `phase_gates.json` matched nothing. Relative paths are now resolved against
+  the project directory. Windows spellings that really write the file were also open: NTFS alternate data streams
+  (`file::$DATA`, `file:stream`), drive-relative `C:file`, `\localhost\C$\...`, `\127.0.0.1\c$\...`,
+  `\?\UNC\...` and `\?\GLOBALROOT\??\C:\...`. These are blocked outright (fail closed) because no legitimate edit
+  uses them; a `:` anywhere after the drive letter blocks. The hook also reads `path` and `notebook_path`, and a tool
+  input that is not a JSON object is blocked. The first attempt exited inside a command substitution (the deny
+  printed but exit status stayed 0); found by probing each spelling, fixed with `|| exit 2` after each `norm` call.
+- `.claude/settings.json`: the protect-paths matcher now includes `NotebookEdit`; the protect-bash matcher now
+  includes `PowerShell` (this machine's second shell). `protect-bash.sh` gained the PowerShell write verbs
+  (`Set-Content`, `Add-Content`, `Out-File`, `New-Item`, `Remove-Item`, `Copy-Item`, `Move-Item`, `Rename-Item`,
+  `[IO.File]`, `WriteAll`). New tests for all of these.
+- `tests/harness/test_tables.py` (`check_tables`): P00-C15 now also flags a nested file under `data/`, any stray file
+  under `references/` other than `registry.toml` and `__init__.py`, and a registry `data` path that is not directly
+  `data/<name>`. `reference()` loads any path under `references/`, so those were routes around `write_table.py`.
+- Known limits that remain, by design or cost: 8.3 short names, symlinks and junctions; `protect-bash.sh` is a
+  heuristic (a `python -c` write whose code contains `;` can slip past it; `protect_manifest.py --check` is the
+  control for human-owned files); `phase_gates.json`, `references/data/` and goldens change legitimately so the
+  manifest does not pin them; a user-created `.claude/settings.local.json` is outside the manifest;
+  `write_table.py` writes the table before the registry (a failure between them leaves a stray file that
+  `test_tables` catches).
+
+## Changes after the third independent verification of gate 00 (verdict FAIL, three blockers)
+
+- `protect-paths.sh`: `..` above the drive root is clamped like Windows (`C:\..\Users\x` is `C:\Users\x`); the first version treated the drive letter as an ordinary component and `..` removed it, so the path no longer matched.
+  Every path key (`file_path`, `path`, `notebook_path`) is now checked, not only the first non-null one. `docs/decisions/write_table.log` is protected from Edit and Write (the `write_table.py` last-line check relied on it).
+- `check_tables` (P00-C15): file names in `data/` and registry `data` paths must match `[A-Za-z0-9_][A-Za-z0-9_.-]*\.csv` (this rejects dotfiles, backslashes, `..`, NTFS streams and sub-directories); dotfiles are scanned instead of skipped; two registry entries sharing one data path are flagged. `reference()` still loads any path under `references/`; the check, not the loader, is the control.
+- `docs/dev/PROGRESS_TEMPLATE.md` (imported): `levels_or_n` and a `Session cost` line were added as A20 requires; this edit was missing from the list above.
+- Not fixed, by cost: symlink routes could not be tested (the account lacks the privilege to create them).
 

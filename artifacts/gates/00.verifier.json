@@ -1,0 +1,7 @@
+{
+ "phase": "00",
+ "verdict": "FAIL",
+ "note": "protect-paths: C:\\..\\Users\\visha\\eq-hazard\\phase_gates.json exits 0 (canon pops drive); P00-C15: data/.x.csv dotfile and registry data='data/..\\..\\gmm\\x.csv' load via reference() and pass check_tables",
+ "sha": "28e66cf59d1b0186b04701e96703a1cfda214b83",
+ "time": "2026-12-02T21:19:41.921579+00:00"
+}

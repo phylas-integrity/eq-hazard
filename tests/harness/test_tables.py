@@ -7,6 +7,7 @@ tree, that every table file has a registry sha256 and a matching last line in wr
 
 import hashlib
 import pathlib
+import re
 import subprocess
 import sys
 import tomllib
@@ -77,6 +78,9 @@ def _registry_entries(node, prefix=""):
             yield from _registry_entries(v, prefix + k + ".")
 
 
+TABLE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.csv")
+
+
 def check_tables(root: pathlib.Path) -> list[str]:
     """Return a list of problems with the tables under ``root``; empty means consistent."""
     problems: list[str] = []
@@ -85,7 +89,15 @@ def check_tables(root: pathlib.Path) -> list[str]:
     by_data = {e["data"]: (k, e) for k, e in _registry_entries(reg)}
     log = root / LOG
     lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
-    for f in sorted(p for p in data.iterdir() if p.is_file() and not p.name.startswith(".")):
+    # git does not track an empty directory, so a fresh clone has no data/ at all: that means zero tables.
+    present = data.rglob("*") if data.is_dir() else ()
+    for f in sorted(p for p in present if p.is_file()):
+        if f.parent != data:
+            problems.append(f"{f.relative_to(data).as_posix()}: nested file; tables live directly in data/")
+            continue
+        if not TABLE_NAME.fullmatch(f.name):
+            problems.append(f"{f.name}: table file names must match {TABLE_NAME.pattern}")
+            continue
         rel = f"data/{f.name}"
         digest = sha(f)
         if rel not in by_data:
@@ -99,6 +111,26 @@ def check_tables(root: pathlib.Path) -> list[str]:
             problems.append(f"{f.name}: no line for {key} in write_table.log")
         elif len(mine[-1]) < 3 or mine[-1][2] != digest:
             problems.append(f"{f.name}: last write_table.log line for {key} does not carry sha256 {digest}")
+    entries = list(_registry_entries(reg))
+    seen_paths: dict[str, str] = {}
+    for key, entry in entries:
+        if "data" in entry:
+            if entry["data"] in seen_paths:
+                problems.append(f"registry entries {seen_paths[entry['data']]} and {key} share {entry['data']!r}")
+            seen_paths[entry["data"]] = key
+    # reference() loads any path under references/, so every registry data path must be data/<name> and no other
+    # file may sit under references/ (a stray CSV named by a registry entry would bypass the write path).
+    problems.extend(
+        f"registry data path {rel!r} is not data/<plain name>.csv"
+        for rel in by_data
+        if not re.fullmatch("data/" + TABLE_NAME.pattern, rel)
+    )
+    refdir = root / REF
+    for f in sorted(p for p in refdir.rglob("*") if p.is_file()):
+        parts = f.relative_to(refdir).parts
+        if parts[0] in ("data", "__pycache__") or parts in (("registry.toml",), ("__init__.py",)):
+            continue
+        problems.append(f"{f.relative_to(refdir).as_posix()}: stray file under references/")
     return problems
 
 
@@ -263,3 +295,48 @@ def test_unknown_registry_key_is_refused_before_writing(repo):
     assert r.returncode == 1
     assert "no [nokey] section" in r.stderr
     assert list((repo / REF / "data").iterdir()) == []
+
+
+def test_missing_data_directory_means_no_tables(tmp_path):
+    """A fresh clone has no references/data/ (git drops empty directories); that is zero tables, not an error."""
+    (tmp_path / REF).mkdir(parents=True)
+    (tmp_path / REF / "registry.toml").write_text("[k]" + chr(10) + 'status = "UNVERIFIED"' + chr(10), encoding="utf-8")
+    assert not (tmp_path / REF / "data").exists()
+    assert check_tables(tmp_path) == []
+
+
+def test_nested_stray_and_offpath_tables_are_flagged(tmp_path):
+    """The write path is single: nested files, stray CSVs under references/ and off-path registry entries fail."""
+    ref = tmp_path / REF
+    (ref / "data" / "sub").mkdir(parents=True)
+    (ref / "registry.toml").write_text("[k]" + chr(10) + 'status = "UNVERIFIED"' + chr(10), encoding="utf-8")
+    assert check_tables(tmp_path) == []
+    (ref / "data" / "sub" / "ask14.csv").write_text("1,2" + chr(10), encoding="utf-8")
+    assert any("nested file" in p for p in check_tables(tmp_path))
+    (ref / "data" / "sub" / "ask14.csv").unlink()
+    (ref / "stray.csv").write_text("1,2" + chr(10), encoding="utf-8")
+    (ref / "registry.toml").write_text(
+        "[k]" + chr(10) + 'status = "VERIFIED"' + chr(10) + 'data = "stray.csv"' + chr(10), encoding="utf-8"
+    )
+    problems = check_tables(tmp_path)
+    assert any("stray file under references/" in p for p in problems)
+    assert any("is not data/<plain name>.csv" in p for p in problems)
+
+
+def test_dotfile_backslash_stream_and_alias_routes_are_flagged(tmp_path):
+    """Dotfiles, backslash or dot-dot registry paths, NTFS streams and two entries sharing a file all fail."""
+    ref = tmp_path / REF
+    (ref / "data").mkdir(parents=True)
+    reg = ref / "registry.toml"
+    (ref / "data" / ".evil.csv").write_text("1,2" + chr(10), encoding="utf-8")
+    reg.write_text("[k]" + chr(10) + 'data = "data/.evil.csv"' + chr(10), encoding="utf-8")
+    assert any("table file names must match" in p for p in check_tables(tmp_path))
+    (ref / "data" / ".evil.csv").unlink()
+    for bad in ("data/..\\\\gmm\\\\evil.csv", "data/good.csv:s", "data/../x.csv", "data/sub/x.csv"):
+        reg.write_text("[k]" + chr(10) + f'data = "{bad}"' + chr(10), encoding="utf-8")
+        assert any("is not data/<plain name>.csv" in p for p in check_tables(tmp_path)), bad
+    reg.write_text(
+        "[a]" + chr(10) + 'data = "data/t.csv"' + chr(10) + "[b]" + chr(10) + 'data = "data/t.csv"' + chr(10),
+        encoding="utf-8",
+    )
+    assert any("share" in p for p in check_tables(tmp_path))
