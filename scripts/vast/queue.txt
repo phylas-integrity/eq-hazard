@@ -1,0 +1,8 @@
+# GPU criterion queue read by scripts/vast/run_queue.sh (KICKOFF Appendix H).
+# One criterion per line: <phase id> <criterion id> <pytest arguments>
+#   phase id        two-digit phase, names the output artifacts/vast/<phase>.json
+#   criterion id    the Pxx-Cyy id from phase_gates.json, recorded in the result
+#   pytest args     everything after the criterion id is passed to `pytest -m gpu` (paths, -k expressions)
+# Lines starting with # and blank lines are ignored. Each line runs twice with deterministic XLA flags;
+# both runs must pass. Example (do not uncomment until the criterion exists):
+# 05 P05-C07 tests/verification/gmm/test_gpu_batch.py -k gpu

@@ -1,0 +1,647 @@
+{
+ "schema": 1,
+ "phases": [
+  {
+   "id": "00",
+   "title": "Scaffolding and harness (cfdlab import)",
+   "depends_on": [],
+   "criteria": [
+    {
+     "id": "P00-C01",
+     "desc": "init.sh exits 0 on a fresh clone",
+     "test": "tests/harness/test_init.py"
+    },
+    {
+     "id": "P00-C02",
+     "desc": "guard_tests.py --self-test passes all detectors",
+     "test": "tests/harness/test_guard_selftest.py"
+    },
+    {
+     "id": "P00-C03",
+     "desc": "jaxtyping pytest hook raises on a wrong-shape call into eqhazard",
+     "test": "tests/harness/test_jaxtyping_hook.py"
+    },
+    {
+     "id": "P00-C04",
+     "desc": "reference() raises on UNVERIFIED, CONFLICT, missing quote, nan value, sha mismatch; shipped registry is all seed state",
+     "test": "tests/harness/test_provenance.py"
+    },
+    {
+     "id": "P00-C05",
+     "desc": "protect-paths hook exits 2 for gate files, tolerances.py, tolerances.md, gates.md, coefficient tables, goldens, data_external, harness files, in all path forms",
+     "test": "tests/harness/test_hooks.py -k protect"
+    },
+    {
+     "id": "P00-C06",
+     "desc": "stop-gate hook exits 2 on a dirty tree, a red fast tier and a license-gate finding",
+     "test": "tests/harness/test_hooks.py -k stop"
+    },
+    {
+     "id": "P00-C07",
+     "desc": "tolerance helpers: exact orders pass, wrong orders fail, plateau exclusion, Taylor slopes, statistical SE checks, logging",
+     "test": "tests/unit/testing/test_tolerances.py"
+    },
+    {
+     "id": "P00-C08",
+     "desc": "gate.py init/check/verdict/mark/block/ingest refuse invalid transitions; oracle and licensed_data envs are deferred",
+     "test": "tests/harness/test_gate_script.py"
+    },
+    {
+     "id": "P00-C09",
+     "desc": "interfaces import; abstract classes cannot be instantiated; class hierarchy test passes",
+     "test": "tests/unit/core"
+    },
+    {
+     "id": "P00-C10",
+     "desc": "every file imported from cfdlab is recorded in docs/decisions/harness.md with source SHA and matching sha256",
+     "test": "tests/harness/test_harness_import.py"
+    },
+    {
+     "id": "P00-C11",
+     "desc": "docs build with -W",
+     "test": "tests/harness/test_docs_build.py"
+    },
+    {
+     "id": "P00-C12",
+     "desc": "license gate: no GPL, AGPL or LGPL package in the default dependency closure; self-test detects an injected AGPL package; src/eqhazard imports neither pygmm nor openquake",
+     "test": "tests/harness/test_license_gate.py"
+    },
+    {
+     "id": "P00-C13",
+     "desc": "no commit message in git log carries a trailer (Co-Authored-By, Generated with, session links); no git remote is configured",
+     "test": "tests/harness/test_commit_messages.py"
+    },
+    {
+     "id": "P00-C14",
+     "desc": "export_public.sh on a throwaway clone excludes .claude/, CLAUDE.md, data_external/ and non-gate artifacts, writes one trailer-free snapshot commit, and never pushes",
+     "test": "tests/harness/test_export_public.py"
+    },
+    {
+     "id": "P00-C15",
+     "desc": "every coefficient table has a registry sha256 and a matching last line in write_table.log; write_table.py --compare reports every differing cell",
+     "test": "tests/harness/test_tables.py"
+    },
+    {
+     "id": "P00-C16",
+     "desc": "protect_manifest.py --check fails when any human-owned file is modified; protect-bash.sh exits 2 on write commands that target protected paths and 0 on the allowed gate, write_table and regen_golden commands",
+     "test": "tests/harness/test_protect_manifest.py"
+    }
+   ]
+  },
+  {
+   "id": "01",
+   "title": "Ground motions, I/O and provenance",
+   "depends_on": [
+    "00"
+   ],
+   "criteria": [
+    {
+     "id": "P01-C01",
+     "desc": "Motion is a valid pytree through jit, vmap and grad; mask and n_valid respected; invalid static config raises",
+     "test": "tests/unit/motion"
+    },
+    {
+     "id": "P01-C02",
+     "desc": "Provenance propagates through every registered transform; mixed suites report the mix; Provenance is never constructed outside readers and generators",
+     "test": "tests/invariants/test_generated_invariants.py -k provenance"
+    },
+    {
+     "id": "P01-C03",
+     "desc": "Readers for PEER AT2, COSMOS V1/V2, two-column text parse hand-written fixtures exactly (values, dt, units, metadata)",
+     "test": "tests/unit/io"
+    },
+    {
+     "id": "P01-C04",
+     "desc": "HDF5 writer and reader round-trip every Motion and MotionSuite field losslessly, including provenance and config hash",
+     "test": "tests/unit/io/test_hdf5.py"
+    },
+    {
+     "id": "P01-C05",
+     "desc": "Baseline correction removes polynomial trends of degree <= k to round-off and leaves zero-mean band-limited signals unchanged to round-off",
+     "test": "tests/verification/motion/test_baseline.py"
+    },
+    {
+     "id": "P01-C06",
+     "desc": "Resampling of band-limited signals: error below the filter's design stopband bound, measured over 3 rates; rotation by theta then -theta is the identity to round-off",
+     "test": "tests/verification/motion/test_resample_rotate.py"
+    },
+    {
+     "id": "P01-C07",
+     "desc": "Unit conversions only through core/units.py; g conversion uses the standard_gravity key",
+     "test": "tests/unit/core/test_units.py",
+     "reference_keys": [
+      "standard_gravity"
+     ]
+    },
+    {
+     "id": "P01-C08",
+     "desc": "IIR bandpass filter: frequency response matches the analytic Butterworth magnitude to round-off at 50 frequencies; zero-phase option has zero phase",
+     "test": "tests/verification/motion/test_filters.py"
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "title": "Intensity measures",
+   "depends_on": [
+    "01"
+   ],
+   "criteria": [
+    {
+     "id": "P02-C01",
+     "desc": "Exact piecewise-linear SDOF recurrence matches closed-form harmonic and impulse responses to round-off at damping 0, 0.02, 0.05, 0.2",
+     "test": "tests/verification/im/test_sdof_closed_form.py",
+     "reference_keys": [
+      "nigam_jennings1969"
+     ]
+    },
+    {
+     "id": "P02-C02",
+     "desc": "Recurrence is exact for piecewise-linear input under dt refinement with linear interpolation; Newmark average acceleration converges to it at observed order 2 over >= 3 levels",
+     "test": "tests/verification/im/test_recurrence_exactness.py",
+     "reference_keys": [
+      "nigam_jennings1969",
+      "newmark1959"
+     ]
+    },
+    {
+     "id": "P02-C03",
+     "desc": "NumPy and JAX response spectra agree to round-off; jit, eager and vmap agree; one trace per shape",
+     "test": "tests/unit/im"
+    },
+    {
+     "id": "P02-C04",
+     "desc": "Reverse-mode gradients of the JAX response spectrum with respect to input acceleration: Taylor slopes 1 and 2, check_grads order 1, float64",
+     "test": "tests/ad/test_response_spectrum_ad.py"
+    },
+    {
+     "id": "P02-C05",
+     "desc": "RotD50 and RotD100 are invariant under rotation of the pair; RotD100 >= RotD50; both equal single-component Sa for linearly polarized motion",
+     "test": "tests/invariants/test_generated_invariants.py -k rotd",
+     "reference_keys": [
+      "boore2010_rotd"
+     ]
+    },
+    {
+     "id": "P02-C06",
+     "desc": "PGA, PGV, PGD, Arias intensity, D5-75, D5-95, CAV and Sa_avg are exact on analytic fixtures",
+     "test": "tests/verification/im/test_scalar_ims.py",
+     "reference_keys": [
+      "arias1970",
+      "trifunac_brady1975"
+     ]
+    },
+    {
+     "id": "P02-C07",
+     "desc": "Amplitude linearity, time-shift invariance and Parseval invariants hold for every registered IM",
+     "test": "tests/invariants/test_generated_invariants.py -k \"linearity or shift or parseval\""
+    },
+    {
+     "id": "P02-C08",
+     "desc": "Konno-Ohmachi smoothing matches the defining window on analytic spectra; FAS normalization documented and Parseval-consistent",
+     "test": "tests/verification/im/test_fourier.py",
+     "reference_keys": [
+      "konno_ohmachi1998"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "title": "Ground-motion models",
+   "depends_on": [
+    "02"
+   ],
+   "criteria": [
+    {
+     "id": "P03-C01",
+     "desc": "ASK14, BSSA14, CB14, CY14 and I14 implemented term by term; coefficients loaded only from VERIFIED sha256-checked tables",
+     "test": "tests/unit/gmm",
+     "reference_keys": [
+      "ask14",
+      "bssa14",
+      "cb14",
+      "cy14",
+      "i14"
+     ]
+    },
+    {
+     "id": "P03-C02",
+     "desc": "Each GMM reproduces the developers' published check values",
+     "test": "tests/validation/gmm/test_developer_checks.py",
+     "reference_keys": [
+      "ngaw2_developer_checks"
+     ]
+    },
+    {
+     "id": "P03-C03",
+     "desc": "Agreement with pygmm (MIT oracle) over the scenario grid M 5-8, Rrup 1-200 km, Vs30 270 and 760 m/s, PGA and 0.2, 1, 3 s; every difference logged with magnitude and explained (gates.md rule 4)",
+     "test": "tests/validation/gmm/test_pygmm_oracle.py"
+    },
+    {
+     "id": "P03-C04",
+     "desc": "Agreement with OpenQuake hazardlib run in Docker over the same grid",
+     "test": "tests/validation/gmm/test_openquake_oracle.py",
+     "env": "oracle"
+    },
+    {
+     "id": "P03-C05",
+     "desc": "Sigma positive and sigma^2 = tau^2 + phi^2 to round-off; out-of-range static inputs raise",
+     "test": "tests/invariants/test_generated_invariants.py -k sigma"
+    },
+    {
+     "id": "P03-C06",
+     "desc": "Baker-Jayaram 2008 correlation: symmetric, unit diagonal, positive semidefinite on a 100-period grid",
+     "test": "tests/verification/gmm/test_bj08.py",
+     "reference_keys": [
+      "baker_jayaram2008"
+     ]
+    },
+    {
+     "id": "P03-C07",
+     "desc": "Gradients of mean_ln with respect to M, Rrup and Vs30 pass Taylor tests away from declared non-smooth points; undeclared AD modes raise",
+     "test": "tests/ad/test_gmm_ad.py"
+    },
+    {
+     "id": "P03-C08",
+     "desc": "GMM logic tree: weights validated, mixture mean and variance equal the analytic mixture moments",
+     "test": "tests/unit/gmm/test_logic_tree.py"
+    },
+    {
+     "id": "P03-C09",
+     "desc": "Unknown-input estimation (Ztor, width, Rx, Ry0, z1.0, z2.5) follows the cited relations and is recorded in output metadata",
+     "test": "tests/unit/gmm/test_inputs.py",
+     "reference_keys": [
+      "kaklamanos2011"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "title": "Sources, rupture geometry and distances",
+   "depends_on": [
+    "01"
+   ],
+   "criteria": [
+    {
+     "id": "P04-C01",
+     "desc": "Rrup, Rjb, Rx and Ry0 exact on hand-solvable planar geometries; distance-ordering invariants hold over Hypothesis ruptures",
+     "test": "tests/verification/source/test_distances.py",
+     "reference_keys": [
+      "kaklamanos2011"
+     ]
+    },
+    {
+     "id": "P04-C02",
+     "desc": "Magnitude scaling relations reproduce the published regressions",
+     "test": "tests/validation/source/test_msr.py",
+     "reference_keys": [
+      "wells_coppersmith1994",
+      "leonard2010"
+     ]
+    },
+    {
+     "id": "P04-C03",
+     "desc": "Truncated Gutenberg-Richter normalization and moment rate exact; Youngs-Coppersmith characteristic MFD exact against its derivation",
+     "test": "tests/verification/source/test_mfd.py",
+     "reference_keys": [
+      "youngs_coppersmith1985",
+      "hanks_kanamori1979"
+     ]
+    },
+    {
+     "id": "P04-C04",
+     "desc": "Rupture floating: count, area conservation, containment within the fault, static capacity with mask",
+     "test": "tests/invariants/test_generated_invariants.py -k rupture"
+    },
+    {
+     "id": "P04-C05",
+     "desc": "Area-source discretization: hazard at a test site converges at an observed order over >= 3 refinements",
+     "test": "tests/verification/source/test_area_discretization.py"
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "title": "Probabilistic seismic hazard analysis",
+   "depends_on": [
+    "03",
+    "04"
+   ],
+   "criteria": [
+    {
+     "id": "P05-C01",
+     "desc": "Single point source, single magnitude, lognormal GMM: hazard equals the closed form to round-off",
+     "test": "tests/verification/psha/test_closed_form.py",
+     "reference_keys": [
+      "cornell1968_closed_form"
+     ]
+    },
+    {
+     "id": "P05-C02",
+     "desc": "Hazard integral converges at the observed order of the magnitude and epsilon quadratures over >= 3 levels",
+     "test": "tests/verification/psha/test_integration_order.py"
+    },
+    {
+     "id": "P05-C03",
+     "desc": "PEER PSHA verification Set 1 cases within the report's tolerances",
+     "test": "tests/validation/psha/test_peer_set1.py",
+     "reference_keys": [
+      "thomas2010_peer_psha"
+     ]
+    },
+    {
+     "id": "P05-C04",
+     "desc": "PEER 2018 PSHA verification cases within the report's tolerances",
+     "test": "tests/validation/psha/test_peer_2018.py",
+     "reference_keys": [
+      "hale2018_peer_psha"
+     ]
+    },
+    {
+     "id": "P05-C05",
+     "desc": "Hazard curves for three toy source models agree with OpenQuake run in Docker",
+     "test": "tests/validation/psha/test_openquake_oracle.py",
+     "env": "oracle"
+    },
+    {
+     "id": "P05-C06",
+     "desc": "Hazard monotone, deaggregation normalized, Poisson consistency and logic-tree mean invariants hold",
+     "test": "tests/invariants/test_generated_invariants.py -k \"hazard or deagg or poisson or logic_tree\""
+    },
+    {
+     "id": "P05-C07",
+     "desc": "UHS by log-log interpolation is monotone in return period and exact on piecewise power-law curves",
+     "test": "tests/unit/psha/test_uhs.py"
+    },
+    {
+     "id": "P05-C08",
+     "desc": "Gradients of exceedance rate with respect to GR a and b, Mmax, GMM sigma scale and Vs30 pass Taylor and dot-product tests",
+     "test": "tests/ad/test_hazard_ad.py"
+    },
+    {
+     "id": "P05-C09",
+     "desc": "Epsilon truncation equals the renormalized closed form in the single-source case",
+     "test": "tests/verification/psha/test_truncation.py",
+     "reference_keys": [
+      "cornell1968_closed_form"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "title": "Target spectra",
+   "depends_on": [
+    "05"
+   ],
+   "criteria": [
+    {
+     "id": "P06-C01",
+     "desc": "CMS equals the conditioning value at T*; conditional sigma is zero at T*; CS covariance is positive semidefinite",
+     "test": "tests/invariants/test_generated_invariants.py -k \"cms_anchor or covariance_psd\""
+    },
+    {
+     "id": "P06-C02",
+     "desc": "CMS reproduces the worked example in Baker (2011)",
+     "test": "tests/validation/target/test_baker2011.py",
+     "reference_keys": [
+      "baker2011_cms"
+     ]
+    },
+    {
+     "id": "P06-C03",
+     "desc": "Exact CS reduces to the single-scenario CS when one scenario has weight 1 and one GMM is used",
+     "test": "tests/verification/target/test_exact_cs.py",
+     "reference_keys": [
+      "lin2013_exact_cs"
+     ]
+    },
+    {
+     "id": "P06-C04",
+     "desc": "Sampled ln Sa vectors: sample mean within 5 SE and sample covariance within its sampling band of the target, n stated in the design",
+     "test": "tests/verification/target/test_cs_sampling.py"
+    },
+    {
+     "id": "P06-C05",
+     "desc": "Code-based design spectrum shape constructed exactly from user-supplied parameters",
+     "test": "tests/unit/target/test_code_spectrum.py",
+     "reference_keys": [
+      "asce7_22_ch11"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "title": "Record selection and scaling",
+   "depends_on": [
+    "06"
+   ],
+   "criteria": [
+    {
+     "id": "P07-C01",
+     "desc": "Amplitude scaling at T* and least-squares scaling over a period range are exact on synthetic pools",
+     "test": "tests/unit/select"
+    },
+    {
+     "id": "P07-C02",
+     "desc": "Greedy selection matches target mean and sigma of ln Sa within the design's stated bands on a SYNTHETIC_STOCHASTIC pool; output provenance SCALED from the pool and mix reported",
+     "test": "tests/verification/select/test_greedy.py",
+     "reference_keys": [
+      "jayaram2011_selection"
+     ]
+    },
+    {
+     "id": "P07-C03",
+     "desc": "Baker-Lee efficient selection meets the same targets; runtime logged against greedy",
+     "test": "tests/verification/select/test_baker_lee.py",
+     "reference_keys": [
+      "baker_lee2018"
+     ]
+    },
+    {
+     "id": "P07-C04",
+     "desc": "Every selected record satisfies every declared constraint exactly",
+     "test": "tests/invariants/test_generated_invariants.py -k selection_constraints"
+    },
+    {
+     "id": "P07-C05",
+     "desc": "NGA-West2 flatfile and record loader on human-supplied data; selection against the Phase 06 CS runs end to end; no record written into the repo",
+     "test": "tests/validation/select/test_ngaw2_loader.py",
+     "env": "licensed_data"
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "title": "Stochastic ground-motion simulation",
+   "depends_on": [
+    "02",
+    "03"
+   ],
+   "criteria": [
+    {
+     "id": "P08-C01",
+     "desc": "Boore (2003) point-source: ensemble-mean FAS matches the target FAS within 5 SE from 0.1 to 20 Hz, n stated",
+     "test": "tests/verification/stochastic/test_boore_fas.py",
+     "reference_keys": [
+      "boore2003_smsim",
+      "boore_joyner1997"
+     ]
+    },
+    {
+     "id": "P08-C02",
+     "desc": "RVT peak estimates versus time-domain ensemble medians reported per period as a diagnostic (gates.md rule 5)",
+     "test": "tests/validation/stochastic/test_rvt_vs_td.py",
+     "reference_keys": [
+      "boore2003_smsim",
+      "cartwright_lh1956"
+     ]
+    },
+    {
+     "id": "P08-C03",
+     "desc": "Rezaeian-Der Kiureghian realizations reproduce prescribed Arias intensity, D5-95, mid-time and frequency evolution within 5 SE",
+     "test": "tests/verification/stochastic/test_rdk_moments.py",
+     "reference_keys": [
+      "rezaeian_adk2008"
+     ]
+    },
+    {
+     "id": "P08-C04",
+     "desc": "RDK predictive equations reproduce the paper's regressions",
+     "test": "tests/validation/stochastic/test_rdk_predictive.py",
+     "reference_keys": [
+      "rezaeian_adk2010"
+     ]
+    },
+    {
+     "id": "P08-C05",
+     "desc": "Ensemble median Sa versus NGA-West2 median for matched scenarios reported per period as a diagnostic, with no parameter tuning (gates.md rule 5)",
+     "test": "tests/validation/stochastic/test_bias_vs_gmm.py",
+     "reference_keys": [
+      "boore2003_smsim",
+      "bssa14"
+     ]
+    },
+    {
+     "id": "P08-C06",
+     "desc": "Regenerating any record from (config_hash, key) is bitwise identical; every output is SYNTHETIC_STOCHASTIC",
+     "test": "tests/invariants/test_generated_invariants.py -k \"seed_reproducibility and stochastic\""
+    },
+    {
+     "id": "P08-C07",
+     "desc": "Batch generator: chunked HDF5, resumable after interruption, peak RSS under the configured ceiling (measured)",
+     "test": "tests/perf/test_batch_generator.py"
+    },
+    {
+     "id": "P08-C08",
+     "desc": "Gradients of ensemble-mean IMs with respect to stress parameter and kappa pass Taylor tests at fixed keys",
+     "test": "tests/ad/test_stochastic_ad.py"
+    },
+    {
+     "id": "P08-C09",
+     "desc": "Large-ensemble FAS and Sa statistics at n = 10^5 confirm the CPU-scale results",
+     "test": "tests/verification/stochastic/test_large_ensemble.py",
+     "env": "gpu"
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "title": "Epistemic UQ and differentiable hazard workflows",
+   "depends_on": [
+    "05",
+    "08"
+   ],
+   "criteria": [
+    {
+     "id": "P09-C01",
+     "desc": "Monte Carlo logic-tree sampling converges to the enumerated mean hazard within 5 SE",
+     "test": "tests/verification/uq/test_logic_tree_mc.py"
+    },
+    {
+     "id": "P09-C02",
+     "desc": "Fractile hazard curves exact on small enumerated trees",
+     "test": "tests/unit/uq/test_fractiles.py"
+    },
+    {
+     "id": "P09-C03",
+     "desc": "Laplace calibration of a source parameter from synthetic hazard data: 90% credible-interval coverage within 5 binomial SE of nominal over >= 200 replicates",
+     "test": "tests/validation/uq/test_calibration_coverage.py"
+    },
+    {
+     "id": "P09-C04",
+     "desc": "Gradient sensitivity maps agree with central finite differences at the Taylor-test rate",
+     "test": "tests/ad/test_sensitivity.py"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "title": "Contracts, interop and CLI",
+   "depends_on": [
+    "07",
+    "08"
+   ],
+   "criteria": [
+    {
+     "id": "P10-C01",
+     "desc": "Versioned pydantic schemas for every contract type round-trip through JSON schema and HDF5",
+     "test": "tests/unit/contracts"
+    },
+    {
+     "id": "P10-C02",
+     "desc": "Older schema versions load through migrations; unknown versions raise",
+     "test": "tests/unit/contracts/test_versioning.py"
+    },
+    {
+     "id": "P10-C03",
+     "desc": "SW4 and SPECFEM station-output readers produce SYNTHETIC_PHYSICS motions on format fixtures",
+     "test": "tests/unit/physics"
+    },
+    {
+     "id": "P10-C04",
+     "desc": "eqhazard CLI commands run end to end on toy inputs and write contract-valid outputs",
+     "test": "tests/unit/test_cli.py"
+    },
+    {
+     "id": "P10-C05",
+     "desc": "Frozen downstream fixtures for eq-core, eq-infer and eq-bench load and validate",
+     "test": "tests/regression/test_contract_fixtures.py"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "title": "Benchmark harness, docs and distribution",
+   "depends_on": [
+    "09",
+    "10"
+   ],
+   "criteria": [
+    {
+     "id": "P11-C01",
+     "desc": "Benchmark runner writes provenance JSON with sha, lock hash, versions, seed, config hash, registry sha256 and timings",
+     "test": "tests/perf/test_benchmark_harness.py"
+    },
+    {
+     "id": "P11-C02",
+     "desc": "Wheel builds; unit tier passes against the installed wheel in a clean environment",
+     "test": "tests/harness/test_wheel.py"
+    },
+    {
+     "id": "P11-C03",
+     "desc": "Book notebooks execute on CPU and docs build with -W",
+     "test": "tests/harness/test_docs_build.py"
+    },
+    {
+     "id": "P11-C04",
+     "desc": "README gallery figures are regenerated from eq-hazard output and every caption states provenance",
+     "test": "tests/harness/test_figures.py"
+    }
+   ]
+  }
+ ]
+}

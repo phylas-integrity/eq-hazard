@@ -1,0 +1,18 @@
+# Minimal image for the OpenQuake oracle (KICKOFF C11). OpenQuake is AGPL-3.0: it runs only in this
+# container, as an external oracle; no OpenQuake object or source enters eq-hazard (non-negotiable 4).
+#
+# Pin: replace the placeholder with the real digest of the base image, then record the digest of the
+# image this file builds as `openquake_image_digest = sha256:<64 hex>` in docs/decisions/deps.md.
+# Build (human, on a machine with Docker):
+#   docker build -f scripts/oracle/Dockerfile.openquake \
+#     --build-arg OQ_BASE_DIGEST=sha256:<digest of the chosen openquake/engine release> \
+#     -t eqhazard-openquake-oracle scripts/oracle
+#
+# PLACEHOLDER: the default below is not a valid digest, so an unpinned build fails by design.
+ARG OQ_BASE_DIGEST=sha256:PLACEHOLDER_REPLACE_WITH_REAL_DIGEST
+FROM docker.io/openquake/engine@${OQ_BASE_DIGEST}
+
+# Cases are mounted read-only at /case and results are written to /out by scripts/oracle/run_openquake.sh.
+# Each case directory carries a run.sh that is executed inside the container and writes /out/<case>.csv.
+WORKDIR /work
+ENTRYPOINT ["/bin/bash", "/case/run.sh"]

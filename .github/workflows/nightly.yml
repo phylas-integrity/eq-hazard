@@ -1,0 +1,57 @@
+name: nightly
+on:
+  schedule:
+    - cron: "0 3 * * 1-6"
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+jobs:
+  cpu-tiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+      - run: sudo apt-get install -y jq
+      - run: uv sync --frozen --all-extras
+      - name: All CPU tiers including slow and network, with branch coverage
+        run: uv run pytest -m "not gpu and not oracle and not licensed_data" -q --cov --cov-branch --cov-report=xml
+      - name: Executed docs
+        run: uv run sphinx-build -W -b html docs docs/_build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  # OpenQuake (AGPL-3.0) runs only as an external oracle in Docker, pinned by image digest (docs/decisions/deps.md).
+  # The job may fail only when the digest is UNSET or the image cannot be pulled; that case is logged and the job
+  # still reports success. Any other failure (a test difference, a missing script) fails the job.
+  oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+      - run: uv sync --frozen
+      - name: Pull the pinned OpenQuake image
+        id: pull
+        run: |
+          digest=$(sed -n 's/^openquake_image_digest = //p' docs/decisions/deps.md | head -n 1)
+          echo "openquake_image_digest=${digest}"
+          if [ -z "$digest" ] || [ "$digest" = "UNSET" ]; then
+            echo "pulled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OpenQuake image digest is UNSET; oracle tests not run (logged, allowed)"
+          elif docker pull "$digest"; then
+            echo "pulled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pulled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OpenQuake image ${digest} could not be pulled; oracle tests not run (logged, allowed)"
+          fi
+      - name: Oracle tests
+        if: steps.pull.outputs.pulled == 'true'
+        run: uv run pytest -m oracle -q

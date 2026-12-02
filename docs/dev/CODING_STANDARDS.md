@@ -1,0 +1,15 @@
+# Coding standards
+- Functional core, imperative shell: numerics are pure functions. I/O, file formats, downloads, Docker and plotting live in `io/`, `contracts/export.py`, `benchmarks/`, `scripts/` and `physics/` only.
+- Abstract/final pattern everywhere. Concrete classes are final. Never override a concrete method. Share code by composition and free functions.
+- Dependency injection: hazard calculators receive sources and GMMs; GMMs receive coefficient tables loaded by `reference()`; selectors receive targets, pools and constraints; generators receive parameter models and keys. Nothing constructs its own collaborators with hidden defaults.
+- Units are documented in every public signature's docstring; `core/units.py` is the only place unit conversions are defined.
+- No global mutable state. Registries are explicit immutable tuples of `ModelEntry` built in `registry/entries.py`; no import-time decorator side effects.
+- Config: frozen dataclasses or eqx.Modules; benchmark cases as TOML parsed into them. No Hydra.
+- Validate static configuration in `__check_init__` (raise ValueError with a precise message). Runtime checks inside jit via `eqx.error_if` only where cheap.
+- jaxtyping annotations on all public arrays; pyright strict on `core`, `testing`, `motion`, `im`, `contracts`; standard elsewhere.
+- One concept per module; modules under about 400 lines; public API re-exported explicitly in package `__init__.py` with `__all__`.
+- NumPy docstrings (ruff D, convention numpy) with Parameters, Returns, Raises, Notes (governing equations), References (DOIs), Examples (doctested on CPU in float64).
+- Each module docstring states: governing equations with equation numbers, design accuracy, AD modes and non-smooth points, claimed invariants, provenance behaviour, validity range, known limitations.
+- Names follow the math in the cited reference; document the mapping in Notes when a variable name differs from the paper symbol.
+- Packaging: uv + hatchling + hatch-vcs; SemVer 0.x until Phase 11. Apache-2.0 headers; NOTICE lists every method's primary reference and every oracle's license.
+- Prose in docs, docstrings and messages contains no em-dashes.

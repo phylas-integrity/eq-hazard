@@ -1,0 +1,325 @@
+# Reference registry (KICKOFF Appendix G). Phase 0 seed: every entry UNVERIFIED.
+# Only the provenance-auditor sets status = "VERIFIED", with a verbatim quote and locator
+# read from the primary source. Values recalled from memory are never entered.
+# Where a value is derived analytically, the entry records the derivation and the source
+# equation number instead of a number.
+
+[standard_gravity]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "CGPM 1901 declaration on standard acceleration of gravity (BIPM SI Brochure)"
+locator = "defined value of g_n"
+quote = ""
+status = "UNVERIFIED"
+
+[nigam_jennings1969]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Nigam and Jennings, Bull. Seismol. Soc. Am. 59(2), 1969"
+locator = "exact piecewise-linear recurrence coefficients (derive and check, rule 1)"
+quote = ""
+status = "UNVERIFIED"
+
+[newmark1959]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Newmark, J. Eng. Mech. Div. ASCE 85(EM3), 1959"
+locator = "average-acceleration method (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[boore2010_rotd]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Boore, Bull. Seismol. Soc. Am. 100(4), 2010"
+locator = "RotD50 and RotD100 definitions"
+quote = ""
+status = "UNVERIFIED"
+
+[arias1970]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Arias, in Seismic Design for Nuclear Power Plants, MIT Press, 1970"
+locator = "Arias intensity definition"
+quote = ""
+status = "UNVERIFIED"
+
+[trifunac_brady1975]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Trifunac and Brady, Bull. Seismol. Soc. Am. 65(3), 1975"
+locator = "significant duration definition"
+quote = ""
+status = "UNVERIFIED"
+
+[konno_ohmachi1998]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Konno and Ohmachi, Bull. Seismol. Soc. Am. 88(1), 1998"
+locator = "smoothing window"
+quote = ""
+status = "UNVERIFIED"
+
+[ask14]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Abrahamson, Silva and Kamai, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
+locator = "median and sigma equations; coefficient table (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[bssa14]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Boore, Stewart, Seyhan and Atkinson, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
+locator = "median and sigma equations; coefficient table (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[cb14]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Campbell and Bozorgnia, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
+locator = "median and sigma equations; coefficient table (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[cy14]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Chiou and Youngs, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
+locator = "median and sigma equations; coefficient table (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[i14]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Idriss, Earthquake Spectra 30(3), 2014, and its PEER report"
+locator = "median and sigma equations; coefficient table (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[ngaw2_developer_checks]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Check values published by the NGA-West2 developers (PEER NGA-West2 GMPE spreadsheet or report appendices)"
+locator = "per-model check tables (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[baker_jayaram2008]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Baker and Jayaram, Earthquake Spectra 24(1), 2008"
+locator = "correlation equations (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[kaklamanos2011]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Kaklamanos, Baise and Boore, Earthquake Spectra 27(4), 2011"
+locator = "unknown-input estimation equations and distance conventions"
+quote = ""
+status = "UNVERIFIED"
+
+[wells_coppersmith1994]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Wells and Coppersmith, Bull. Seismol. Soc. Am. 84(4), 1994"
+locator = "regression tables (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[leonard2010]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Leonard, Bull. Seismol. Soc. Am. 100(5A), 2010"
+locator = "scaling relations (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[youngs_coppersmith1985]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75(4), 1985"
+locator = "characteristic MFD (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[hanks_kanamori1979]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Hanks and Kanamori, J. Geophys. Res. 84(B5), 1979"
+locator = "moment magnitude definition (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[cornell1968_closed_form]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Cornell, Bull. Seismol. Soc. Am. 58(5), 1968"
+locator = "closed-form hazard for the single-source lognormal case (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[thomas2010_peer_psha]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Thomas, Wong and Abrahamson, PEER Report 2010/106"
+locator = "Set 1 and Set 2 case definitions and expected results (CSV, split into sub-keys per case)"
+quote = ""
+status = "UNVERIFIED"
+
+[hale2018_peer_psha]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Hale, Abrahamson and Bozorgnia, PEER report on PSHA code verification (2018)"
+locator = "updated case set and results (CSV, sub-keys)"
+quote = ""
+status = "UNVERIFIED"
+
+[baker2011_cms]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Baker, J. Struct. Eng. 137(3), 2011"
+locator = "worked CMS example inputs and outputs"
+quote = ""
+status = "UNVERIFIED"
+
+[lin2013_exact_cs]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Lin, Wang and Baker, Earthquake Spectra 29(1), 2013"
+locator = "exact CS equations (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[jayaram2011_selection]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Jayaram, Lin and Baker, Earthquake Spectra 27(3), 2011"
+locator = "greedy algorithm and reported matching statistics"
+quote = ""
+status = "UNVERIFIED"
+
+[baker_lee2018]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Baker and Lee, J. Earthquake Eng. 22(sup1), 2018"
+locator = "algorithm and reported statistics"
+quote = ""
+status = "UNVERIFIED"
+
+[asce7_22_ch11]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "ASCE/SEI 7-22, Chapter 11"
+locator = "design response spectrum shape"
+quote = ""
+status = "UNVERIFIED"
+
+[boore2003_smsim]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Boore, Pure Appl. Geophys. 160, 2003"
+locator = "stochastic method equations; example parameter sets"
+quote = ""
+status = "UNVERIFIED"
+
+[boore_joyner1997]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Boore and Joyner, Bull. Seismol. Soc. Am. 87(2), 1997"
+locator = "generic rock site amplification (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[cartwright_lh1956]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Cartwright and Longuet-Higgins, Proc. R. Soc. Lond. A 237, 1956"
+locator = "peak-factor expressions (derive and check)"
+quote = ""
+status = "UNVERIFIED"
+
+[rezaeian_adk2010]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 39(10), 2010"
+locator = "model equations and predictive regressions (CSV)"
+quote = ""
+status = "UNVERIFIED"
+
+[rezaeian_adk2008]
+value = nan
+band = nan
+band_kind = "published"
+units = ""
+source = "Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 37(13), 2008"
+locator = "model definition (derive and check)"
+quote = ""
+status = "UNVERIFIED"
