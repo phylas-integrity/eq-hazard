@@ -18,18 +18,25 @@ Phase 02 does the same for the intensity-measure modules (``# slot-import-im: <m
 from eqhazard.core.interfaces import ModelEntry
 
 # ----------------------------------------------------------------------------
-# slot-import-im: duration (W5)
+from eqhazard.im.duration import ENTRIES as DURATION_ENTRIES
+
 # ----------------------------------------------------------------------------
 from eqhazard.im.fourier import ENTRIES as FOURIER_ENTRIES
 
 # ----------------------------------------------------------------------------
-# slot-import-im: response_spectrum (W3)
+from eqhazard.im.response_spectrum import ENTRIES as RESPONSE_SPECTRUM_ENTRIES
+
 # ----------------------------------------------------------------------------
 # slot-import-im: rotd (W4)
+from eqhazard.im.rotd import ENTRIES as ROTD_ENTRIES
+
 # ----------------------------------------------------------------------------
 # slot-import-im: sa_avg (W5)
+from eqhazard.im.sa_avg import ENTRIES as SA_AVG_ENTRIES
+
 # ----------------------------------------------------------------------------
-# slot-import-im: scalar (W5)
+from eqhazard.im.scalar import ENTRIES as SCALAR_ENTRIES
+
 # ----------------------------------------------------------------------------
 from eqhazard.motion.baseline import ENTRIES as BASELINE_ENTRIES
 
@@ -47,29 +54,32 @@ from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
 
 # ----------------------------------------------------------------------------
 # phase 04 slots (one comment line per module; the worker that adds a module replaces its two slot lines)
-# slot-import: source.area
-# slot-import: source.fault
-# slot-import: source.mfd
-from eqhazard.source.msr import ENTRIES as MSR_ENTRIES
+from eqhazard.source.area import ENTRIES as AREA_ENTRIES
 
-# slot-import: source.point
+# slot-import: source.fault
+from eqhazard.source.mfd import ENTRIES as MFD_ENTRIES
+from eqhazard.source.msr import ENTRIES as MSR_ENTRIES
+from eqhazard.source.point import ENTRIES as POINT_ENTRIES
+
 # ----------------------------------------------------------------------------
 
 __all__ = ["ALL"]
 
 ALL: tuple[ModelEntry, ...] = (
     # ------------------------------------------------------------------------
-    # slot-all-im: duration (W5)
+    *DURATION_ENTRIES,
     # ------------------------------------------------------------------------
     *FOURIER_ENTRIES,
     # ------------------------------------------------------------------------
-    # slot-all-im: response_spectrum (W3)
+    *RESPONSE_SPECTRUM_ENTRIES,
     # ------------------------------------------------------------------------
     # slot-all-im: rotd (W4)
+    *ROTD_ENTRIES,
     # ------------------------------------------------------------------------
     # slot-all-im: sa_avg (W5)
+    *SA_AVG_ENTRIES,
     # ------------------------------------------------------------------------
-    # slot-all-im: scalar (W5)
+    *SCALAR_ENTRIES,
     # ------------------------------------------------------------------------
     *BASELINE_ENTRIES,
     # ------------------------------------------------------------------------
@@ -82,10 +92,10 @@ ALL: tuple[ModelEntry, ...] = (
     *WINDOW_ENTRIES,
     # ------------------------------------------------------------------------
     # phase 04 slots
-    # slot-all: source.area
+    *AREA_ENTRIES,
     # slot-all: source.fault
-    # slot-all: source.mfd
+    *MFD_ENTRIES,
     *MSR_ENTRIES,
-    # slot-all: source.point
+    *POINT_ENTRIES,
     # ------------------------------------------------------------------------
 )

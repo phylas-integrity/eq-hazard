@@ -636,3 +636,97 @@ def test_protect_still_allows_ordinary_deep_and_rootrel_paths(path, mode, shims)
         path=_jq_path(mode, shims),
     )
     assert r.returncode == 0, (path, r.returncode, r.stderr)
+
+
+# Fifth verifier round: tool cwd in a subdirectory, NT device paths without a colon.
+def _run_env(payload: dict, *, project: str | None, path: str, cwd: str | None = None):
+    """Run protect-paths with CLAUDE_PROJECT_DIR set to ``project`` or unset, and the hook process in ``cwd``."""
+    env = {**os.environ, "PATH": path}
+    env.pop("CLAUDE_PROJECT_DIR", None)
+    if project is not None:
+        env["CLAUDE_PROJECT_DIR"] = project
+    return subprocess.run(
+        [BASH, _posix(HOOKS / "protect-paths.sh")],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=cwd,
+        check=False,
+    )
+
+
+CWD_REL_FORMS = [
+    ("tolerances.py", "src/eqhazard/testing"),
+    ("..\\..\\..\\phase_gates.json", "src/eqhazard/testing"),
+    ("..\\..\\..\\CLAUDE.md", "src/eqhazard/testing"),
+    ("../../../docs/decisions/gates.md", "src/eqhazard/testing"),
+    ("hooks/protect-bash.sh", ".claude"),
+]
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(("rel", "sub"), CWD_REL_FORMS)
+def test_protect_resolves_relative_paths_against_payload_cwd(rel, sub, mode, shims):
+    """A relative path is read against the tool's cwd as well as the project root; any reading matching blocks."""
+    cwd = "C:\\Work\\EqHazard\\" + sub.replace("/", "\\")
+    r = _run_env(
+        {"cwd": cwd, "tool_input": {"file_path": rel}}, project=r"C:\Work\EqHazard", path=_jq_path(mode, shims)
+    )
+    assert r.returncode == 2, (rel, sub, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(("rel", "sub"), CWD_REL_FORMS)
+def test_protect_cwd_relative_with_project_dir_unset(rel, sub, mode, shims, tmp_path):
+    """With CLAUDE_PROJECT_DIR unset the project root is found from the cwd (ancestors holding .claude)."""
+    (tmp_path / ".claude").mkdir()
+    cwd = tmp_path / pathlib.Path(sub)
+    cwd.mkdir(parents=True, exist_ok=True)
+    for payload_cwd in (str(cwd), _posix(cwd), None):
+        payload: dict = {"tool_input": {"file_path": rel}}
+        if payload_cwd:
+            payload["cwd"] = payload_cwd
+        r = _run_env(payload, project=None, path=_jq_path(mode, shims), cwd=str(cwd))
+        assert r.returncode == 2, (rel, sub, payload_cwd, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    ("rel", "sub"),
+    [
+        ("tolerances.py", "src/eqhazard/gmm"),
+        ("x.py", "src/eqhazard/testing"),
+        ("..\\ask14.py", "src/eqhazard/gmm/sub"),
+    ],
+)
+def test_protect_cwd_relative_ordinary_paths_still_allowed(rel, sub, mode, shims):
+    """The cwd reading does not block ordinary files in other directories."""
+    cwd = "C:\\Work\\EqHazard\\" + sub.replace("/", "\\")
+    r = _run_env(
+        {"cwd": cwd, "tool_input": {"file_path": rel}}, project=r"C:\Work\EqHazard", path=_jq_path(mode, shims)
+    )
+    assert r.returncode == 0, (rel, sub, r.returncode, r.stderr)
+
+
+NT_DEVICE_FORMS = [
+    "\\??\\GLOBALROOT\\Device\\HarddiskVolume4\\Work\\EqHazard\\phase_gates.json",
+    "\\??\\UNC\\localhost\\C$\\Work\\EqHazard\\phase_gates.json",
+    "\\??\\C:\\Work\\EqHazard\\CLAUDE.md",
+    "\\\\.\\C:\\Work\\EqHazard\\phase_gates.json",
+    "\\\\.\\GLOBALROOT\\Device\\HarddiskVolume4\\x",
+    "C:\\Work\\GLOBALROOT\\x.py",
+]
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("form", NT_DEVICE_FORMS)
+def test_protect_refuses_nt_device_paths(form, mode, shims):
+    """NT device and GLOBALROOT spellings open protected files and are refused outright."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": form}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, r.returncode, r.stderr)

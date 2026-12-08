@@ -19,6 +19,10 @@ Known limitations
     Re-exports are lazy (module-level ``__getattr__``). ``core/interfaces.py`` imports ``eqhazard.motion.provenance``;
     an eager import of a submodule that imports ``core.interfaces`` would see a half-initialised module. All names
     are declared up front; a name whose owning module is not yet merged raises ``ModuleNotFoundError`` on access.
+    ``response_spectrum`` names both the function and its module. Once the submodule is imported before the package
+    attribute is first read, ``eqhazard.im.response_spectrum`` is the module (the import system binds it); if the
+    attribute is read first it is the function. Use ``from eqhazard.im.response_spectrum import response_spectrum``
+    for the function; ``tests/unit/im/test_imports.py`` pins both orders.
 """
 
 from importlib import import_module

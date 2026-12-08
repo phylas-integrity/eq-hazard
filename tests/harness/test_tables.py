@@ -86,7 +86,8 @@ def check_tables(root: pathlib.Path) -> list[str]:
     problems: list[str] = []
     data = root / REF / "data"
     reg = tomllib.loads((root / REF / "registry.toml").read_text(encoding="utf-8"))
-    by_data = {e["data"]: (k, e) for k, e in _registry_entries(reg)}
+    # Windows file systems are case-insensitive: data/ALPHA.csv loads alpha.csv, so every comparison is casefolded.
+    by_data = {e["data"].casefold(): (k, e) for k, e in _registry_entries(reg) if "data" in e}
     log = root / LOG
     lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
     # git does not track an empty directory, so a fresh clone has no data/ at all: that means zero tables.
@@ -98,15 +99,15 @@ def check_tables(root: pathlib.Path) -> list[str]:
         if not TABLE_NAME.fullmatch(f.name):
             problems.append(f"{f.name}: table file names must match {TABLE_NAME.pattern}")
             continue
-        rel = f"data/{f.name}"
+        rel = f"data/{f.name}".casefold()
         digest = sha(f)
         if rel not in by_data:
-            problems.append(f"{f.name}: no registry entry with data = {rel!r}")
+            problems.append(f"{f.name}: no registry entry with data = 'data/{f.name}'")
             continue
         key, entry = by_data[rel]
         if entry.get("sha256") != digest:
             problems.append(f"{f.name}: registry sha256 {entry.get('sha256')} != file {digest}")
-        mine = [ln.split() for ln in lines if ln.split()[:1] == [key]]
+        mine = [ln.split() for ln in lines if [w.casefold() for w in ln.split()[:1]] == [key.casefold()]]
         if not mine:
             problems.append(f"{f.name}: no line for {key} in write_table.log")
         elif len(mine[-1]) < 3 or mine[-1][2] != digest:
@@ -115,9 +116,10 @@ def check_tables(root: pathlib.Path) -> list[str]:
     seen_paths: dict[str, str] = {}
     for key, entry in entries:
         if "data" in entry:
-            if entry["data"] in seen_paths:
-                problems.append(f"registry entries {seen_paths[entry['data']]} and {key} share {entry['data']!r}")
-            seen_paths[entry["data"]] = key
+            folded = entry["data"].casefold()
+            if folded in seen_paths:
+                problems.append(f"registry entries {seen_paths[folded]} and {key} share {entry['data']!r}")
+            seen_paths[folded] = key
     # reference() loads any path under references/, so every registry data path must be data/<name> and no other
     # file may sit under references/ (a stray CSV named by a registry entry would bypass the write path).
     problems.extend(
@@ -361,3 +363,38 @@ def test_registered_tables_have_one_unique_column_name_per_data_column():
         elif len(set(names)) != len(names):
             problems.append(f"{f.name}: duplicate column names")
     assert problems == []
+
+
+def test_case_alias_of_a_registered_table_is_flagged(repo):
+    """A second registry key naming data/ALPHA.csv (same bytes as alpha.csv) loads alpha's file on Windows: flag it."""
+    assert _write(repo).returncode == 0
+    reg = repo / REF / "registry.toml"
+    entry = tomllib.loads(reg.read_text(encoding="utf-8"))["alpha"]
+    reg.write_text(
+        reg.read_text(encoding="utf-8")
+        + chr(10)
+        + "[alias]"
+        + chr(10)
+        + 'data = "data/ALPHA.csv"'
+        + chr(10)
+        + f'sha256 = "{entry["sha256"]}"'
+        + chr(10),
+        encoding="utf-8",
+    )
+    problems = check_tables(repo)
+    assert any("share" in p for p in problems), problems
+
+
+def test_case_variant_registry_path_and_log_key_are_matched_case_insensitively(tmp_path):
+    """A registry data path that differs from the file only in case still cross-checks."""
+    ref = tmp_path / REF
+    (ref / "data").mkdir(parents=True)
+    body = b"1,2" + chr(10).encode()
+    (ref / "data" / "Beta.csv").write_bytes(body)
+    digest = sha(ref / "data" / "Beta.csv")
+    (ref / "registry.toml").write_text(
+        "[beta]" + chr(10) + 'data = "data/BETA.csv"' + chr(10) + f'sha256 = "{digest}"' + chr(10), encoding="utf-8"
+    )
+    (tmp_path / LOG).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / LOG).write_text(f"beta x {digest}" + chr(10), encoding="utf-8")
+    assert check_tables(tmp_path) == []

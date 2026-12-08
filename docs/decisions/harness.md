@@ -18,10 +18,10 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fbda71fd0ede3a8e6990504b12f3003a7cb2a5d472ac853069e387a624bd0995` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cecbb62ec3959d673ca20650c21863f5f15a2c7259fd0b722bcb2b0be509b1ce` |
-| `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `616c377d06c6735e8bd78ca6849e3d4f68136fdddc9b2272aa4f085ae097801c` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `77aedfe4e468dfe6ef403a14f6c5efbe9abf66bbff22fd50f0f9e24783df1bf8` |
+| `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0066d81e81f368d691c9ec0334b1571abcc7cd717a5d32f90960ef36c126e4e6` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
-| `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a12fd570b5b0786eaf274af4fa01bcd22fc29339cfd070f8ed05e52aadf5afc7` |
+| `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b1cb91614b6407ed384c7b91df9fb5da029a9322668a2c659f1f28b962534bf0` |
 | `tests/harness/test_regen_golden.py` | `tests/harness/test_regen_golden.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `69046af46ed7554a94895e948909fc4a7fed3952edd30eed394c69b734d84813` |
 | `tests/harness/test_docs_build.py` | `tests/harness/test_docs_build.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2e5c0f4aba79d2a0940cb4206aa6afdfefe19f958aa011cba5ebcc5e64622b31` |
 | `tests/harness/test_wheel.py` | `tests/harness/test_wheel.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `90c05b2a0e418be6af5fdadcc0d1f2636999fbe76b2d74c2ae73445d5bc03209` |
@@ -30,12 +30,12 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `.pre-commit-config.yaml` | `.pre-commit-config.yaml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `4c3c427e2d376f9809df2266dd9435a23f6ecf3187716903b31190f7638ebfb4` |
 | `.gitattributes` | `.gitattributes` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `da0523dfd3c5b7ff875df97e19706aa71b46e5cb0e7427bc509faee725bea7c2` |
 | `.python-version` | `.python-version` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398` |
-| `docs/conf.py` | `docs/conf.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `897ff8ed55909d01530c2d4c2e86f3298c79dd74376f48979e598768033b214d` |
+| `docs/conf.py` | `docs/conf.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `d10b85bed2daca04f49701ed2dff91cf09f7d206bf09d52203b022347c82ac9d` |
 | `docs/dev/PROGRESS_TEMPLATE.md` | `docs/dev/PROGRESS_TEMPLATE.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `1ab44386a7c8f6732a60ddfa3e0e7f1c96edfb6676ec63bb699ade47a3f04eaa` |
 | `docs/dev/CODING_STANDARDS.md` | `docs/dev/CODING_STANDARDS.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a1039d5bc54cc1d507ed57bc776ba93979857f5d25b0653666d04d2113827791` |
 | `docs/dev/TESTING_STANDARDS.md` | `docs/dev/TESTING_STANDARDS.md` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `d04fef2236a3770e2d54d9ae3ea439df934ba61c47890acfc2df956985e6258a` |
-| `.github/workflows/fast.yml` | `.github/workflows/fast.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `610c1b40fe57cb766a01ba523820d2551486671fa0d77787cb0cd34cb5dccc13` |
-| `.github/workflows/nightly.yml` | `.github/workflows/nightly.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0f96e615aea1dc789868b062e58352e2d3cb004b173f45ff1738a0967861a9b8` |
+| `.github/workflows/fast.yml` | `.github/workflows/fast.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `905178ac937aa08ec9d8e481bb4d72b8ebbdf91d627c31846ad0f3826a053e14` |
+| `.github/workflows/nightly.yml` | `.github/workflows/nightly.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2664b579ce09e98ae50d31529dfd20b329726294bc0f6e1d675aa9ad5ce66cd5` |
 | `.github/workflows/docs.yml` | `.github/workflows/docs.yml` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `dbfed5e9d8a4f14f8c2ca2f0852a96b17c99890c44d92467efc65ca6103b85a9` |
 
 ## Hand edits to imported files (assumptions fixed in eq-hazard, harness logic unchanged)
@@ -142,3 +142,25 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
   - New tests: root-relative forms (4 spellings x 4 targets x 2 jq modes), dot-only and blank segments (5 x 4 x 2), the 600-segment path and a 2000-character name, and legitimate
     deep, root-relative, space-containing and other-project paths that must still pass.
 
+## Changes after the fifth independent verification of gate 00 (four blockers)
+
+- `.claude/hooks/protect-paths.sh`: a relative `file_path` was resolved against the project root only, so with the tool's cwd in a
+  subdirectory (`src/eqhazard/testing`) `tolerances.py`, `..\..\..\phase_gates.json` and `..\..\..\CLAUDE.md` reached protected files.
+  A relative path is now read against the project root, the payload `cwd` field and the hook's own cwd; a match under any reading blocks.
+  With `CLAUDE_PROJECT_DIR` unset the project roots are the hook's cwd and every ancestor holding a `.claude` directory.
+  Tests: `test_protect_resolves_relative_paths_against_payload_cwd`, `test_protect_cwd_relative_with_project_dir_unset`,
+  `test_protect_cwd_relative_ordinary_paths_still_allowed`.
+- `.claude/hooks/protect-paths.sh`: `\??\GLOBALROOT\...` and `\??\UNC\localhost\C$\...` (NT device paths without a colon) opened the file in Python and
+  exited 0. Any path starting with `\??\` or `\\.\`, or containing `GLOBALROOT`, is now refused. Test: `test_protect_refuses_nt_device_paths`.
+- `tests/harness/test_tables.py` (`check_tables`): a second registry key with `data = "data/ALPHA.csv"` (case alias of `alpha.csv`, same sha256)
+  returned no problem and loads alpha's bytes on Windows. The duplicate-path check, the file/registry cross-check and the log-line key
+  check now compare casefolded. Tests: `test_case_alias_of_a_registered_table_is_flagged`,
+  `test_case_variant_registry_path_and_log_key_are_matched_case_insensitively`.
+- `.claude/hooks/protect-bash.sh`, `.claude/settings.json`: `python scripts/protect_manifest.py --update` and `uv run python scripts/protect_manifest.py --update`
+  passed the hook (the settings deny matched one spelling). The hook now blocks any command containing `protect_manifest` and `--update`;
+  settings.json gained the `python`, `python3`, wildcard and `PowerShell` deny spellings. `gate.py --mark/--verdict/--block` stay allowed
+  (the documented policy sanctions `scripts/gate.py`), so they were not widened. The user authorised the manifest refresh for this round.
+- Non-blocking, done: `protect-bash.sh` write verbs now include the PowerShell aliases `sc ac ni ri cpi mi copy move del ren`, and
+  `git checkout <ref> -- <file>`.
+- Known heuristic limits, not fixed: `touch`, `perl -pi`, `node -e`, `curl -o`, and `cd <dir>` followed by a redirect with a relative
+  target. `protect-bash.sh` stays a heuristic; `protect_manifest.py --check` is the control for human-owned files.

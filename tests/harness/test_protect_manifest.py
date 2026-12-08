@@ -195,6 +195,24 @@ BLOCKED = [
     "Remove-Item scripts\\gate.py",
     "Copy-Item x docs\\decisions\\gates.md",
     "[System.IO.File]::WriteAllText('phase_gates.json','x')",
+    "python scripts/protect_manifest.py --update",
+    "uv run python scripts/protect_manifest.py --update",
+    "python3 scripts\\protect_manifest.py --update",
+    "uv run --no-sync python ./scripts/protect_manifest.py --update",
+    "cd scripts && python protect_manifest.py --update",
+    "uv run python scripts/protect_manifest.py --update && echo ok",
+    "sc phase_gates.json x",
+    "ac .claude\\settings.json x",
+    "ni scripts\\gate.py",
+    "ri scripts\\gate.py",
+    "cpi x scripts\\gate.py",
+    "mi x scripts\\gate.py",
+    "copy x scripts\\gate.py",
+    "move x docs\\decisions\\gates.md",
+    "del phase_gates.json",
+    "ren phase_gates.json x",
+    "git checkout HEAD~1 -- phase_gates.json",
+    "git checkout main -- src/eqhazard/testing/tolerances.py",
 ]
 
 ALLOWED = [
@@ -212,6 +230,10 @@ ALLOWED = [
     "echo x > notes.txt",
     "cp a.py b.py",
     "uv run ruff format src/eqhazard/core",
+    "uv run python scripts/protect_manifest.py --check",
+    "python scripts/protect_manifest.py --check",
+    "git checkout main -- src/eqhazard/core/x.py",
+    "git checkout -b feature",
 ]
 
 

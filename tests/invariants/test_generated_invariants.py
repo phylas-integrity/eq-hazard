@@ -19,16 +19,24 @@ import pathlib
 from collections.abc import Iterator
 
 import h5py
+import jax.numpy as jnp
+import numpy as np
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 import eqhazard
 import eqhazard.io
 from eqhazard import registry
 from eqhazard.core.interfaces import ModelEntry, Motion, MotionSuite
+from eqhazard.im.sdof import sdof_peaks_np
 from eqhazard.io import hdf5
 from eqhazard.io._common import SYNTHETIC_TOKENS, reject_synthetic_looking
 from eqhazard.motion.provenance import Provenance, rank
 from eqhazard.testing.invariants import CATALOG, case_id, invariant_cases
+from eqhazard.testing.motions import sine_burst
+from eqhazard.testing.strategies import synthetic_records
+from eqhazard.testing.tolerances import assert_positive, assert_roundoff
 
 pytestmark = pytest.mark.invariants
 
@@ -49,14 +57,37 @@ def _smoke_motion(entry: ModelEntry) -> Motion:
     return entry.smoke_case()["provenance_propagation"].motion
 
 
+IM_INVARIANTS = {
+    "im.arias": ("amplitude_linearity", "time_shift_invariance"),
+    "im.cav": ("amplitude_linearity", "time_shift_invariance"),
+    "im.duration.significant": ("amplitude_linearity", "time_shift_invariance"),
+    "im.fourier.konno_ohmachi": ("amplitude_linearity", "parseval", "time_shift_invariance"),
+    "im.peak": ("amplitude_linearity", "time_shift_invariance"),
+    "im.response_spectrum": ("amplitude_linearity", "time_shift_invariance"),
+    "im.rotd": ("amplitude_linearity", "rotation_invariance", "time_shift_invariance"),
+    "im.sa_avg": ("amplitude_linearity", "time_shift_invariance"),
+}
+
+
 def test_generated_cases_cover_every_registered_transform():
-    """The generated cases are exactly one provenance_propagation per transform key: 7 keys x 5 tags = 35 checks."""
-    keys = sorted(e.metadata.key for e, _ in CASES)
+    """Generated cases: provenance_propagation per transform key and the claimed invariants per IM key.
+
+    That is 7 transform keys x 5 tags = 35 checks plus exactly the invariants
+    each Phase 02 IM claims (8 im keys, 18 cases, contract phase-02 2.9).
+    """
+    transform_cases = [(e, n) for e, n in CASES if e.metadata.family == "transform"]
+    keys = sorted(e.metadata.key for e, _ in transform_cases)
     assert keys == sorted(EXPECTED_KEYS)
-    assert {name for _, name in CASES} == {"provenance_propagation"}
+    assert {name for _, name in transform_cases} == {"provenance_propagation"}
     assert sorted(e.metadata.key for e in registry.select(family="transform")) == sorted(EXPECTED_KEYS)
-    assert len(CASES) * N_TAGS == 35
-    print(f"generated cases per entry: { {e.metadata.key: 1 for e, _ in CASES} }; tags per case {N_TAGS}")
+    assert len(transform_cases) * N_TAGS == 35
+    im_cases = [(e.metadata.key, n) for e, n in CASES if e.metadata.family == "im"]
+    expected_im = sorted((k, n) for k, names in IM_INVARIANTS.items() for n in names)
+    assert sorted(im_cases) == expected_im
+    assert len(im_cases) == 18
+    assert len(CASES) == len(transform_cases) + len(im_cases)
+    print(f"generated cases per entry: { {e.metadata.key: 1 for e, _ in transform_cases} }; tags per case {N_TAGS}")
+    print(f"im cases: {len(im_cases)} over {len(IM_INVARIANTS)} keys")
 
 
 @pytest.mark.parametrize("case", CASES, ids=case_id)
@@ -466,3 +497,89 @@ def test_provenance_hdf5_reader_applies_guard_to_stored_source(tag):
                 hdf5.read_motion(f)
         else:
             assert hdf5.read_motion(f).provenance is tag
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Phase 02 (contract phase-02, P02-C05 and P02-C07): intensity-measure invariants
+# ---------------------------------------------------------------------------------------------------------
+IM_PERIODS = (0.1, 0.5, 1.0, 2.0)
+IM_DAMPING = 0.05
+_STRICT_CHECKS = {"records": 0, "all_zero_pairs": 0, "strict": 0}
+
+
+def test_every_registered_im_claims_linearity_and_shift():
+    """P02-C07 guard: every ``registry.select(family="im")`` entry claims amplitude_linearity and time_shift_invariance.
+
+    The selection raises ``EmptySelectionError`` when empty, equals the 8 keys of contract 2.9, and each entry yields a
+    generated ``test_invariant`` case for both names, so "every registered IM" cannot pass vacuously.
+    """
+    entries = registry.select(family="im")
+    assert sorted(e.metadata.key for e in entries) == sorted(IM_INVARIANTS)
+    case_names = {(e.metadata.key, n) for e, n in CASES}
+    for e in entries:
+        for name in ("amplitude_linearity", "time_shift_invariance"):
+            assert name in e.metadata.invariants, (e.metadata.key, name)
+            assert (e.metadata.key, name) in case_names, (e.metadata.key, name)
+    print(f"{len(entries)} im entries claim both invariants; {len(case_names)} generated cases in total")
+
+
+@given(rec=synthetic_records(n_time=64), n_angles=st.sampled_from([4, 36, 180]))
+def test_rotd100_ge_rotd50(rec, n_angles):
+    """E15 (Boore 2010 RotD): RotD100 >= RotD50 exactly, and strictly for any pair that is not identically zero.
+
+    RotD50 is the median of the angle peaks and RotD100 their maximum; the median is the mean of two values not above
+    the maximum, so ``fl((x + y) / 2) <= max(x, y)`` and the exact inequality holds on every drawn record, all-zero
+    ones included. Strict inequality (a sign condition through ``assert_positive``) is asserted only when the
+    horizontal pair has a nonzero sample (one zero component gives peak_j = |cos theta_j| Sa_1, median < max for
+    n_angles >= 2). No reference key (definitional; the quote test is reference_blocked).
+    """
+    from eqhazard.im.rotd import RotD
+
+    out = RotD(kind="PSA", n_angles=n_angles)(rec, periods=jnp.asarray(IM_PERIODS), damping=IM_DAMPING)
+    n_p = len(IM_PERIODS)
+    v = np.asarray(out.values)
+    rotd50, rotd100 = v[..., :n_p], v[..., n_p:]
+    assert out.names[:n_p] == ("RotD50:PSA",) * n_p
+    assert out.names[n_p:] == ("RotD100:PSA",) * n_p
+    assert np.all(rotd100 >= rotd50)
+    _STRICT_CHECKS["records"] += 1
+    if np.any(np.asarray(rec.acc)[..., :2, : int(rec.n_valid)] != 0):
+        assert_positive(rotd100 - rotd50, scale=float(np.max(rotd100)), label=f"RotD100 - RotD50 n_angles={n_angles}")
+        _STRICT_CHECKS["strict"] += 1
+    else:
+        _STRICT_CHECKS["all_zero_pairs"] += 1
+
+
+@pytest.mark.parametrize("n_angles", [2, 3, 4, 6, 10, 36, 90, 180])
+@pytest.mark.parametrize("m", [0, 5, 13])
+def test_rotd_linearly_polarized_equals_single_component(n_angles, m):
+    """E15 / RU-2, RotD100 half: a1 = cos(phi) s, a2 = sin(phi) s with phi = m pi / n_angles on the angle grid.
+
+    RotD100 (``RotD`` kind PSA) equals the single-component Sa of s from ``ResponseSpectrum`` and from
+    ``sdof_peaks_np``. The RotD50 half (q50 Sa_s with q50 from the grid) is on hold until the contract verifier clears
+    RU-2 (DECISIONS-02 item 3) and is not coded. No reference key.
+    """
+    import dataclasses
+
+    from eqhazard.im.response_spectrum import ResponseSpectrum
+    from eqhazard.im.rotd import RotD
+
+    base = sine_burst(amplitude=1.0, frequency=2.0, cycles=3, dt=0.01, n=300, start=40)
+    s = np.asarray(base.acc)[0]
+    phi = m * np.pi / n_angles
+    pair = dataclasses.replace(
+        base, acc=jnp.asarray(np.stack([np.cos(phi) * s, np.sin(phi) * s])), components=("H1", "H2")
+    )
+    periods = jnp.asarray(IM_PERIODS)
+    n_p = len(IM_PERIODS)
+    rotd100 = np.asarray(RotD(kind="PSA", n_angles=n_angles)(pair, periods=periods, damping=IM_DAMPING).values)[n_p:]
+    sa_rs = np.asarray(ResponseSpectrum(kinds=("PSA",))(base, periods=periods, damping=IM_DAMPING).values)
+    sa_np = sdof_peaks_np(s, 300, 0.01, np.asarray(IM_PERIODS), np.asarray([IM_DAMPING]))["PSA"][:, 0]
+    scale = float(np.max(sa_np))
+    n_ops = 32 * 300 + 64 + 8
+    for ref, name in ((sa_np, "sdof_peaks_np"), (sa_rs.reshape(-1), "ResponseSpectrum")):
+        err = float(np.max(np.abs(rotd100 - ref)))
+        assert_roundoff(err, scale=scale, n_ops=n_ops, dtype=np.float64, label=f"RotD100 vs {name} n={n_angles} m={m}")
+    # non-vacuity: the RotD50 of this pair is strictly below Sa_s (RU-2), so equating RotD50 to Sa_s would fail
+    rotd50 = np.asarray(RotD(kind="PSA", n_angles=n_angles)(pair, periods=periods, damping=IM_DAMPING).values)[:n_p]
+    assert np.all(rotd50 < sa_np)
