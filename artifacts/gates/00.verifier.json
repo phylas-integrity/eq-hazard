@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "protect-paths.sh exits 0 for root-relative paths (\\Users\\visha\\eq-hazard\\phase_gates.json, /Users/...), for dot/space-only segments before .. (eq-hazard\\...\\..\\phase_gates.json), and runs >150s on long ../ paths (above the 60s hook timeout); clean-clone gate 16/16 PASS",
- "sha": "e5ec74710d2e827d361ac36d195571302b830cc8",
- "time": "2026-12-07T16:59:03.907016+00:00"
+ "note": "verifier5: hook exits 0 for relative paths when cwd is a subdirectory and for \\??\\GLOBALROOT / \\??\\UNC paths; check_tables accepts case-alias registry path data/ALPHA.csv; protect_manifest.py --update not blocked",
+ "sha": "06c1b3c5551e535d5f31c8d396374156804e7dcd",
+ "time": "2026-12-08T15:48:18.727725+00:00"
 }
