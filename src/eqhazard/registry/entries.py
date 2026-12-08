@@ -20,7 +20,8 @@ from eqhazard.core.interfaces import ModelEntry
 # ----------------------------------------------------------------------------
 # slot-import-im: duration (W5)
 # ----------------------------------------------------------------------------
-# slot-import-im: fourier (W6)
+from eqhazard.im.fourier import ENTRIES as FOURIER_ENTRIES
+
 # ----------------------------------------------------------------------------
 # slot-import-im: response_spectrum (W3)
 # ----------------------------------------------------------------------------
@@ -49,7 +50,8 @@ from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
 # slot-import: source.area
 # slot-import: source.fault
 # slot-import: source.mfd
-# slot-import: source.msr
+from eqhazard.source.msr import ENTRIES as MSR_ENTRIES
+
 # slot-import: source.point
 # ----------------------------------------------------------------------------
 
@@ -59,7 +61,7 @@ ALL: tuple[ModelEntry, ...] = (
     # ------------------------------------------------------------------------
     # slot-all-im: duration (W5)
     # ------------------------------------------------------------------------
-    # slot-all-im: fourier (W6)
+    *FOURIER_ENTRIES,
     # ------------------------------------------------------------------------
     # slot-all-im: response_spectrum (W3)
     # ------------------------------------------------------------------------
@@ -83,7 +85,7 @@ ALL: tuple[ModelEntry, ...] = (
     # slot-all: source.area
     # slot-all: source.fault
     # slot-all: source.mfd
-    # slot-all: source.msr
+    *MSR_ENTRIES,
     # slot-all: source.point
     # ------------------------------------------------------------------------
 )
