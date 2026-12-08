@@ -142,8 +142,9 @@ def test_remaining_data_classes_construct():
     assert ts.method == "cms"
     gp = I.GMMPrediction(*(jnp.ones((3, 2)),) * 4)
     assert gp.sigma.shape == (3, 2)
-    rs = I.RuptureSet(n, n, n, n, n, n, jnp.ones(3, bool))
+    rs = I.RuptureSet(n, n, n, n, n, n, jnp.ones(3, bool), n, n, n, n)
     assert rs.mask.all()
+    assert rs.strike.shape == rs.length.shape == rs.x0.shape == rs.y0.shape == rs.mask.shape
     c = I.Constraint("rrup", 0.0, 10.0)
     assert (c.lo, c.hi) == (0.0, 10.0)
     assert isinstance(c, eqx.Module)

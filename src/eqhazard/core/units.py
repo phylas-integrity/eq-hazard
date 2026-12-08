@@ -28,27 +28,40 @@ Known limitations
     yet (Phase 02 adds one with peak ground velocity).
 """
 
+import math
+
+import jax.numpy as jnp
 from jaxtyping import Array, Float
 
 __all__ = [
     "ACCELERATION_UNITS",
     "ACC_UNITS",
+    "ANGLE_UNITS",
+    "AREA_UNITS",
     "LENGTH_UNITS",
+    "MOMENT_UNITS",
     "TIME_UNITS",
     "convert_acceleration",
+    "convert_angle",
+    "convert_area",
     "convert_length",
+    "convert_moment",
     "convert_time",
+    "magnitude_from_moment",
+    "moment_from_magnitude",
+    "moment_magnitude_constants",
     "standard_gravity",
 ]
 
 ACC_UNITS = "m/s^2"
 ACCELERATION_UNITS = ("m/s^2", "cm/s^2", "g")
-LENGTH_UNITS = ("km", "m")
+LENGTH_UNITS = ("km", "m", "mm")
 TIME_UNITS = ("s", "ms")
 
 _CM_PER_M = 100.0  # exact SI prefix, not a reference value
 _M_PER_KM = 1000.0  # exact SI prefix, not a reference value
 _MS_PER_S = 1000.0  # exact SI prefix, not a reference value
+_MM_PER_M = 1000.0  # exact SI prefix, not a reference value
 
 
 def standard_gravity() -> float:
@@ -132,7 +145,13 @@ def convert_length(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "
             raise ValueError(f"unknown length unit {u!r}; expected one of {LENGTH_UNITS}")
     if src == dst:
         return x
-    return x * _M_PER_KM if src == "km" else x / _M_PER_KM
+    if src == "km" and dst == "m":
+        return x * _M_PER_KM
+    if src == "m" and dst == "km":
+        return x / _M_PER_KM
+    # any pair involving mm goes through metres (two exact SI prefix steps at most)
+    in_m = x if src == "m" else x * _M_PER_KM if src == "km" else x / _MM_PER_M
+    return in_m if dst == "m" else in_m / _M_PER_KM if dst == "km" else in_m * _MM_PER_M
 
 
 def convert_time(x: Float[Array, "..."] | float, src: str, dst: str) -> Float[Array, "..."] | float:
@@ -162,3 +181,170 @@ def convert_time(x: Float[Array, "..."] | float, src: str, dst: str) -> Float[Ar
     if src == dst:
         return x
     return x / _MS_PER_S if src == "ms" else x * _MS_PER_S
+
+
+# =========================================================================================================
+# BEGIN phase 04 region (IF-04b): angle, area and moment conversions and the moment magnitude functions.
+# Phase 02 adds its velocity and percent block above this region; Phase 08 W0 reuses, never redefines, these.
+# =========================================================================================================
+ANGLE_UNITS = ("deg", "rad")
+AREA_UNITS = ("km^2", "m^2")
+MOMENT_UNITS = ("N*m", "dyne*cm")
+
+_M2_PER_KM2 = 1.0e6  # exact SI prefix squared, not a reference value
+_DYNE_CM_PER_N_M = 1.0e7  # exact: 1 dyne = 1e-5 N and 1 cm = 1e-2 m, not a reference value
+_DEG_PER_PI = 180.0  # structural: a half turn in degrees
+
+
+def convert_angle(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert angles between ``"deg"`` and ``"rad"`` (one multiplication by pi/180 or 180/pi).
+
+    Parameters
+    ----------
+    x : Array
+        Angles in ``src`` units.
+    src, dst : str
+        Source and destination unit names.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    for u in (src, dst):
+        if u not in ANGLE_UNITS:
+            raise ValueError(f"unknown angle unit {u!r}; expected one of {ANGLE_UNITS}")
+    if src == dst:
+        return x
+    return x * (math.pi / _DEG_PER_PI) if src == "deg" else x * (_DEG_PER_PI / math.pi)
+
+
+def convert_area(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert areas between ``"km^2"`` and ``"m^2"`` (exact SI prefix squared).
+
+    Parameters
+    ----------
+    x : Array
+        Areas in ``src`` units.
+    src, dst : str
+        Source and destination unit names.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    for u in (src, dst):
+        if u not in AREA_UNITS:
+            raise ValueError(f"unknown area unit {u!r}; expected one of {AREA_UNITS}")
+    if src == dst:
+        return x
+    return x * _M2_PER_KM2 if src == "km^2" else x / _M2_PER_KM2
+
+
+def convert_moment(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert seismic moments between ``"N*m"`` and ``"dyne*cm"`` (CGS definition, exact).
+
+    Parameters
+    ----------
+    x : Array
+        Moments in ``src`` units.
+    src, dst : str
+        Source and destination unit names.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    for u in (src, dst):
+        if u not in MOMENT_UNITS:
+            raise ValueError(f"unknown moment unit {u!r}; expected one of {MOMENT_UNITS}")
+    if src == dst:
+        return x
+    return x / _DYNE_CM_PER_N_M if src == "dyne*cm" else x * _DYNE_CM_PER_N_M
+
+
+def moment_magnitude_constants() -> tuple[float, float]:
+    """Return the Hanks and Kanamori (1979) slope ``k`` and offset ``c`` of ``M = k log10 M0 - c`` (E11).
+
+    The printed form has ``M0`` in dyne cm. This is the single place the constants are read (DECISIONS-08 D4),
+    through ``reference("hanks_kanamori1979.slope")`` and ``reference("hanks_kanamori1979.offset")``.
+
+    Returns
+    -------
+    tuple of float
+        ``(k, c)``.
+
+    Raises
+    ------
+    eqhazard.testing.provenance.UnverifiedReference
+        While either registry key is not VERIFIED.
+    """
+    from eqhazard.testing.provenance import reference  # lazy: raises only when the constants are needed
+
+    k = float(reference("hanks_kanamori1979.slope").value)  # pyright: ignore[reportArgumentType]  # why: scalar entry
+    c = float(reference("hanks_kanamori1979.offset").value)  # pyright: ignore[reportArgumentType]  # why: scalar entry
+    return k, c
+
+
+def moment_from_magnitude(M: Float[Array, "*b"]) -> Float[Array, "*b"]:  # why: paper symbol
+    """Return the seismic moment [N m] of moment magnitude ``M`` (E11): ``10^((M + c) / k)`` dyne cm, converted.
+
+    Parameters
+    ----------
+    M : Array
+        Moment magnitude.
+
+    Returns
+    -------
+    Array
+        Seismic moment [N m], same shape and dtype as ``M``; differentiable in forward and reverse mode.
+
+    Raises
+    ------
+    eqhazard.testing.provenance.UnverifiedReference
+        While the Hanks and Kanamori keys are not VERIFIED.
+    """
+    k, c = moment_magnitude_constants()
+    return convert_moment(10.0 ** ((M + c) / k), "dyne*cm", "N*m")
+
+
+def magnitude_from_moment(M0: Float[Array, "*b"]) -> Float[Array, "*b"]:  # why: paper symbol
+    """Return the moment magnitude of a seismic moment [N m] (E11): ``k log10(M0 in dyne cm) - c``.
+
+    Parameters
+    ----------
+    M0 : Array
+        Seismic moment [N m], positive.
+
+    Returns
+    -------
+    Array
+        Moment magnitude, same shape and dtype as ``M0``.
+
+    Raises
+    ------
+    eqhazard.testing.provenance.UnverifiedReference
+        While the Hanks and Kanamori keys are not VERIFIED.
+    """
+    k, c = moment_magnitude_constants()
+    return k * jnp.log10(convert_moment(M0, "N*m", "dyne*cm")) - c
+
+
+# END phase 04 region (IF-04b)

@@ -29,6 +29,13 @@ from eqhazard.motion.rotate import ENTRIES as ROTATE_ENTRIES
 from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
 
 # ----------------------------------------------------------------------------
+# phase 04 slots (one comment line per module; the worker that adds a module replaces its two slot lines)
+# slot-import: source.area
+# slot-import: source.fault
+# slot-import: source.mfd
+# slot-import: source.msr
+# slot-import: source.point
+# ----------------------------------------------------------------------------
 
 __all__ = ["ALL"]
 
@@ -43,5 +50,12 @@ ALL: tuple[ModelEntry, ...] = (
     *ROTATE_ENTRIES,
     # ------------------------------------------------------------------------
     *WINDOW_ENTRIES,
+    # ------------------------------------------------------------------------
+    # phase 04 slots
+    # slot-all: source.area
+    # slot-all: source.fault
+    # slot-all: source.mfd
+    # slot-all: source.msr
+    # slot-all: source.point
     # ------------------------------------------------------------------------
 )

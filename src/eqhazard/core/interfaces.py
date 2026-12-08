@@ -615,6 +615,17 @@ class RuptureSet(eqx.Module):
         Annual occurrence rate [1/yr].
     mask : Array of shape ``(rupture,)``
         True for populated slots; padded slots carry rate 0.
+    strike : Array of shape ``(rupture,)``
+        Strike [deg], clockwise from north (IF-04a).
+    length : Array of shape ``(rupture,)``
+        Along-strike rupture length [km] (IF-04a).
+    x0, y0 : Array of shape ``(rupture,)``
+        Start of the top edge in the local Cartesian frame (x east, y north) [km] (IF-04a).
+
+    Notes
+    -----
+    The four position fields are required and have no defaults: a silent default location would give plausible
+    but wrong distances. Every field must have the shape of ``mask`` and ``mask`` must be boolean.
     """
 
     magnitude: Float[Array, " rupture"]
@@ -624,6 +635,25 @@ class RuptureSet(eqx.Module):
     width: Float[Array, " rupture"]
     rate: Float[Array, " rupture"]
     mask: Bool[Array, " rupture"]
+    strike: Float[Array, " rupture"]
+    length: Float[Array, " rupture"]
+    x0: Float[Array, " rupture"]
+    y0: Float[Array, " rupture"]
+
+    def __check_init__(self) -> None:
+        """Require every field to have the shape of ``mask`` and ``mask`` to be boolean (IF-04a).
+
+        Raises
+        ------
+        ValueError
+            For a field whose shape differs from ``mask.shape`` or a non-boolean ``mask``.
+        """
+        if self.mask.dtype != jnp.bool_:
+            raise ValueError(f"mask must be boolean, got {self.mask.dtype}")
+        for name in ("magnitude", "rake", "dip", "ztor", "width", "rate", "strike", "length", "x0", "y0"):
+            shape = getattr(self, name).shape
+            if shape != self.mask.shape:
+                raise ValueError(f"{name} has shape {shape}, expected the shape of mask {self.mask.shape}")
 
 
 # ---------------------------------------------------------------------------------------------------------
