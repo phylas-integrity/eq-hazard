@@ -62,7 +62,8 @@ testpaths = ["tests"]
 markers = ["unit", "verification", "invariants", "validation", "ad", "regression", "perf",
            "slow", "gpu: needs CUDA (Vast.ai)", "network", "oracle: needs Docker OpenQuake oracle",
            "licensed_data: needs human-supplied licensed data under $EQHAZARD_DATA", "float32",
-           "reference_blocked: reads an UNVERIFIED reference key (BLOCKERS.md); fails by design until verified"]
+           "reference_blocked: reads an UNVERIFIED reference key (BLOCKERS.md); fails by design until verified",
+           "private_harness: needs files that are excluded from the public export: .claude/hooks, KICKOFF*, init.sh, the protected manifest targets"]
 
 [tool.coverage.run]
 branch = true

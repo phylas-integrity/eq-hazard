@@ -17,7 +17,14 @@ jobs:
       - run: sudo apt-get install -y jq
       - run: uv sync --frozen --all-extras
       - name: All CPU tiers including slow and network, with branch coverage
-        run: uv run pytest -m "not gpu and not oracle and not licensed_data" -q --cov --cov-branch --cov-report=xml
+        run: |
+          # private_harness tests need files the public export omits (.claude/hooks, KICKOFF*, init.sh, manifest
+          # targets); they are deselected only when .claude/ is absent, that is in the public repository.
+          if [ -d .claude ]; then
+            uv run pytest -m "not gpu and not oracle and not licensed_data" -q --cov --cov-branch --cov-report=xml
+          else
+            uv run pytest -m "not gpu and not oracle and not licensed_data and not private_harness" -q --cov --cov-branch --cov-report=xml
+          fi
       - name: Executed docs
         run: uv run sphinx-build -W -b html docs docs/_build
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,49 @@
+# source: Leonard, M. (2010), Earthquake Fault Scaling: Self-Consistent Relating of Rupture Length, Width, Average Displacement, and Moment Release, BSSA 100(5A), 1971-1988, doi 10.1785/0120090189; host https://www.eskom.co.za/wp-content/uploads/2026/10/5.14.158-leonard-2010.pdf (sha256 82073334c9da1e737b80abb7b8b5246a33df7a29df3da0bff7d90e71e1c142c7)
+# conductor_note: removed 3 row(s): form-3 stress-drop values (not regression relations; no slot in schema S1; recorded in leonard2010.locators.A.md) and any stray header row; no other cell changed
+# locator: Table 5 printed p. 1983 (relations 1-6, mech 5-7); Table 6 printed p. 1984 (relations 7-11). Tables 4 (p. 1980, C1/C2 constants) and 7 (p. 1985, symbolic M0 = mu C^1.5 C2 L^k) are not regression rows and are not transcribed.
+# date_read: 2026-12-08
+# transcriber_call_id: leonard2010-A
+# columns: relation,mech,form,a,sa,b,sb,s,x_lo,x_hi,n,r
+# notes: relation codes are the printed order of distinct equation labels. Table 5: 1 log(W)=a*log(L)+b; 2 log(DAv)=a*log(A)+b; 3 log(DAv)=a*log(L)+b; 4 log(M0)=a*log(A)+b; 5 log(M0)=a*log(L)+b; 6 log(M0)=a*log(SRL)+b (all in m, m^2, N m). Table 6: 7 Mw=a*logA+b (A km^2); 8 Mw=a*logL+b (L km); 9 Mw=a*logSRL+b (SRL km); 10 log(Dav)=a*logL+b (Dav m, L km); 11 Stress Drop MPa (value in a, b is nan, not a regression).
+# notes: mech legend in the paper's own class labels, printed order: 5 DS (dip-slip, interplate; Table 5 heading DS), 6 SS (strike-slip, interplate), 7 SCR (stable continental region dip-slip).
+# notes: form 2 = log10 Y = b + a*log10 X (log-log, no M; Table 5 and relation 10); form 1 = Mw = b + a*log10 X (Table 6 relations 7-9); form 3 = stress drop constant (relation 11, not a regression). IMPORTANT: in Leonard columns a and b are as printed, a = SLOPE (exponent) and b = INTERCEPT, the reverse of the contract form-1 wording (M = a + b log10 X); loader must account for this.
+# notes: bilinear/multi-regime relations are separate rows, one per printed segment, each with x_lo and x_hi the printed Range A (m^2) or L (m). Break point = x_hi of a segment equals x_lo of the next (for example SS relation 5: 3.0 on 0-3400, 2.5 on 3400-45000, 1.5 on >45000). Printed ">N" gives x_lo=N, x_hi=nan (open upper end; the printed bound is strict); printed ">0" gives x_lo=0, x_hi=nan; printed "-" gives both nan. Table 6 has no ranges (nan).
+# notes: sa, s, n, r not published (nan). Printed S(b) is a RANGE of b from C1 and C2 uncertainty (for example 1.15-1.40), not a standard error, so sb=nan; the ranges are quoted in leonard2010.locators.A.md. Dash cells for b (SS relation 3, 1.0 segment) are nan. Table 5 SRL SCR row (a=2.5, b=8.08) has printed range "-" so x_lo and x_hi are nan.
+# notes: Table 5 footnotes: DS SRL row derived by substituting SRL=1.1logRLD-0.275; SS rows b=6.09 (L), 12.50 set to intersect a=2.5 line between 3.4 and 40 km; SS SRL a=1 b=15.26 set to meet the relation at 65 km and equal moment at 400 km; SCR SRL identical to L relation (SRL=RLD).
+1,5,2,0.667,nan,1.24,nan,nan,5500,nan,nan,nan
+2,5,2,0.5,nan,-4.42,nan,nan,0,nan,nan,nan
+3,5,2,0.833,nan,-3.80,nan,nan,5500,nan,nan,nan
+4,5,2,1.5,nan,6.10,nan,nan,0,nan,nan,nan
+5,5,2,3.0,nan,6.10,nan,nan,0,5500,nan,nan
+5,5,2,2.5,nan,7.96,nan,nan,5500,nan,nan,nan
+6,5,2,2.27,nan,9.25,nan,nan,5500,nan,nan,nan
+1,6,2,0.667,nan,1.18,nan,nan,3400,45000,nan,nan
+2,6,2,0.5,nan,-4.43,nan,nan,0,nan,nan,nan
+3,6,2,1.0,nan,nan,nan,nan,0,3400,nan,nan
+3,6,2,0.833,nan,-3.84,nan,nan,3400,45000,nan,nan
+3,6,2,0.5,nan,-2.29,nan,nan,45000,nan,nan,nan
+4,6,2,1.5,nan,6.09,nan,nan,0,nan,nan,nan
+5,6,2,3.0,nan,6.09,nan,nan,0,3400,nan,nan
+5,6,2,2.5,nan,7.85,nan,nan,3400,45000,nan,nan
+5,6,2,1.5,nan,12.50,nan,nan,45000,nan,nan,nan
+6,6,2,2.27,nan,9.15,nan,nan,3400,65000,nan,nan
+6,6,2,1,nan,15.26,nan,nan,65000,nan,nan,nan
+1,7,2,0.667,nan,1.13,nan,nan,2500,nan,nan,nan
+2,7,2,0.5,nan,-4.14,nan,nan,0,nan,nan,nan
+3,7,2,0.833,nan,-3.57,nan,nan,2500,nan,nan,nan
+4,7,2,1.5,nan,6.38,nan,nan,0,nan,nan,nan
+5,7,2,3.0,nan,6.39,nan,nan,0,2500,nan,nan
+5,7,2,2.5,nan,8.08,nan,nan,2500,nan,nan,nan
+6,7,2,2.5,nan,8.08,nan,nan,nan,nan,nan,nan
+7,5,1,1.0,nan,4.00,nan,nan,nan,nan,nan,nan
+7,6,1,1.0,nan,3.99,nan,nan,nan,nan,nan,nan
+7,7,1,1.0,nan,4.19,nan,nan,nan,nan,nan,nan
+8,5,1,1.67,nan,4.24,nan,nan,nan,nan,nan,nan
+8,6,1,1.67,nan,4.17,nan,nan,nan,nan,nan,nan
+8,7,1,1.67,nan,4.32,nan,nan,nan,nan,nan,nan
+9,5,1,1.52,nan,4.40,nan,nan,nan,nan,nan,nan
+9,6,1,1.52,nan,4.33,nan,nan,nan,nan,nan,nan
+9,7,1,1.67,nan,4.32,nan,nan,nan,nan,nan,nan
+10,5,2,0.833,nan,-1.30,nan,nan,nan,nan,nan,nan
+10,6,2,0.833,nan,-1.34,nan,nan,nan,nan,nan,nan
+10,7,2,0.833,nan,-1.07,nan,nan,nan,nan,nan,nan

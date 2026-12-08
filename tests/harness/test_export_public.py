@@ -1,8 +1,10 @@
 """scripts/export_public.sh on a throwaway clone (criterion P00-C14; KICKOFF A21).
 
-The script must refuse a dirty tree, exclude .claude/, CLAUDE.md, data_external/ and every artifacts/
-file outside artifacts/gates/, write one trailer-free orphan commit on branch `public` whose message
-names the short sha and the latest gate tag with its title, and never push.
+The script must refuse a dirty tree, exclude the private agent and process files (.claude/, CLAUDE.md,
+AGENTS.md, GEMINI.md, KICKOFF*.md, PROGRESS*.md, BLOCKERS.md, init.sh), data_external/, .venv, cache
+directories and every artifacts/ file outside artifacts/gates/, write one trailer-free orphan commit on
+branch `public` whose message names the short sha and the latest gate tag with its title, and never push.
+The same exclusions hold in --stack mode.
 """
 
 import json
@@ -38,7 +40,42 @@ FILES = {
     "artifacts/sessions/session_1.json": "{}\n",
     "artifacts/oracle/out.csv": "1\n",
     "KICKOFF.md": "Never add Co-Authored-By trailers.\n",
+    "KICKOFF_FULL.md": "full spec\n",
+    "AGENTS.md": "agents\n",
+    "GEMINI.md": "gemini\n",
+    "PROGRESS.md": "progress\n",
+    "BLOCKERS.md": "blockers\n",
+    "init.sh": "echo init\n",
+    "docs/dev/PROGRESS_TEMPLATE.md": "template\n",
+    "docs/index.md": "docs\n",
+    ".venv/pyvenv.cfg": "home = x\n",
+    "src/eqhazard/__pycache__/m.cpython-313.pyc": "x\n",
+    ".pytest_cache/README.md": "cache\n",
+    ".ruff_cache/CACHEDIR.TAG": "cache\n",
 }
+# Every one of these must be absent from an export, in both orphan and --stack mode.
+EXCLUDED = (
+    ".claude/settings.json",
+    ".claude/hooks/h.sh",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "GEMINI.md",
+    "KICKOFF.md",
+    "KICKOFF_FULL.md",
+    "PROGRESS.md",
+    "BLOCKERS.md",
+    "init.sh",
+    "docs/dev/PROGRESS_TEMPLATE.md",
+    "data_external/papers/x.pdf",
+    ".venv/pyvenv.cfg",
+    "src/eqhazard/__pycache__/m.cpython-313.pyc",
+    ".pytest_cache/README.md",
+    ".ruff_cache/CACHEDIR.TAG",
+    "artifacts/sessions/session_1.json",
+    "artifacts/oracle/out.csv",
+)
+KEPT = ("README.md", "artifacts/gates/phase_00.json", "scripts/gate.py", "docs/index.md", "src/eqhazard/__init__.py")
+BANNED_WORDS = ("claude", "agents", "gemini", "kickoff", "progress", "blockers", "init.sh")
 GITIGNORE = "artifacts/*\n!artifacts/gates/\n!artifacts/gates/**\n*.pyc\ndata_external/\n"
 
 
@@ -60,6 +97,22 @@ def _env() -> dict[str, str]:
         "GIT_COMMITTER_NAME": "t",
         "GIT_COMMITTER_EMAIL": "t@example.invalid",
     }
+
+
+def _assert_public_tree(files: list[str]) -> None:
+    """Each excluded path is gone, each kept path is present, and no excluded name survives anywhere."""
+    for rel in EXCLUDED:
+        assert rel not in files, rel
+    for rel in KEPT:
+        assert rel in files, rel
+    for f in files:
+        low = f.lower()
+        for word in BANNED_WORDS:
+            assert word not in low, f
+        assert not low.startswith((".venv/", "data_external/")), f
+        assert "__pycache__" not in low, f
+        assert "_cache/" not in low, f
+        assert not f.startswith("artifacts/") or f.startswith("artifacts/gates/"), f
 
 
 def git(repo: pathlib.Path, *args: str) -> str:
@@ -123,12 +176,7 @@ def test_exports_single_trailer_free_orphan_snapshot_without_private_paths(clone
     assert r.returncode == 0, r.stderr
 
     files = git(work, "ls-tree", "-r", "--name-only", "public").splitlines()
-    for kept in ("README.md", "artifacts/gates/phase_00.json", "KICKOFF.md", "scripts/gate.py"):
-        assert kept in files
-    for f in files:
-        assert not f.startswith((".claude/", "data_external/"))
-        assert f != "CLAUDE.md"
-        assert not f.startswith("artifacts/") or f.startswith("artifacts/gates/")
+    _assert_public_tree(files)
     assert git(work, "rev-list", "--count", "public") == "1"
     assert git(work, "rev-list", "--max-parents=0", "public") == git(work, "rev-parse", "public")
 
@@ -220,8 +268,8 @@ def test_session_url_and_ignored_tracked_files_abort(clone):
 def test_rule_text_naming_trailers_and_session_prefix_is_allowed(clone):
     """KICKOFF-style rule text that names Co-Authored-By or the bare session prefix does not abort."""
     work, _ = clone
-    _write(work, "KICKOFF_FULL.md", "no `Co-Authored-By`; links look like `claude.ai/code/" + "session_`\n")
-    git(work, "add", "KICKOFF_FULL.md")
+    _write(work, "CONTRIBUTING.md", "no `Co-Authored-By`; links look like `claude.ai/code/" + "session_`\n")
+    git(work, "add", "CONTRIBUTING.md")
     git(work, "commit", "-q", "-m", "rules")
     r = run_script(work)
     assert r.returncode == 0, r.stderr
@@ -246,9 +294,8 @@ def test_stack_mode_adds_fast_forward_snapshots_and_skips_unchanged(clone, tmp_p
     assert first.returncode == 0, first.stderr
     assert git(pub, "rev-list", "--count", "HEAD") == "1"
     files = git(pub, "ls-tree", "-r", "--name-only", "HEAD").splitlines()
-    assert "README.md" in files
-    assert not any(f.startswith((".claude/", "data_external/")) or f == "CLAUDE.md" for f in files)
-    assert not any(f.startswith("artifacts/") and not f.startswith("artifacts/gates/") for f in files)
+    _assert_public_tree(files)
+    assert git(pub, "status", "--porcelain") == ""
 
     again = run_script(work, "--stack", _posix(pub))
     assert again.returncode == 0, again.stderr
@@ -278,3 +325,25 @@ def test_stack_mode_refuses_this_repository_as_target(clone):
     work, _ = clone
     r = run_script(work, "--stack", _posix(work))
     assert r.returncode != 0
+
+
+@pytest.mark.parametrize("stack", [False, True])
+def test_unlisted_file_with_an_excluded_name_aborts_both_modes(clone, tmp_path, stack):
+    """The final git ls-files guard stops a file whose name carries an excluded word but escapes the exclusions."""
+    work, _ = clone
+    _write(work, "notes/claude_tips.txt", "x\n")
+    git(work, "add", "notes/claude_tips.txt")
+    git(work, "commit", "-q", "-m", "stray private note")
+    args: list[str] = []
+    pub = tmp_path / "public-clone"
+    if stack:
+        subprocess.run(["git", "init", "-q", "-b", "main", str(pub)], check=True, env=_env())
+        args = ["--stack", _posix(pub)]
+    r = run_script(work, *args)
+    assert r.returncode != 0
+    assert "excluded names still tracked" in r.stderr
+    assert "notes/claude_tips.txt" in r.stderr
+    assert git(work, "branch", "--list", "public") == ""
+    if stack:
+        head = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], cwd=pub, capture_output=True, check=False)
+        assert head.returncode != 0, "no snapshot commit may be written"

@@ -1,0 +1,11 @@
+# source: Estimating Unknown Input Parameters when Implementing the NGA Ground-Motion Prediction Equations in Engineering Practice (J. Kaklamanos, L. G. Baise, D. M. Boore), Earthquake Spectra 27(4), 2011, pp. 1219-1235; read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file; PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4)
+# locator: Table 2 NGA style-of-faulting classifications, printed p. 1223 (rendered page image, 200 dpi)
+# date_read: 2026-12-08
+# transcriber_call_id: kaklamanos2011-A
+# columns: rev_lo,rev_lo_closed,rev_hi,rev_hi_closed,nor_lo,nor_lo_closed,nor_hi,nor_hi_closed,ss1_lo,ss1_lo_closed,ss1_hi,ss1_hi_closed,ss2_lo,ss2_lo_closed,ss2_hi,ss2_hi_closed,ss3_lo,ss3_lo_closed,ss3_hi,ss3_hi_closed
+# notes: Rows in printed order: AS08, BA08, CB08, CY08, I08. Values are rake angle lambda in degrees. Each interval lo, hi has a flag column: 1 means the printed inequality is closed (<=), 0 means open (<). rev = Reverse faulting column (one interval); nor = Normal faulting column (one interval; I08 printed N/A so all four nor cells are nan); ss1, ss2, ss3 = the intervals of the Strike-slip faulting column in printed left-to-right order (AS08 -180<l<-120, -60<l<30, 150<l<180; I08 prints only two intervals, -180<l<30 and 150<l<180, so ss3 cells are nan).
+30,1,150,1,-120,1,-60,1,-180,0,-120,0,-60,0,30,0,150,0,180,0
+30,1,150,1,-150,1,-30,1,-180,0,-150,0,-30,0,30,0,150,0,180,0
+30,0,150,0,-150,0,-30,0,-180,1,-150,1,-30,1,30,1,150,1,180,1
+30,1,150,1,-120,1,-60,1,-180,0,-120,0,-60,0,30,0,150,0,180,0
+30,1,150,1,nan,nan,nan,nan,-180,0,30,0,150,0,180,0,nan,nan,nan,nan

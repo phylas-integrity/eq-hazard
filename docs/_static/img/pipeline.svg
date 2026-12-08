@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>eq-hazard architecture: foundation, then records and provenance, intensity measures, ground-motion models, sources, PSHA, target spectra, record selection, stochastic simulation, uncertainty quantification and contracts; each box marked implemented or planned</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8f98"/>
+    </marker>
+    <style>
+      .band { font-size: 12px; font-weight: 600; fill: #8a8f98; letter-spacing: 0.08em; }
+      .h { font-size: 15px; font-weight: 600; fill: #1f2328; }
+      .s { font-size: 11.5px; fill: #3d444d; }
+      .t { font-size: 11px; font-weight: 600; }
+      .link { stroke: #8a8f98; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <text x="20" y="28" class="band">FOUNDATION (IMPLEMENTED)</text>
+  <rect x="20" y="40" width="230" height="76" rx="8" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="135.0" y="65" text-anchor="middle" class="h">core</text>
+  <text x="135.0" y="84" text-anchor="middle" class="s">interfaces, Motion, units</text>
+  <text x="135.0" y="106" text-anchor="middle" class="t" fill="#2e8b47">Implemented</text>
+  <rect x="265" y="40" width="230" height="76" rx="8" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="380.0" y="65" text-anchor="middle" class="h">registry</text>
+  <text x="380.0" y="84" text-anchor="middle" class="s">one row per model</text>
+  <text x="380.0" y="106" text-anchor="middle" class="t" fill="#2e8b47">Implemented</text>
+  <rect x="510" y="40" width="230" height="76" rx="8" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="625.0" y="65" text-anchor="middle" class="h">references</text>
+  <text x="625.0" y="84" text-anchor="middle" class="s">provenance-checked values</text>
+  <text x="625.0" y="106" text-anchor="middle" class="t" fill="#2e8b47">Implemented</text>
+  <rect x="755" y="40" width="230" height="76" rx="8" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="870.0" y="65" text-anchor="middle" class="h">testing</text>
+  <text x="870.0" y="84" text-anchor="middle" class="s">tolerances, invariants, fixtures</text>
+  <text x="870.0" y="106" text-anchor="middle" class="t" fill="#2e8b47">Implemented</text>
+  <path class="link" d="M500,122 L500,146" marker-end="url(#arr)"/>
+  <text x="20" y="168" class="band">METHOD PIPELINE</text>
+  <rect x="20" y="182" width="230" height="84" rx="8" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="135.0" y="207" text-anchor="middle" class="h">Records, provenance</text>
+  <text x="135.0" y="226" text-anchor="middle" class="s">provenance tags done; readers next</text>
+  <text x="135.0" y="256" text-anchor="middle" class="t" fill="#2e8b47">Tags implemented; readers Phase 01</text>
+  <rect x="265" y="182" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="380.0" y="207" text-anchor="middle" class="h">Intensity measures</text>
+  <text x="380.0" y="226" text-anchor="middle" class="s">SDOF, spectra, RotD, Arias</text>
+  <text x="380.0" y="256" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 02</text>
+  <rect x="510" y="182" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="625.0" y="207" text-anchor="middle" class="h">Ground-motion models</text>
+  <text x="625.0" y="226" text-anchor="middle" class="s">NGA-West2, correlation</text>
+  <text x="625.0" y="256" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 03</text>
+  <rect x="755" y="182" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="870.0" y="207" text-anchor="middle" class="h">Sources</text>
+  <text x="870.0" y="226" text-anchor="middle" class="s">geometry, distances, MFDs</text>
+  <text x="870.0" y="256" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 04</text>
+  <rect x="20" y="300" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="135.0" y="325" text-anchor="middle" class="h">PSHA</text>
+  <text x="135.0" y="344" text-anchor="middle" class="s">hazard integral, UHS, deaggregation</text>
+  <text x="135.0" y="374" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 05</text>
+  <rect x="265" y="300" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="380.0" y="325" text-anchor="middle" class="h">Target spectra</text>
+  <text x="380.0" y="344" text-anchor="middle" class="s">conditional and code spectra</text>
+  <text x="380.0" y="374" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 06</text>
+  <rect x="510" y="300" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="625.0" y="325" text-anchor="middle" class="h">Record selection</text>
+  <text x="625.0" y="344" text-anchor="middle" class="s">scaling and selection</text>
+  <text x="625.0" y="374" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 07</text>
+  <rect x="755" y="300" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="870.0" y="325" text-anchor="middle" class="h">Stochastic simulation</text>
+  <text x="870.0" y="344" text-anchor="middle" class="s">point source, RVT</text>
+  <text x="870.0" y="374" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 08</text>
+  <rect x="20" y="418" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="135.0" y="443" text-anchor="middle" class="h">Uncertainty quantification</text>
+  <text x="135.0" y="462" text-anchor="middle" class="s">logic trees, fractiles, Laplace</text>
+  <text x="135.0" y="492" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 09</text>
+  <rect x="265" y="418" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="380.0" y="443" text-anchor="middle" class="h">Contracts, CLI</text>
+  <text x="380.0" y="462" text-anchor="middle" class="s">schemas, SW4 and SPECFEM readers</text>
+  <text x="380.0" y="492" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 10</text>
+  <rect x="510" y="418" width="230" height="84" rx="8" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="625.0" y="443" text-anchor="middle" class="h">Benchmarks, docs</text>
+  <text x="625.0" y="462" text-anchor="middle" class="s">runner, wheel, book</text>
+  <text x="625.0" y="492" text-anchor="middle" class="t" fill="#8a8f98">Planned, Phase 11</text>
+  <path class="link" d="M251,224 L264,224" marker-end="url(#arr)"/>
+  <path class="link" d="M496,224 L509,224" marker-end="url(#arr)"/>
+  <path class="link" d="M741,224 L754,224" marker-end="url(#arr)"/>
+  <path class="link" d="M251,342 L264,342" marker-end="url(#arr)"/>
+  <path class="link" d="M496,342 L509,342" marker-end="url(#arr)"/>
+  <path class="link" d="M741,342 L754,342" marker-end="url(#arr)"/>
+  <path class="link" d="M251,460 L264,460" marker-end="url(#arr)"/>
+  <path class="link" d="M496,460 L509,460" marker-end="url(#arr)"/>
+  <path class="link" d="M870,268 L870,282 L135,282 L135,298" marker-end="url(#arr)"/>
+  <path class="link" d="M870,386 L870,400 L135,400 L135,416" marker-end="url(#arr)"/>
+  <rect x="20" y="540" width="22" height="14" rx="3" fill="#e3f4e6" stroke="#2e8b47" stroke-width="1.5"/>
+  <text x="50" y="552" class="s">Implemented</text>
+  <rect x="230" y="540" width="22" height="14" rx="3" fill="#f1f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="260" y="552" class="s">Planned: an empty module that names its phase</text>
+  <text x="20" y="590" class="s">Gate status: run scripts/gate.py --status. No planned box is a claim of capability.</text>
+  <text x="20" y="610" class="s">Every ground motion carries a provenance tag; synthetic is never reported as measured.</text>
+</svg>

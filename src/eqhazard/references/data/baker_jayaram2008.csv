@@ -1,0 +1,47 @@
+# source: Correlation of Spectral Acceleration Values from NGA Ground Motion Models, Earthquake Spectra 24(1), 2008, https://www.jackwbaker.com/Publications/Baker_Jayaram_(2008)_Correlations,_EQ_Spectra.pdf (sha256 4f6c6c3cbfbe066ecb30969f191ca10f2ada73d5e094c8f1b168d98ffbddf6cc)
+# locator: eqs 3-4 p302; C1-C3 (unnumbered) p303; eq5 and first line of eq6 p304; remainder of eq6 and validity text p305; positive definiteness p307; eq7 p308; eq8 p309 (journal page numbers, read from 200 dpi page images)
+# date_read: 2026-12-08
+# transcriber_call_id: baker_jayaram2008-A
+# columns: c1_one_lead,c1_pi_numerator,c1_pi_divisor,c1_ln_coef,c1_tmin_floor,c2_one_lead,c2_coef,c2_inner_one,c2_logistic_one,c2_logistic_rate,c2_logistic_offset,c2_denom_offset,c2_tmax_cutoff,c2_otherwise_value,c3_tmax_cutoff,c4_half,c4_sqrt_exponent,c4_one,c4_pi,c4_period_divisor,eq6_tmax_cutoff_c2,eq6_tmin_cutoff_c1,eq6_tmax_cutoff_min,valid_period_min,valid_period_max,eq3_half,eq3_num_one,eq3_den_one,eq4_half_emp,eq4_num_one_emp,eq4_den_one_emp,eq4_half_pred,eq4_num_one_pred,eq4_den_one_pred,eq4_square_exponent,eq7_intercept,eq7_ln_coef,eq8_intercept,eq8_ln_coef,eq8_sqrt_exponent
+# notes: C1, C2, C3 are printed unnumbered on p303 immediately before Eq5; Eq5 defines C4; Eq6 is the piecewise rho. Tmin=min(T1,T2), Tmax=max(T1,T2). Signed coefficients stored as printed (minus sign in the value). Symbols pi and the radical sign are structural; their values are not printed numerals. Strict inequalities as printed: Tmax<0.109, Tmin>0.109, Tmax<0.2. Note Eq6 leaves Tmin=0.109 exactly undefined as printed.
+# note_c1_one_lead: C1 (unnumbered, p303): leading 1 in C1 = 1 - cos(...)
+# note_c1_pi_numerator: C1 (p303): printed symbol pi in pi/2 (symbol, value not a printed numeral)
+# note_c1_pi_divisor: C1 (p303): denominator 2 of pi/2
+# note_c1_ln_coef: C1 (p303): printed '- 0.366 ln(...)' stored signed
+# note_c1_tmin_floor: C1 (p303): 0.109 in max(Tmin,0.109)
+# note_c2_one_lead: C2 (p303): leading 1 in 1 - 0.105(...)
+# note_c2_coef: C2 (p303): printed '- 0.105' signed
+# note_c2_inner_one: C2 (p303): the 1 in (1 - 1/(1+e^...))
+# note_c2_logistic_one: C2 (p303): the 1 in numerator 1 and the 1 in denominator 1+e^(100Tmax-5) (both printed 1)
+# note_c2_logistic_rate: C2 (p303): 100 multiplying Tmax in exponent of e
+# note_c2_logistic_offset: C2 (p303): printed '-5' in exponent e^(100 Tmax - 5)
+# note_c2_denom_offset: C2 (p303): printed 'Tmax - 0.0099' denominator, signed
+# note_c2_tmax_cutoff: C2 (p303): condition 'if Tmax < 0.2' (strict)
+# note_c2_otherwise_value: C2 (p303): value 0 'otherwise'
+# note_c3_tmax_cutoff: C3 (p303): condition 'if Tmax < 0.109' selects C2, otherwise C1
+# note_c4_half: Eq5 (p304): 0.5 multiplier
+# note_c4_sqrt_exponent: Eq5 (p304): radical sign over C3, implied exponent 1/2 (not a printed numeral)
+# note_c4_one: Eq5 (p304): the 1 in (1 + cos(...))
+# note_c4_pi: Eq5 (p304): printed symbol pi in pi*Tmin/0.109
+# note_c4_period_divisor: Eq5 (p304): 0.109 divisor of pi*Tmin
+# note_eq6_tmax_cutoff_c2: Eq6 (p304): 'if Tmax < 0.109' then rho = C2
+# note_eq6_tmin_cutoff_c1: Eq6 (p305): 'else if Tmin > 0.109' then rho = C1
+# note_eq6_tmax_cutoff_min: Eq6 (p305): 'else if Tmax < 0.2' then rho = min(C2,C4); else C4
+# note_valid_period_min: p305 text under Eq6: valid when T1 and T2 between 0.01 and 10 s (lower, seconds)
+# note_valid_period_max: p305 text under Eq6: upper limit, seconds
+# note_eq3_half: Eq3 (p302): 1/2 factor in Fisher z
+# note_eq3_num_one: Eq3 (p302): 1 in (1+rho)
+# note_eq3_den_one: Eq3 (p302): 1 in (1-rho)
+# note_eq4_half_emp: Eq4 (p302): 1/2 factor on empirical term
+# note_eq4_num_one_emp: Eq4 (p302): 1 in (1+rho_ij)
+# note_eq4_den_one_emp: Eq4 (p302): 1 in (1-rho_ij)
+# note_eq4_half_pred: Eq4 (p302): 1/2 factor on predicted term (subtracted)
+# note_eq4_num_one_pred: Eq4 (p302): 1 in (1+rho_hat)
+# note_eq4_den_one_pred: Eq4 (p302): 1 in (1-rho_hat)
+# note_eq4_square_exponent: Eq4 (p302): square on the residual
+# note_eq7_intercept: Eq7 (p308): 0.79
+# note_eq7_ln_coef: Eq7 (p308): printed '- 0.023 . ln(T)' signed
+# note_eq8_intercept: Eq8 (p309): 0.79
+# note_eq8_ln_coef: Eq8 (p309): printed '- 0.023 . ln(...)' signed
+# note_eq8_sqrt_exponent: Eq8 (p309): radical over T1T2, implied exponent 1/2
+1,3.141592653589793,2,-0.366,0.109,1,-0.105,1,1,100,-5,-0.0099,0.2,0,0.109,0.5,0.5,1,3.141592653589793,0.109,0.109,0.109,0.2,0.01,10,0.5,1,1,0.5,1,1,0.5,1,1,2,0.79,-0.023,0.79,-0.023,0.5

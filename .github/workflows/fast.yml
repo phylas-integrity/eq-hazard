@@ -15,15 +15,20 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check . && uv run pyright
       - run: uv run python scripts/guard_tests.py
       - run: uv run python scripts/license_gate.py
-      - run: uv run python scripts/protect_manifest.py --check
+      - name: Integrity manifest (private repo only; the public export omits .claude/ and the manifest targets)
+        run: |
+          if [ -d .claude ]; then uv run python scripts/protect_manifest.py --check; else echo "no .claude/: public tree, manifest check skipped"; fi
       - name: pytest
         run: |
-          # The public repo omits .claude/, so the hook scripts tested by tests/harness/test_hooks.py are absent.
-          extra=""
-          if [ ! -d .claude/hooks ]; then extra="--ignore=tests/harness/test_hooks.py"; fi
-          uv run pytest -m "not slow and not gpu and not network and not oracle and not licensed_data and not reference_blocked" -q $extra
+          # private_harness tests need .claude/hooks, KICKOFF*, init.sh or the manifest targets, which the public
+          # export omits. They run whenever .claude/ exists (the private repo) and are deselected only without it.
+          if [ -d .claude ]; then
+            uv run pytest -m "not slow and not gpu and not network and not oracle and not licensed_data and not reference_blocked" -q
+          else
+            uv run pytest -m "not slow and not gpu and not network and not oracle and not licensed_data and not private_harness and not reference_blocked" -q
+          fi
 
-  # Tests that read an UNVERIFIED reference key (BLOCKERS.md) fail by design until the key is verified. They run
+  # Tests that read an UNVERIFIED reference key fail by design until the key is verified. They run
   # here, visibly, and are allowed to fail so that the fast badge reports everything else.
   reference-blocked:
     runs-on: ubuntu-latest
@@ -34,4 +39,4 @@ jobs:
         with:
           version: "0.13.8"
       - run: uv sync --frozen
-      - run: uv run pytest -m "reference_blocked and not slow and not gpu and not oracle and not licensed_data" -q -rf
+      - run: uv run pytest -m "reference_blocked and not slow and not gpu and not oracle and not licensed_data and not private_harness" -q -rf

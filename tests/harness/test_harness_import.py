@@ -71,6 +71,7 @@ def check_rows(rows: list[dict[str, str]], root: pathlib.Path) -> list[str]:
     return problems
 
 
+@pytest.mark.private_harness
 def test_real_harness_record_matches_working_tree():
     """Fails with a clear message until docs/decisions/harness.md exists, then checks every row."""
     assert HARNESS_MD.is_file(), (

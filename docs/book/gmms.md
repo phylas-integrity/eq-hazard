@@ -1,20 +1,13 @@
----
-jupytext:
-  text_representation:
-    extension: .md
-    format_name: myst
-kernelspec:
-  display_name: Python 3
-  language: python
-  name: python3
----
+# Ground-Motion Models
 
-# Ground-motion models
-
-```{admonition} Stub
-Phase 03 fills this chapter. The cell below only checks that the notebook runs.
+```{admonition} Planned
+:class: warning
+This part arrives in Phase 03. No chapter exists yet, because the code it demonstrates does not exist yet.
 ```
 
-```{code-cell} ipython3
-print("eq-hazard book chapter: gmms")
-```
+When the code lands, this part will cover the NGA-West2 ground-motion models, their aleatory variability, spectral correlation and logic trees. Each chapter will be an executed notebook under
+`docs/book/gmms/`, run on a CPU in under two minutes, and will compare results with an exact or published value.
+
+Every coefficient is read through the verified reference registry; none is typed into code.
+
+The mathematics this part will rely on is written down in advance at {doc}`../theory/gmms`.

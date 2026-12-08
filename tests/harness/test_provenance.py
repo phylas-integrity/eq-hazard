@@ -170,11 +170,66 @@ SEED_KEYS = frozenset(
 # Every leaf that has left the seed state, with its verification method (docs/decisions/gates.md rules 1-2):
 # "derived" (rule 1) or "tabulated" (rule 2, read in an open primary source). Phase 0 starts empty; each entry is
 # added deliberately, in the same commit as the registry change, and is checked in full below.
-VERIFIED_KEYS: dict[str, str] = {}
+VERIFIED_KEYS: dict[str, str] = {
+    "standard_gravity": "tabulated",
+    "ask14.coeffs": "tabulated",
+    "cb14.coeffs": "tabulated",
+    "i14.table2_1": "tabulated",
+    "i14.table2_2": "tabulated",
+    "cy14.coeffs": "tabulated",
+    "bssa14.coeffs": "tabulated",
+    "ask14.constants": "tabulated",
+    "ask14.validity": "tabulated",
+    "cb14.constants": "tabulated",
+    "cb14.validity": "tabulated",
+    "cy14.constants": "tabulated",
+    "cy14.validity": "tabulated",
+    "bssa14.constants": "tabulated",
+    "bssa14.validity": "tabulated",
+    "i14.constants": "tabulated",
+    "i14.validity": "tabulated",
+    "wells_coppersmith1994": "tabulated",
+    "leonard2010": "tabulated",
+    "baker_jayaram2008": "tabulated",
+    "kaklamanos2011.estimation": "tabulated",
+    "kaklamanos2011.rake_windows": "tabulated",
+    "kaklamanos2011.distance_conventions": "tabulated",
+}
 # Dotted leaf keys added after the seed (e.g. sub-keys of a split seed entry, or a substitute source).
-ADDED_KEYS: frozenset[str] = frozenset()
+ADDED_KEYS: frozenset[str] = frozenset(
+    {
+        "kaklamanos2011.distance_conventions",
+        "kaklamanos2011.rake_windows",
+        "kaklamanos2011.estimation",
+        "i14.validity",
+        "i14.constants",
+        "bssa14.validity",
+        "bssa14.constants",
+        "cy14.validity",
+        "cy14.constants",
+        "cb14.validity",
+        "cb14.constants",
+        "ask14.validity",
+        "ask14.constants",
+        "ask14.coeffs",
+        "cb14.coeffs",
+        "i14.table2_1",
+        "i14.table2_2",
+        "cy14.coeffs",
+        "bssa14.coeffs",
+    }
+)
 # Seed leaves that were turned into containers of sub-keys (their sub-keys are listed in ADDED_KEYS).
-SPLIT_KEYS: frozenset[str] = frozenset()
+SPLIT_KEYS: frozenset[str] = frozenset(
+    {
+        "kaklamanos2011",
+        "ask14",
+        "cb14",
+        "i14",
+        "cy14",
+        "bssa14",
+    }
+)
 
 
 def _leaves(node: dict, prefix: str = "") -> dict[str, dict]:

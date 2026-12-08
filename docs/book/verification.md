@@ -1,20 +1,13 @@
----
-jupytext:
-  text_representation:
-    extension: .md
-    format_name: myst
-kernelspec:
-  display_name: Python 3
-  language: python
-  name: python3
----
-
 # Verification
 
-```{admonition} Stub
-Phase 11 fills this chapter. The cell below only checks that the notebook runs.
+```{admonition} Planned
+:class: warning
+This part arrives in Phase 11. No chapter exists yet, because the code it demonstrates does not exist yet.
 ```
 
-```{code-cell} ipython3
-print("eq-hazard book chapter: verification")
-```
+When the code lands, this part will cover the benchmark suite and the verification method that pins each numerical claim to a tolerance, a scale and a source. Each chapter will be an executed notebook under
+`docs/book/verification/`, run on a CPU in under two minutes, and will compare results with an exact or published value.
+
+The standing rules already in force are recorded in {doc}`../decisions/index`.
+
+The gate rules that define "verified" are in {doc}`../decisions/gates`.

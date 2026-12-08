@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Human-run only (denied to agents in settings.json). KICKOFF A21.
-# Builds a single orphan snapshot commit of HEAD on the local branch `public`, without .claude/,
-# CLAUDE.md, data_external/ and any artifacts/ file outside artifacts/gates/. It never pushes: it
-# prints the command for the human to run.
+# Builds a single orphan snapshot commit of HEAD on the local branch `public`, without the private
+# agent and process files (.claude/, CLAUDE.md, AGENTS.md, GEMINI.md, KICKOFF*.md, PROGRESS*.md,
+# BLOCKERS.md, init.sh), data_external/, .venv and cache directories, and any artifacts/ file outside
+# artifacts/gates/. It never pushes: it prints the command for the human to run.
 #
 # Usage: scripts/export_public.sh [--allow-partial NN[,NN...]] [--replace] [--stack DIR]
 #   --allow-partial  phase ids that may be in a non-terminal state (default: none)
@@ -64,22 +65,38 @@ WT=$(mktemp -d)
 cleanup() { git worktree remove --force "$WT/wt" >/dev/null 2>&1 || true; rm -rf "$WT"; }
 trap cleanup EXIT
 
+# Paths excluded from every export (case-insensitive, at any depth). PROGRESS*.md also covers
+# docs/dev/PROGRESS_TEMPLATE.md, the private handoff template (already outside the Sphinx build).
+EXCL_RE='(^|/)(\.claude|data_external|\.venv|__pycache__|\.pytest_cache|\.ruff_cache|\.mypy_cache|\.jupyter_cache|\.ipynb_checkpoints|\.hypothesis)(/|$)|(^|/)(claude\.md|agents\.md|gemini\.md|kickoff[^/]*\.md|progress[^/]*\.md|blockers\.md|init\.sh)$'
+# Final guard on the exported file list: none of these names may survive, whatever the path.
+LEAK_RE='claude|agents|gemini|kickoff|progress|blockers|init\.sh|(^|/)\.venv/|__pycache__|_cache/|(^|/)data_external/'
+assert_exported() {
+  local leak
+  leak=$(git ls-files | grep -Ei "$LEAK_RE" || true)
+  [ -z "$leak" ] || die "excluded names still tracked in the exported tree: $leak"
+  leak=$(git ls-files -- artifacts | grep -v '^artifacts/gates/' || true)
+  [ -z "$leak" ] || die "artifacts outside artifacts/gates/ still tracked: $leak"
+}
+assert_no_trailers() {
+  if git log -1 --format=%B | grep -Eiq 'co-authored-by|signed-off-by|generated with'; then
+    die "snapshot commit message carries a trailer"
+  fi
+}
+
 git worktree add --detach "$WT/wt" HEAD >/dev/null
 cd "$WT/wt"
 git checkout --orphan public-export >/dev/null 2>&1
 
 # 4. Exclusions.
-for p in .claude CLAUDE.md data_external; do
-  if [ -n "$(git ls-files -- "$p")" ]; then git rm -r -q -f --cached -- "$p"; fi
+git ls-files | { grep -Ei "$EXCL_RE" || true; } | while IFS= read -r f; do
+  git rm -q -f --cached -- "$f"
 done
 git ls-files -- artifacts | { grep -v '^artifacts/gates/' || true; } | while IFS= read -r f; do
   git rm -q -f --cached -- "$f"
 done
 # Remove the now-untracked files from the worktree so the later scans see the exported tree only.
 git clean -fdxq >/dev/null
-
-LEFT=$(git ls-files | grep -Ei '^(\.claude/|claude\.md$|data_external/)|^artifacts/' | grep -v '^artifacts/gates/' || true)
-[ -z "$LEFT" ] || die "excluded paths still tracked: $LEFT"
+assert_exported
 
 # 5. No tracked file may match a .gitignore pattern, and no Claude session URL (a real id) may remain.
 IGN=$(git ls-files -ci --exclude-standard)
@@ -98,6 +115,7 @@ if [ -n "$STACK" ]; then
   git checkout-index -a -f --prefix="$OUT/"
   cd "$OUT"
   git add -A
+  assert_exported
   if git diff --cached --quiet; then
     echo "export_public: no change since the last snapshot in $OUT; nothing to commit"
     cd "$TOP"; exit 0
@@ -105,6 +123,7 @@ if [ -n "$STACK" ]; then
   printf '%s
 ' "$MSG" > "$WT/msg.txt"
   git commit -q -F "$WT/msg.txt"
+  assert_no_trailers
   cd "$TOP"
   echo "export_public: new snapshot commit in $OUT: $MSG"
   echo "export_public: push it (fast-forward) with: git -C \"$OUT\" push origin HEAD"
@@ -115,6 +134,7 @@ fi
 printf '%s
 ' "$MSG" > "$WT/msg.txt"
 git commit -q -F "$WT/msg.txt"
+assert_no_trailers
 if git show-ref --verify --quiet refs/heads/public; then git branch -q -D public; fi
 git branch -q -m public-export public
 cd "$TOP"

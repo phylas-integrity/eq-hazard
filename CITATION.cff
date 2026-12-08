@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "eq-hazard"
+abstract: "Differentiable seismic hazard and ground-motion reference implementations in JAX, with a verification and validation suite."
+type: software
+authors:
+  - family-names: Ratnaswamy
+    given-names: Vish
+repository-code: "https://github.com/phylas-integrity/eq-hazard"
+url: "https://phylas-integrity.github.io/eq-hazard/"
+license: Apache-2.0
+version: 0.0.0

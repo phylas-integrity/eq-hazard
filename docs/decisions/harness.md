@@ -18,7 +18,7 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fbda71fd0ede3a8e6990504b12f3003a7cb2a5d472ac853069e387a624bd0995` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `aeca07ab09024669fad10f25e735a38221b6252ea5a3cf745e1250c30eb23baa` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cecbb62ec3959d673ca20650c21863f5f15a2c7259fd0b722bcb2b0be509b1ce` |
 | `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `616c377d06c6735e8bd78ca6849e3d4f68136fdddc9b2272aa4f085ae097801c` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
 | `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `a12fd570b5b0786eaf274af4fa01bcd22fc29339cfd070f8ed05e52aadf5afc7` |
@@ -129,4 +129,16 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
 - `check_tables` (P00-C15): file names in `data/` and registry `data` paths must match `[A-Za-z0-9_][A-Za-z0-9_.-]*\.csv` (this rejects dotfiles, backslashes, `..`, NTFS streams and sub-directories); dotfiles are scanned instead of skipped; two registry entries sharing one data path are flagged. `reference()` still loads any path under `references/`; the check, not the loader, is the control.
 - `docs/dev/PROGRESS_TEMPLATE.md` (imported): `levels_or_n` and a `Session cost` line were added as A20 requires; this edit was missing from the list above.
 - Not fixed, by cost: symlink routes could not be tested (the account lacks the privilege to create them).
+
+## Changes after the fourth independent verification of gate 00 (verdict FAIL, three blockers; the gate tests themselves passed)
+
+- `.claude/hooks/protect-paths.sh`:
+  - Root-relative paths with no drive (`\Users\x`, `/Users/x`, `\..\Users\x`) resolve against the current drive on Windows. They are now checked both as given and under the
+    project's drive; either reading matching blocks.
+  - A path segment made only of dots or blanks other than `.` and `..` (`...`, `. `, `....`, a lone blank) is a real name that `..` can remove on Windows; the earlier
+    canonicalizer dropped it. Such paths are now refused outright.
+  - The canonicalizer started one `sed` per path segment, so one edit took 8 to 14 seconds here and a 600-segment path ran past 150 seconds, beyond any hook timeout. It now uses
+    bash builtins only, and refuses paths longer than 1024 characters or deeper than 100 segments (no legitimate edit has them).
+  - New tests: root-relative forms (4 spellings x 4 targets x 2 jq modes), dot-only and blank segments (5 x 4 x 2), the 600-segment path and a 2000-character name, and legitimate
+    deep, root-relative, space-containing and other-project paths that must still pass.
 

@@ -1,6 +1,64 @@
 eq-hazard
 Copyright 2026 Vish Ratnaswamy
 
-This product is licensed under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Method references and oracle licenses are listed in docs/decisions/licensing.md.
+No GPL code
+-----------
+eq-hazard implements published algorithms from their papers and textbooks. It contains no code copied or
+paraphrased from GPL or AGPL projects. OpenQuake Engine and hazardlib (AGPL-3.0) are used only as an external
+oracle, run in a Docker container under the `oracle` test marker; no OpenQuake object crosses into src/eqhazard.
+pygmm (MIT) is a development-only oracle and is never imported by src/eqhazard. Licensed data (for example PEER
+NGA-West2 records and flatfiles) never enters the repository.
+
+Algorithmic references
+----------------------
+A DOI is given only where it has been verified. Other references give journal, volume and year only.
+
+Magnitude and sources
+- Hanks and Kanamori, A moment magnitude scale, J. Geophys. Res. 84 (B5), 1979,
+  doi:10.1029/JB084iB05p02348.
+- Wells and Coppersmith, Bull. Seismol. Soc. Am. 84 (4), 1994.
+- Leonard, Bull. Seismol. Soc. Am. 100 (5A), 2010.
+- Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75 (4), 1985.
+
+Intensity measures
+- Nigam and Jennings, Bull. Seismol. Soc. Am. 59 (2), 1969.
+- Newmark, J. Eng. Mech. Div. ASCE 85 (EM3), 1959.
+- Boore, Orientation-independent, nongeometric-mean measures of seismic intensity (RotD50, RotD100),
+  Bull. Seismol. Soc. Am. 100 (4), 2010.
+- Trifunac and Brady, Bull. Seismol. Soc. Am. 65 (3), 1975.
+- Konno and Ohmachi, Bull. Seismol. Soc. Am. 88 (1), 1998.
+
+Ground-motion models (NGA-West2, all Earthquake Spectra 30 (3), 2014)
+- ASK14: Abrahamson, Silva and Kamai, doi:10.1193/070913EQS198M.
+- BSSA14: Boore, Stewart, Seyhan and Atkinson, doi:10.1193/070113EQS184M.
+- CB14: Campbell and Bozorgnia, doi:10.1193/062913EQS175M.
+- CY14: Chiou and Youngs, doi:10.1193/072813EQS219M.
+- I14: Idriss, doi:10.1193/070613EQS195M.
+- Kaklamanos, Baise and Boore, Earthquake Spectra 27 (4), 2011.
+
+Spectral correlation, hazard and target spectra
+- Baker and Jayaram, Correlation of spectral acceleration values from NGA ground motion models,
+  Earthquake Spectra 24 (1), 2008, doi:10.1193/1.2857544.
+- Cornell, Engineering seismic risk analysis, Bull. Seismol. Soc. Am. 58 (5), 1968.
+- Baker, Conditional mean spectrum, J. Struct. Eng. 137 (3), 2011,
+  doi:10.1061/(ASCE)ST.1943-541X.0000215.
+- Lin, Wang and Baker, Earthquake Spectra 29 (1), 2013.
+
+Record selection
+- Jayaram, Lin and Baker, Earthquake Spectra 27 (3), 2011.
+- Baker and Lee, J. Earthquake Eng. 22 (sup1), 2018.
+
+Stochastic simulation
+- Boore, Simulation of ground motion using the stochastic method, Pure Appl. Geophys. 160, 2003,
+  doi:10.1007/PL00012553.
+- Boore and Joyner, Bull. Seismol. Soc. Am. 87 (2), 1997.
+- Cartwright and Longuet-Higgins, Proc. R. Soc. Lond. A 237, 1956.
+- Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 37 (13), 2008 and 39 (10), 2010.
+
+Verification problems
+- Thomas, Wong and Abrahamson, PEER Report 2010/106.
+- Hale, Abrahamson and Bozorgnia, PEER report on PSHA code verification, 2018.
+
+Method references and oracle licences are discussed in docs/decisions/licensing.md.

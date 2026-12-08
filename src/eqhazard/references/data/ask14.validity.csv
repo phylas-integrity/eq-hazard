@@ -1,0 +1,7 @@
+# source: PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/04 (equations)
+# locator: WB sheet Model Applicability B3:D5, ASK14!B6 B9 B21 B33; report 2013/04 abstract p.iii, p.25, p.46
+# date_read: 2026-12-08
+# transcriber_call_id: ask14-validC
+# columns: M_min,M_max,Rrup_min,Rrup_max,Rjb_min,Rjb_max,Vs30_min,Vs30_max,T_min,T_max
+# notes: Units km, m/s, s. M 3.0 to 8.5 (Model Applicability!D3 '>= 3.0 - <=8.5', row 'Mw (All FM)'; ASK14!B6 flags M<3 or M>8.5; report abstract p.iii same). Rrup 0 to 300 km (Model Applicability!D4 row 'R'; ASK14!B9 tests 0<=Rrup<=300; report abstract same); the workbook states no Rjb bound for ASK14, so Rjb is nan. Vs30 180 to 1000 m/s (Model Applicability!D5 '>= 180, <= 1000'; ASK14!B33 not applicable outside 180 to 1000; ASK14!B21 flags <180 and says 'Use 760 m/s' above 1000). Report differs or adds: p.25 states the Kamai et al. nonlinear model is constrained for 190 <= Vs30 <= 900 m/s; p.46 states the model is not applicable at Vs30 <= 180 m/s. T 0 to 10 s (report abstract p.iii 'spectral periods of 0 to 10 sec', PGA as T=0; the Model Applicability sheet B3:D5 gives no period row; workbook coefficient rows span T=0.01 to 10 plus PGA and PGV). Not found: dip, Ztor, W, Z1 bounds; damping (report states none; DSF sheet out of scope). Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b.
+3.0,8.5,0,300,nan,nan,180,1000,0,10

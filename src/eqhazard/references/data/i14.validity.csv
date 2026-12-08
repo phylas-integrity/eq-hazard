@@ -1,0 +1,9 @@
+# source: PEER Report 2013/08 (equations) and PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/)
+# conductor_note: Vs30_max 2000 replaced by nan per ruling D10 (2000 is the range of the data bin, not a stated applicability limit); no other cell changed
+# conductor_note: removed 1 plain header row(s) of column names (formatting slip, no data)
+# locator: report 2013/08 printed p. 15 Section 2.1 and p. 23 Section 3, pp. 16, 17 table periods; workbook Model Applicability B28:D30 (D28 ">= 5", D29 "<= 150", D30 ">= 450"), sheet I14 B6, B9, B12 warning formulas
+# date_read: 2026-12-08
+# transcriber_call_id: i14-constA
+# columns: M_min,M_max,Rrup_min,Rrup_max,Rjb_min,Rjb_max,Vs30_min,Vs30_max,T_min,T_max
+# notes: M_min = 5 (report p. 23 "limited to M >= 5"; MA!D28 ">= 5"; I14!B6 tests M < 5). M_max = nan: no upper bound stated (p. 23 says representation good for about M 5 to 8, not a limit). Rrup_max = 150 km (p. 23 "less than about 150 km"; MA!D29 "<= 150"; I14!B9 tests > 150); Rrup_min = nan. Rjb = nan (model uses Rrup only). Vs30_min = 450 m/s (p. 23, p. 15; MA!D30 ">= 450"; I14!B12). Vs30_max = 2000 m/s from the data bin Vs30 = 450 to 2000 (p. 15 Section 2.1, p. 23); the workbook states no upper bound; Vs30 > 1200 is evaluated at 1200 (see constants vs30_cap). T_min = 0.01 s and T_max = 10 s are the first and last periods of Tables 2.1 and 2.2 (pp. 16, 17); PGA = shortest row. Report/workbook differences: Vs30_max only (report 2000, workbook none); report "about 150 km" vs workbook 150.
+5,nan,nan,150,nan,nan,450,nan,0.01,10

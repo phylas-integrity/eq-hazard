@@ -38,6 +38,7 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Bool, Float, Int, Key
 
+from eqhazard.core.units import ACCELERATION_UNITS
 from eqhazard.motion.provenance import Provenance, mix
 
 if TYPE_CHECKING:
@@ -231,9 +232,32 @@ class Motion(eqx.Module):
     config_hash: str = eqx.field(static=True, default="")
 
     def __check_init__(self) -> None:
-        """Validate static metadata against the array shapes."""
+        """Validate static metadata against the array shapes (IF-1).
+
+        Raises
+        ------
+        ValueError
+            For fewer than two array axes, a component count or name problem (not unique or empty), units outside
+            ``eqhazard.core.units.ACCELERATION_UNITS``, ``n_valid`` or ``scale_factor`` shapes different from the
+            batch shape ``acc.shape[:-2]``, or a ``dt`` that is not a scalar.
+        TypeError
+            If ``provenance`` is not a ``Provenance``.
+        """
+        if self.acc.ndim < 2:
+            raise ValueError(f"acc needs shape (*batch, component, time), got {self.acc.shape}")
         if len(self.components) != self.acc.shape[-2]:
             raise ValueError(f"{len(self.components)} component names for {self.acc.shape[-2]} components")
+        if any(not name for name in self.components) or len(set(self.components)) != len(self.components):
+            raise ValueError(f"component names must be unique and non-empty, got {self.components}")
+        if self.units not in ACCELERATION_UNITS:
+            raise ValueError(f"unknown acceleration unit {self.units!r}; expected one of {ACCELERATION_UNITS}")
+        batch = self.acc.shape[:-2]
+        if self.n_valid.shape != batch or self.scale_factor.shape != batch:
+            raise ValueError(
+                f"n_valid {self.n_valid.shape} and scale_factor {self.scale_factor.shape} must match batch {batch}"
+            )
+        if self.dt.shape != ():
+            raise ValueError(f"dt must be a scalar, got shape {self.dt.shape}")
         if not isinstance(self.provenance, Provenance):  # pyright: ignore[reportUnnecessaryIsInstance]  # why: runtime guard
             raise TypeError("Motion.provenance must be a Provenance")
 

@@ -1,0 +1,10 @@
+# source: PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/07 (equations, with errata)
+# locator: sheet Model Applicability B21:D27 (CY14 rows); report 2013/07 ch. 6 printed p.71 (PDF 89) and abstract ('spectral periods of 0.01 to 10 seconds'); period coefficient rows CY14_Coeffs A5:A30
+# date_read: 2026-12-08
+# transcriber_call_id: cy14-constA
+# columns: M_min,M_max,Rrup_min,Rrup_max,Rjb_min,Rjb_max,Vs30_min,Vs30_max,T_min,T_max
+# notes: M envelope: strike-slip 3.5 to 8.5; reverse 3.5 to 8.0 and normal 3.5 to 8.0 (MA!D21:D23, report p.71 same); envelope 8.5 stored (D8b).
+# notes: Rrup 0 to 300 km (MA!D24, p.71); Rjb has no stated bound (nan); Vs30 180 to 1500 m/s (MA!D25, p.71).
+# notes: T 0.01 to 10 s (report introduction: PSA and peak motions for periods 0.01 to 10 s; CY14_Coeffs rows 0.01 to 10); PGA coded 0 and PGV -1 are separate rows.
+# notes: not stored (no column): Ztor <= 20 km (report p.71) vs MA!D27 '>= 0 - <= 10' (differs; report 20); WB-only Z1.0 <= 20 (MA!D26); damping 5% in constants file.
+3.5,8.5,0,300,nan,nan,180,1500,0.01,10

@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "protect-paths: C:\\..\\Users\\visha\\eq-hazard\\phase_gates.json exits 0 (canon pops drive); P00-C15: data/.x.csv dotfile and registry data='data/..\\..\\gmm\\x.csv' load via reference() and pass check_tables",
- "sha": "28e66cf59d1b0186b04701e96703a1cfda214b83",
- "time": "2026-12-02T21:19:41.921579+00:00"
+ "note": "protect-paths.sh exits 0 for root-relative paths (\\Users\\visha\\eq-hazard\\phase_gates.json, /Users/...), for dot/space-only segments before .. (eq-hazard\\...\\..\\phase_gates.json), and runs >150s on long ../ paths (above the 60s hook timeout); clean-clone gate 16/16 PASS",
+ "sha": "e5ec74710d2e827d361ac36d195571302b830cc8",
+ "time": "2026-12-07T16:59:03.907016+00:00"
 }

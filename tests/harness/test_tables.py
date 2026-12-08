@@ -340,3 +340,24 @@ def test_dotfile_backslash_stream_and_alias_routes_are_flagged(tmp_path):
         encoding="utf-8",
     )
     assert any("share" in p for p in check_tables(tmp_path))
+
+
+def test_registered_tables_have_one_unique_column_name_per_data_column():
+    """Every file under references/data/ has a `# columns:` line with one unique name per data column."""
+    problems = []
+    files = sorted((pathlib.Path(__file__).resolve().parents[2] / REF / "data").glob("*.csv"))
+    for f in files:
+        names, width = None, None
+        for line in f.read_text(encoding="utf-8").split(chr(10)):
+            if line.startswith("# columns:"):
+                names = [c.strip() for c in line[len("# columns:") :].split(",")]
+            elif line.strip() and not line.startswith("#"):
+                width = len(line.split(","))
+                break
+        if names is None:
+            problems.append(f"{f.name}: no '# columns:' line")
+        elif len(names) != width:
+            problems.append(f"{f.name}: {len(names)} column names for {width} data columns")
+        elif len(set(names)) != len(names):
+            problems.append(f"{f.name}: duplicate column names")
+    assert problems == []

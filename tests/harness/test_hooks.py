@@ -140,6 +140,7 @@ PROTECTED = [
 ALLOWED = ["src/eqhazard/gmm/ask14.py", "tests/unit/gmm/test_ask14.py", "PROGRESS.md", "BLOCKERS.md"]
 
 
+@pytest.mark.private_harness
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("form", list(PROJECT_FORMS))
@@ -156,6 +157,7 @@ def test_protect_blocks_protected_paths(rel, form, mode, shims):
     assert "Blocked" in r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("proj", list(PROJECT_FORMS))
@@ -172,6 +174,7 @@ def test_protect_gate_file_all_project_forms(form, proj, mode, shims):
     assert "gate files are written only by scripts/gate.py" in r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("form", list(PROJECT_FORMS))
@@ -187,6 +190,7 @@ def test_protect_allows_ordinary_paths(rel, form, mode, shims):
     assert r.returncode == 0, (r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_protect_allows_empty_and_outside_paths(mode, shims):
     """No file_path, or a file outside the project, is not this hook's business."""
@@ -195,6 +199,7 @@ def test_protect_allows_empty_and_outside_paths(mode, shims):
         assert r.returncode == 0, (payload, r.stderr)
 
 
+@pytest.mark.private_harness
 def test_protect_fails_closed_without_jq():
     """With jq absent from PATH the hook cannot read the target and blocks."""
     r = _run(
@@ -227,6 +232,7 @@ def _repo(tmp_path: pathlib.Path) -> pathlib.Path:
     return repo
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_protect_tolerances_always_blocked(tmp_path, mode, shims):
     """tolerances.py, tolerances.md and gates.md are human-owned: blocked even with an APPROVED-BY-VERIFIER note."""
@@ -252,6 +258,7 @@ def test_protect_crlf_shim_really_emits_cr(shims):
 # ------------------------------------------------------------------- stop-gate
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_stop_active_short_circuits(tmp_path, mode, shims):
     """stop_hook_active=true exits 0 immediately, even on a dirty, red tree (CRLF-safe)."""
@@ -267,6 +274,7 @@ def test_stop_active_short_circuits(tmp_path, mode, shims):
     assert r.returncode == 0, r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_stop_blocks_dirty_tree(tmp_path, mode, shims):
     """A modified tracked file blocks the stop even when every check is green."""
@@ -278,6 +286,7 @@ def test_stop_blocks_dirty_tree(tmp_path, mode, shims):
     assert "uncommitted changes" in r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize(
     ("failing", "message"),
@@ -299,6 +308,7 @@ def test_stop_blocks_red_checks(tmp_path, mode, failing, message, shims):
     assert message in r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_stop_allows_clean_green_tree(tmp_path, mode, shims):
     """A clean tree with every check green may stop."""
@@ -308,6 +318,7 @@ def test_stop_allows_clean_green_tree(tmp_path, mode, shims):
     assert r.returncode == 0, r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_stop_blocks_configured_remote(tmp_path, mode, shims):
     """A configured git remote blocks the stop on an otherwise clean, green tree."""
@@ -319,6 +330,7 @@ def test_stop_blocks_configured_remote(tmp_path, mode, shims):
     assert "remote" in r.stderr
 
 
+@pytest.mark.private_harness
 def test_stop_fails_closed_without_jq(tmp_path, shims):
     """Without jq the stop hook cannot read stop_hook_active and blocks."""
     repo = _repo(tmp_path)
@@ -330,6 +342,7 @@ def test_stop_fails_closed_without_jq(tmp_path, shims):
 # ------------------------------------------------------------------- format-py
 
 
+@pytest.mark.private_harness
 def test_format_hook_ignores_non_python(shims):
     """format-py.sh is a no-op (exit 0) for non-Python files and never blocks."""
     r = _run(
@@ -342,6 +355,7 @@ def test_format_hook_ignores_non_python(shims):
     assert r.returncode == 0
 
 
+@pytest.mark.private_harness
 def test_format_hook_formats_backslash_path(tmp_path):
     """format-py.sh formats a .py file given as a Windows backslash path (no xargs escaping)."""
     f = tmp_path / "ugly.py"
@@ -373,6 +387,7 @@ BYPASS_FORMS = {
 BYPASS_TARGETS = ["phase_gates.json", "src/eqhazard/testing/tolerances.py", "src/eqhazard/references/data/ask14.csv"]
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("rel", BYPASS_TARGETS)
 @pytest.mark.parametrize("form", list(BYPASS_FORMS))
@@ -387,6 +402,7 @@ def test_protect_blocks_noncanonical_path_spellings(form, rel, mode, shims):
     assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("form", list(BYPASS_FORMS))
 def test_protect_still_allows_ordinary_paths_in_noncanonical_spellings(form, mode, shims):
@@ -400,6 +416,7 @@ def test_protect_still_allows_ordinary_paths_in_noncanonical_spellings(form, mod
     assert r.returncode == 0, (form, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 def test_every_hook_script_is_executable_in_git():
     """settings.json runs each hook by path, so every tracked hook needs mode 100755 (KICKOFF Phase 0 step 9)."""
     out = subprocess.run(
@@ -426,6 +443,7 @@ HARD_FORMS = {
 }
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("rel", BYPASS_TARGETS)
 @pytest.mark.parametrize("form", list(HARD_FORMS))
@@ -440,6 +458,7 @@ def test_protect_blocks_relative_stream_and_network_spellings(form, rel, mode, s
     assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("key", ["file_path", "path", "notebook_path"])
 def test_protect_reads_every_path_key_the_edit_tools_use(key, mode, shims):
@@ -453,6 +472,7 @@ def test_protect_reads_every_path_key_the_edit_tools_use(key, mode, shims):
     assert r.returncode == 2, (key, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 def test_protect_fails_closed_on_malformed_json(mode, shims):
     """Tool input that is not JSON cannot be inspected, so it is blocked."""
@@ -468,6 +488,7 @@ def test_protect_fails_closed_on_malformed_json(mode, shims):
     assert r.returncode == 2, (r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("path", ["src/eqhazard/gmm/ask14.py", "./tests/unit/gmm/test_ask14.py", "PROGRESS.md"])
 def test_protect_allows_ordinary_relative_paths(path, mode, shims):
@@ -481,6 +502,7 @@ def test_protect_allows_ordinary_relative_paths(path, mode, shims):
     assert r.returncode == 0, (path, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 def test_settings_matchers_cover_notebook_edit_and_powershell():
     """The PreToolUse matchers include NotebookEdit for protect-paths and PowerShell for protect-bash."""
     cfg = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
@@ -498,6 +520,7 @@ CLIMB_FORMS = {
 }
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("rel", [*BYPASS_TARGETS, "docs/decisions/write_table.log"])
 @pytest.mark.parametrize("form", list(CLIMB_FORMS))
@@ -512,6 +535,7 @@ def test_protect_clamps_dotdot_at_the_drive_root(form, rel, mode, shims):
     assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 @pytest.mark.parametrize("mode", JQ_MODES)
 @pytest.mark.parametrize("key", ["file_path", "path", "notebook_path"])
 def test_protect_checks_every_path_key_not_only_the_first(key, mode, shims):
@@ -520,3 +544,95 @@ def test_protect_checks_every_path_key_not_only_the_first(key, mode, shims):
     tool_input[key if key != "file_path" else "path"] = "C:/Work/EqHazard/phase_gates.json"
     r = _run("protect-paths.sh", {"tool_input": tool_input}, project=r"C:\Work\EqHazard", path=_jq_path(mode, shims))
     assert r.returncode == 2, (key, r.returncode, r.stderr)
+
+
+# Fourth verifier round: root-relative paths without a drive, dot-only segments, and long paths (speed).
+ROOTREL_FORMS = {
+    "backslash_rootrel": lambda rel: "\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "slash_rootrel": lambda rel: "/Work/EqHazard/" + rel,
+    "rootrel_with_parent": lambda rel: "\\..\\Work\\EqHazard\\" + rel.replace("/", "\\"),
+    "rootrel_dotdot_drive": lambda rel: "\\Work\\x\\..\\EqHazard\\" + rel.replace("/", "\\"),
+}
+DOTONLY_FORMS = {
+    "three_dots": lambda rel: "C:\\Work\\EqHazard\\...\\..\\" + rel.replace("/", "\\"),
+    "dot_space": lambda rel: "C:\\Work\\EqHazard\\. \\..\\" + rel.replace("/", "\\"),
+    "four_dots": lambda rel: "C:\\Work\\EqHazard\\....\\..\\" + rel.replace("/", "\\"),
+    "nested_three_dots": lambda rel: "C:\\Work\\EqHazard\\src\\...\\..\\..\\" + rel.replace("/", "\\"),
+    "blank_segment": lambda rel: "C:\\Work\\EqHazard\\ \\..\\" + rel.replace("/", "\\"),
+}
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", [*BYPASS_TARGETS, "CLAUDE.md"])
+@pytest.mark.parametrize("form", list(ROOTREL_FORMS))
+def test_protect_blocks_root_relative_paths_without_a_drive(form, rel, mode, shims):
+    """A root-relative path with no drive letter resolves against the project drive on Windows, so it is blocked."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": ROOTREL_FORMS[form](rel)}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", [*BYPASS_TARGETS, "CLAUDE.md"])
+@pytest.mark.parametrize("form", list(DOTONLY_FORMS))
+def test_protect_blocks_dot_only_and_blank_segments(form, rel, mode, shims):
+    """Segments such as '...' or '. ' are real names that '..' can remove on Windows: such paths are refused."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": DOTONLY_FORMS[form](rel)}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (form, rel, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+def test_protect_long_and_deep_paths_are_refused_quickly(mode, shims):
+    """A 600-segment path made of parent-and-child pairs to a protected file is refused, and fast."""
+    import time
+
+    deep = "C:\\Work\\EqHazard\\" + "a\\..\\" * 600 + "phase_gates.json"
+    t0 = time.monotonic()
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": deep}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    elapsed = time.monotonic() - t0
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert elapsed < 30.0, elapsed
+    long_name = "C:\\Work\\EqHazard\\" + "x" * 2000 + ".py"
+    r2 = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": long_name}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r2.returncode == 2, (r2.returncode, r2.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "path",
+    [
+        "C:\\Work\\EqHazard\\a\\b\\c\\d\\e\\f\\g\\h\\i\\j\\k\\l\\m\\n\\o\\p\\q\\r\\s\\t\\x.py",
+        "\\Work\\EqHazard\\src\\eqhazard\\gmm\\ask14.py",
+        "C:\\Work\\EqHazard\\docs\\my dir\\notes.md",
+        "C:\\Work\\EqHazard\\src\\eqhazard\\.hidden_ok\\x.py",
+        "C:\\Other\\place\\phase_gates.json",
+    ],
+)
+def test_protect_still_allows_ordinary_deep_and_rootrel_paths(path, mode, shims):
+    """The stricter spellings rules do not block legitimate files (deep, root-relative, spaces, other projects)."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": path}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 0, (path, r.returncode, r.stderr)

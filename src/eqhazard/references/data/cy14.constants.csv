@@ -1,0 +1,55 @@
+# source: PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/07 (equations, with errata)
+# locator: workbook sheet CY14 (formulas U6, V6, A45, E34), Main!G110, Main!G115, VBA functions CY_14 and CY14_stdev (olevba text; sheet Model Applicability for validity); report 2013/07 printed pp. 7, 10, 37, 39, 71, 75 (PDF = printed + 18) and errata of 2013-07-10 p.1-2 (eqs 3.11, 3.12)
+# date_read: 2026-12-08
+# transcriber_call_id: cy14-constA
+# columns: cosh_factor,cosh_hinge,centre_mag,dir_rrup_hinge,dir_rrup_width,dir_m_hinge,dir_m_width,dir_ddpp_neutral,hw_dist_offset,site_vref_1,site_vref_2,site_vref_3,site_hinge,ztor_rv_1,ztor_rv_2,ztor_rv_3,ztor_ssnm_1,ztor_ssnm_2,ztor_ssnm_3,ztor_power,z1_ca_exp_num,z1_ca_power,z1_ca_vcorner,z1_ca_anchor,z1_jp_exp_num,z1_jp_power,z1_jp_vcorner,z1_jp_anchor,z1_ca_vcorner_est,z1_jp_vcorner_est,z1_m_per_km,rake_rv_min,rake_rv_max,rake_nm_min,rake_nm_max,sig_m_hinge_lo,sig_m_hinge_hi,sig_divisor,sig_meas_weight,gamma_jpit_m_lo,gamma_jpit_m_hi,damping_pct
+# notes: one column per number. Stored value is the WORKBOOK (DEC 2014 EQS) where it differs from the report (D7); report value given in the cell note.
+# notes: DIFFERENCES: sig_m_hinge_hi WB 6.5 vs report 7.25 (eq 3.13 p.39); sig_divisor WB 1.5 vs report 2.25 (p.39); z1_ca_vcorner WB VBA mz1 570.94 vs report 571 (eq 2.1 p.7); z1_jp_vcorner WB VBA mz1 412.39 vs report 412 (eq 2.2 p.7). Main!G110 (default Z1 calculator) uses 571 and 412, equal to the report; estimation relation columns *_est hold these (D8).
+# notes: ztor_*_2 are stored SIGNED (printed form a - b*max(M-c,0)); ztor_power is the structural square. Workbook Main!G115 and VBA agree with report eqs 2.4, 2.5 (4.97 = 4.970). Workbook E[Ztor] used by calculator default Main!G115 equals report relations; VBA applies them with extra branch tests only.
+# notes: Japan Z1 centring (VBA Region=1) is workbook-only; report p.37 centres dZ1.0 on the California relation (2.1) for all regions.
+# notes: not implemented, workbook only: PGA floor for T<=0.3 s via global YPGA (VBA CY_14 end), dZ1 forced to 0 when Z1 equals default (VBA 'If Z1 = Z1r').
+# notes: dir_ddpp_neutral: WB input CY14!A45 hard-coded 0; no numeric neutral value is printed in the report (DDPP centred, p.37).
+# notes: per-column definitions follow, 'name = definition; locator':
+# notes: cosh_factor = k in cosh(k*max(M-4.5,0)); eq 3.11 errata p.1; VBA CY_14 'Z = 2 * Maxoftwo2' (used in fflt, ftor, fdip)
+# notes: cosh_hinge = hinge in max(M-4.5,0) inside the same cosh (four uses: F_RV, F_NM, dZtor, dip terms); eq 3.11 errata; VBA Maxoftwo2 = M - 4.5
+# notes: centre_mag = Mc in c2*(M-6); eq 3.11 errata; VBA fmag = c2 * (M - 6)
+# notes: dir_rrup_hinge = Rrup hinge in max(Rrup-40,0); eq 3.11 errata; VBA maxdir = Rrup - 40
+# notes: dir_rrup_width = divisor in 1 - max(Rrup-40,0)/30; VBA 1 - maxdir / 30
+# notes: dir_m_hinge = M hinge in min(max(M-5.5,0)/0.8,1); VBA maxdir2 = M - 5.5
+# notes: dir_m_width = divisor 0.8 in same term; VBA maxdir2 / 0.8
+# notes: dir_ddpp_neutral = neutral Delta DPP; WB CY14!A45 constant 0 (input DDPP); report p.37 defines DDPP centred on event-specific average, neutral value 0
+# notes: hw_dist_offset = the +1 in (1 - sqrt(RJB^2+ZTOR^2)/(RRUP+1)); eq 3.11 errata; VBA fhng (Rrup + 1)
+# notes: site_vref_1 = Vref in ln(Vs30/1130) in phi1*min(ln(Vs30/1130),0); eq 3.12 errata p.2; VBA minoftwo = Log(Vs30 / 1130)
+# notes: site_vref_2 = cap in min(Vs30,1130) in exponent; VBA minoftwo2 = 1130
+# notes: site_vref_3 = the 1130 in e^{phi3(1130-360)}; VBA Exp(f3 * (1130 - 360))
+# notes: site_hinge = the 360 in phi3(min(Vs30,1130)-360) and phi3(1130-360); VBA (minoftwo2 - 360)
+# notes: ztor_rv_1 = a in E[Ztor]=max[a + b*max(M-c,0),0]^2, reverse and reverse-oblique; eq 2.4 p.10; VBA 'If 2.704 - 1.226 * (M - 5.849)'; Main!G115
+# notes: ztor_rv_2 = b signed (printed 2.704 - 1.226 max(...)), reverse; eq 2.4
+# notes: ztor_rv_3 = c hinge magnitude, reverse; eq 2.4
+# notes: ztor_ssnm_1 = a, strike-slip and normal; eq 2.5 p.10; VBA 2.673 - 1.136 * (M - 4.97); Main!G115
+# notes: ztor_ssnm_2 = b signed, strike-slip/normal; eq 2.5
+# notes: ztor_ssnm_3 = c hinge magnitude, strike-slip/normal; eq 2.5 prints 4.970
+# notes: ztor_power = structural exponent: E[Ztor] = max[...,0]^2 (eqs 2.4, 2.5; VBA maxztorm * maxztorm)
+# notes: z1_ca_exp_num = California ln(Z1)=(-7.15/4) ln((Vs^4+V0^4)/(1360^4+V0^4)): numerator of the exponent factor; eq 2.1 p.7; VBA mz1 else branch
+# notes: z1_ca_power = California power on Vs30, V0 and anchor, and divisor of the factor; eq 2.1
+# notes: z1_ca_vcorner = California corner velocity V0 (m/s) as used in VBA CY_14 mz1 (WB, stored); report eq 2.1 prints 571
+# notes: z1_ca_anchor = California anchor velocity 1360 m/s; eq 2.1; VBA; Main!G110
+# notes: z1_jp_exp_num = Japan ln(Z1)=(-5.23/2) ln((Vs^2+V0^2)/(1360^2+V0^2)): numerator; eq 2.2 p.7; VBA mz1 Region=1 branch
+# notes: z1_jp_power = Japan power and divisor; eq 2.2
+# notes: z1_jp_vcorner = Japan corner velocity (m/s) as used in VBA CY_14 mz1 (WB, stored); report eq 2.2 prints 412
+# notes: z1_jp_anchor = Japan anchor velocity; eq 2.2; VBA
+# notes: z1_ca_vcorner_est = California corner velocity in the Z1 ESTIMATION relation (own report eq 2.1 per D8; also Main!G110 which uses 571)
+# notes: z1_jp_vcorner_est = Japan corner velocity in the Z1 ESTIMATION relation (report eq 2.2; Main!G110 uses 412)
+# notes: z1_m_per_km = unit trap: Z1.0 and dZ1.0 are metres (report p.37); VBA Z1 * 1000 and Main!G110 divides by 1000 (km)
+# notes: rake_rv_min = F_RV=1 for 30<=lambda<=150 deg; report p.37 (not in WB calc sheet; flags come from Main)
+# notes: rake_rv_max = F_RV upper rake limit; p.37
+# notes: rake_nm_min = F_NM=1 for -120<=lambda<=-60 deg; p.37
+# notes: rake_nm_max = F_NM upper rake limit; p.37
+# notes: sig_m_hinge_lo = lower M clamp in tau, sigma_NL0 (max(M,5)); eq 3.13 p.39; VBA CY14_stdev 'If M >= 5 Then maxt = M Else maxt = 5'; same in report
+# notes: sig_m_hinge_hi = upper M clamp (WB, stored): VBA 'If maxt < 6.5 Then mint = maxt Else mint = 6.5'; report eq 3.13 prints 7.25
+# notes: sig_divisor = interpolation divisor (WB, stored): VBA (T2-T1)/1.5 and (s2-s1)/1.5; report eq 3.13 prints 2.25
+# notes: sig_meas_weight = weight of F_Measured inside sqrt(s3*Finferred + 0.7*Fmeasured + (1+NL0)^2); eq 3.13; VBA 0.7 * Fmeas (same in report)
+# notes: gamma_jpit_m_lo = gamma_Jp-It applies for 6 < M < 6.9, lower limit (open); report p.75 and errata item 2; VBA (6 < M And M < 6.9)
+# notes: gamma_jpit_m_hi = upper limit (open interval)
+# notes: damping_pct = damping ratio in percent of critical; report ch.6 p.71 (5% damping)
+2,4.5,6,40,30,5.5,0.8,0,1,1130,1130,1130,360,2.704,-1.226,5.849,2.673,-1.136,4.97,2,-7.15,4,570.94,1360,-5.23,2,412.39,1360,571,412,1000,30,150,-120,-60,5,6.5,1.5,0.7,6,6.9,5

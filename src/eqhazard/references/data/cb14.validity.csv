@@ -1,0 +1,7 @@
+# source: PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/06 (equations)
+# locator: Report PEER 2013/06 sec 5.1 printed pp. 57-59 (pdf 73-75) and sec 3.2 printed p. 9 (title and period list); workbook sheet Model Applicability cells C12:D20 (B12 CB14).
+# date_read: 2026-12-08
+# transcriber_call_id: cb14-constA
+# columns: M_min,M_max,Rrup_min,Rrup_max,Rjb_min,Rjb_max,Vs30_min,Vs30_max,T_min,T_max
+# notes: Sources agree on every stored cell. M_max stores the envelope maximum 8.5 (strike-slip); by mechanism M max is 8.5 SS, 8.0 reverse, 7.5 normal (report p57; MA!D12, D13, D14) and M min is 3.3 for all. Rrup 0 to 300 km (MA!D15). Rjb: no stated bound, nan. Vs30 150 to 1500 m/s (MA!D16). T 0.01 to 10 s: report lists 21 spectral periods 0.01 to 10 s (p9); PGA and PGV are separate IMs (codes 0 and -1) and are not part of T_min. Other limits NOT stored in these columns (no column): Z2.5 0 to 10 km (MA!D17), Zhyp 0 to 20 km, Ztor 0 to 20 km, dip 15 to 90 degrees (MA!D20). Workbook typing errors: MA!D18 and D19 read '<= 0 - <= 20' (wrong inequality), the report p57 states 0 to 20 km, report wins; likewise the in-sheet checks CB14!B33 and B36 use OR(...) and never flag. Vs30 note p58: model cautioned below 180 m/s (NEHRP E and F) and not extrapolated above 1500 m/s.
+3.3,8.5,0,300,nan,nan,150,1500,0.01,10

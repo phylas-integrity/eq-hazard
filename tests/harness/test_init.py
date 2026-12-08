@@ -14,7 +14,7 @@ import jax
 import pytest
 from _bash import find_bash
 
-pytestmark = [pytest.mark.unit, pytest.mark.slow]
+pytestmark = [pytest.mark.unit, pytest.mark.slow, pytest.mark.private_harness]
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 

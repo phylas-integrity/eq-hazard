@@ -1,15 +1,47 @@
 """Explicit, immutable tuple of registered models.
 
 Each phase appends its ``ModelEntry`` rows here as one splat line per family; there are no import-time
-decorator side effects. Phase 0 registers nothing: the tuple is empty by design, and
-``eqhazard.registry.select`` turns an empty selection into an error so that generated tests cannot pass
-vacuously.
+decorator side effects. Phase 0 registers nothing; ``eqhazard.registry.select`` turns an empty selection into
+an error so that generated tests cannot pass vacuously.
+
+Phase 01 pre-allocates one import slot and one tuple slot per motion-transform module (alphabetical, one comment
+line each, separated by unchanged separator lines so parallel branches merge without conflicts). The worker that
+adds a module replaces its two slot lines, in the same commit that adds the classes:
+``# slot-import: <module>`` becomes ``from eqhazard.motion.<module> import ENTRIES as <MODULE>_ENTRIES`` and
+``# slot-all: <module>`` becomes ``*<MODULE>_ENTRIES,``. The separator lines are never edited.
 """
 
 from eqhazard.core.interfaces import ModelEntry
 
+# ----------------------------------------------------------------------------
+from eqhazard.motion.baseline import ENTRIES as BASELINE_ENTRIES
+
+# ----------------------------------------------------------------------------
+from eqhazard.motion.filters import ENTRIES as FILTERS_ENTRIES
+
+# ----------------------------------------------------------------------------
+from eqhazard.motion.resample import ENTRIES as RESAMPLE_ENTRIES
+
+# ----------------------------------------------------------------------------
+from eqhazard.motion.rotate import ENTRIES as ROTATE_ENTRIES
+
+# ----------------------------------------------------------------------------
+from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
+
+# ----------------------------------------------------------------------------
+
 __all__ = ["ALL"]
 
 ALL: tuple[ModelEntry, ...] = (
-    # one splat line per family; later phases append
+    # ------------------------------------------------------------------------
+    *BASELINE_ENTRIES,
+    # ------------------------------------------------------------------------
+    *FILTERS_ENTRIES,
+    # ------------------------------------------------------------------------
+    *RESAMPLE_ENTRIES,
+    # ------------------------------------------------------------------------
+    *ROTATE_ENTRIES,
+    # ------------------------------------------------------------------------
+    *WINDOW_ENTRIES,
+    # ------------------------------------------------------------------------
 )

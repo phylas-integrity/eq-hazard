@@ -215,6 +215,7 @@ ALLOWED = [
 ]
 
 
+@pytest.mark.private_harness
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("command", BLOCKED)
@@ -225,6 +226,7 @@ def test_protect_bash_blocks_writes_to_protected_paths(command, mode, crlf_jq):
     assert "Blocked" in r.stderr
 
 
+@pytest.mark.private_harness
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("command", ALLOWED)
@@ -234,6 +236,7 @@ def test_protect_bash_allows_sanctioned_and_ordinary_commands(command, mode, crl
     assert r.returncode == 0, (r.returncode, r.stderr)
 
 
+@pytest.mark.private_harness
 def test_protect_bash_allows_empty_command(crlf_jq):
     """No command text is not this hook's business."""
     for payload in ({"tool_input": {}}, {"tool_input": {"command": ""}}):
@@ -244,6 +247,7 @@ def test_protect_bash_allows_empty_command(crlf_jq):
         assert r.returncode == 0, r.stderr
 
 
+@pytest.mark.private_harness
 def test_protect_bash_fails_closed_without_jq():
     """With jq absent from PATH the hook cannot read the command and blocks."""
     entries = [d for d in _base_path() if not (pathlib.Path(d, "jq").exists() or pathlib.Path(d, "jq.exe").exists())]

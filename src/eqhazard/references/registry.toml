@@ -5,14 +5,16 @@
 # equation number instead of a number.
 
 [standard_gravity]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "CGPM 1901 declaration on standard acceleration of gravity (BIPM SI Brochure)"
-locator = "defined value of g_n"
-quote = ""
-status = "UNVERIFIED"
+value = 9.80665
+band = 0.0
+band_kind = "defined"
+units = "m/s^2"
+source = "BIPM SI Brochure, 9th ed. (2019, v4.01), Appendix 1: 3rd CGPM (1901) Declaration on the unit of mass and on the definition of weight; conventional value of g_n (CR, 70), item 3"
+locator = "SI Brochure 9th ed., Appendix 1, p. 154; 3rd CGPM 1901 (bipm.org: Declaration 2), item 3; CR p. 70"
+quote = "The value adopted in the International Service of Weights and Measures for the standard acceleration due to gravity is 980.665 cm/s2, value already stated in the laws of some countries."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Conventional (defined) value, exact by adoption, not derived or measured. Printed as 980.665 cm/s2; stored in SI as 9.80665 m/s^2 via the exact factor 1e-2 m/cm. The Brochure prints no m/s2 form. Read 2026-12-02 from the BIPM SI Brochure PDF; cross-checked on bipm.org and NIST SP 330 App. 1."
 
 [nigam_jennings1969]
 value = nan
@@ -75,54 +77,232 @@ quote = ""
 status = "UNVERIFIED"
 
 [ask14]
-value = nan
-band = nan
-band_kind = "published"
+# Container of verified sub-tables, one [ask14.<table>] leaf each.
+source = "see sub-tables; PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Abrahamson, Silva and Kamai 2014 model, sheet ASK14_Coeffs"
+
+[ask14.coeffs]
+source = "PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Abrahamson, Silva and Kamai 2014 model, sheet ASK14_Coeffs"
+locator = "ASK14_Coeffs!A3:AT28 (header row 3, data rows 5-28; 24 rows x 46 columns; title cell A1)"
 units = ""
-source = "Abrahamson, Silva and Kamai, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
-locator = "median and sigma equations; coefficient table (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "ABRAHAMSON - SILVA - KAMAI NGA-WEST2 MODEL COEFFICIENTS [ASK14] (EQS 2014) & Dec13 Revisions (Kamai, pers. comm.):"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b, URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (final-model coefficients of the developers). Double entry: calls ask14-wbA and ask14-wbB, read 2026-12-05, cached cell values (openpyxl data_only), compared cell by cell. PGA=0, PGV=-1, period in seconds. The superseded PEER 2013 report tables differ from this workbook (round-1 oracle against pygmm: 850 of 7,395 cells differ over ASK14, BSSA14 and CB14; details in docs/decisions/references.md) and are not registered. Columns (names made CSV-safe): T_s,VLIN,b,n,M1,c,c4,a1,a2,a3,a4,a5,a6,a7,a8,a10,a11,a12,a13,a14,a15,a16,a17,a43,a44,a45,a46,a25,a28,a29,a31,a36,a37,a38,a39,a40,a41,a42,s1,s2,s3,s4,s1_known_vs,s2_known_vs,s5_Japan_Phi,s6_Japan_Phi. No numeric cell stored as text, no formula cells. The quote is the sheet's A1 label (sheet title cell), not a table caption."
+data = "data/ask14.coeffs.csv"
+sha256 = "df99274d7166acfc08d86afec399f4f9fbcd306dd09d5d04b041a523044cfd29"
+
+[ask14.constants]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/04 (equations)"
+locator = "WB sheet ASK14 calls VBA Module3 ASK_14 (f1, c4M, V1, f6, f7, f8, T1..T5, Z1r, f10, f13, Sa1180, n, a7, M2) and ASK14_stdev (samp, phi, tau hinges), ASK14_Z1; ASK14_Coeffs rows 5-28 col L (a5); Instructions!C25. Report 2013/04 printed pp. 23 to 35 (PDF = printed + 19; eqs 4.2 to 4.24, Table 5.2 p.35), errata PDF p.9 (eq 4.9), eqs 7.1 to 7.3 p.111, phi_Amp p.113"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "ABRAHAMSON - SILVA - KAMAI NGA-WEST2 MODEL COEFFICIENTS [ASK14] (EQS 2014) & Dec13 Revisions (Kamai, pers. comm.):"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet ASK14. Call B (ask14.constants.B.csv, 69 cells, organised differently) is a witness only and has no value that disagrees with A on any shared item. The second compared file is call C, which disclosed it opened a leftover script containing values before reading, so C is not fully independent; A (canonical) and C agree on all 73 cells. Double entry: calls ask14-constA and ask14-constC, compared cell by cell (1 row(s) x 73 columns = 73 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+data = "data/ask14.constants.csv"
+sha256 = "ed40069af382d43b0106c45d427e0cd83f325aaa5c3c9fe0b33953da54d388ce"
+
+[ask14.validity]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/04 (equations)"
+locator = "WB sheet Model Applicability B3:D5, ASK14!B6 B9 B21 B33; report 2013/04 abstract p.iii, p.25, p.46"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "ASK14 | Mw  (All FM) | >= 3.0 - <=8.5 ; R | >= 0 - <= 300 ; VS30 | >= 180, <= 1000"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the text of the workbook sheet Model Applicability rows for ASK14 (cells joined by ' | ', rows by ' ; '). Double entry: calls ask14-validC and ask14-constB, compared cell by cell (1 row(s) x 10 columns = 10 cells, agree). Written through scripts/write_table.py. Values are the validity of the model (one row); names are in the # columns line."
+data = "data/ask14.validity.csv"
+sha256 = "2d4af1950a3782ede5a333ae76885a518eb58f4d055c1efcf881bf01bd96ab1f"
 
 [bssa14]
-value = nan
-band = nan
-band_kind = "published"
+# Container of verified sub-tables, one [bssa14.<table>] leaf each.
+source = "see sub-tables; PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Boore, Stewart, Seyhan and Atkinson 2014 model, sheet BSSA14_Coeffs"
+
+[bssa14.coeffs]
+source = "PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Boore, Stewart, Seyhan and Atkinson 2014 model, sheet BSSA14_Coeffs"
+locator = "BSSA14_Coeffs!A3:AK27 (header row 3, data rows 5-27; 23 rows x 37 columns; title cell A1)"
 units = ""
-source = "Boore, Stewart, Seyhan and Atkinson, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
-locator = "median and sigma equations; coefficient table (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "BOORE - STEWART - SEYHAN - ATKINSON - NGA-WEST2 MODEL COEFFICIENTS [BSSA14] (EQS 2013) & sigma updates:"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b, URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (final-model coefficients of the developers). Double entry: calls bssa14-wbA and bssa14-wbB, read 2026-12-05, cached cell values (openpyxl data_only), compared cell by cell. PGA=0, PGV=-1, period in seconds. The superseded PEER 2013 report tables differ from this workbook (round-1 oracle against pygmm: 850 of 7,395 cells differ over ASK14, BSSA14 and CB14; details in docs/decisions/references.md) and are not registered. Columns (names made CSV-safe, call A's names stored): T_s,e0,e1,e2,e3,e4,e5,e6,Mh,c1,c2,c3,Mref,Rref_km,h_km,Dc3_globalCATW,Dc3_ChinaTurkey,Dc3_ItalyJapan,c,Vc_m_per_s,Vref_m_per_s,f1,f3,f4,f5,f6_1_per_km,f7,R1_km,R2_km,DfR,DfV,V1_m_per_s,V2_m_per_s,f1_2,f2,t1,t2. The sheet stores 253 data cells as text strings (columns B-I, M-O, converted to float). The label f1 appears twice (columns V and AH): call A named the second f1_2 and call B f1_dup2; the compare checks cells, not names, and call A's names are stored. The quote is the sheet's A1 label (sheet title cell), not a table caption."
+data = "data/bssa14.coeffs.csv"
+sha256 = "c3c41903f1230121e9c8d784aa7a5535fdf792e6fae18c67a3b29b754a80456e"
+
+[bssa14.constants]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/05 (equations)"
+locator = "workbook sheet BSSA14 cells G6, H6, I6, J6, M6, N6 and formulas row 6, VBA lines 3446-3494, 3678-3690 (olevba text); report 2013/05 eqs 3.9 and 3.11 (p.18-19), 3.13 (p.19), 4.9a/4.9b (p.58), 4.11 (p.73), 4.12 (p.75), p.8; PDF page = printed + 25"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "BOORE - STEWART - SEYHAN - ATKINSON - NGA-WEST2 MODEL COEFFICIENTS [BSSA14] (EQS 2013) & sigma updates:"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet BSSA14. Double entry: calls bssa14-constA and bssa14-constB, compared cell by cell (1 row(s) x 24 columns = 24 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+data = "data/bssa14.constants.csv"
+sha256 = "8d0ba106a41b76703d035e18a85a6bb4437240ed85717dfa58571ef45af578bc"
+
+[bssa14.validity]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/05 (equations)"
+locator = "workbook sheet Model Applicability B6:D11 and BSSA14!B6,B12,B15,B27; report 2013/05 p. iv (abstract), sec 5.1 p.85"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "BSSA14 | Mw  (SS) | >= 3.0 - <=8.5 ; Mw  (RS) | >= 3.0 - <=8.5 ; Mw  (NM) | >= 3.0 - <=7.0 ; Rjb | >= 0 - <= 400 ; VS30 | >= 150 - <= 1500 ; Z1.0 | >= 0 - <= 3"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the text of the workbook sheet Model Applicability rows for BSSA14 (cells joined by ' | ', rows by ' ; '). Double entry: calls bssa14-constA and bssa14-constB, compared cell by cell (1 row(s) x 10 columns = 10 cells, agree). Written through scripts/write_table.py. Values are the validity of the model (one row); names are in the # columns line."
+data = "data/bssa14.validity.csv"
+sha256 = "f14e450491321db61a623238b5f9df5c4d04e6bf37513f7246510395cbca537a"
 
 [cb14]
-value = nan
-band = nan
-band_kind = "published"
+# Container of verified sub-tables, one [cb14.<table>] leaf each.
+source = "see sub-tables; PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Campbell and Bozorgnia 2014 model, sheet CB14_Coeffs"
+
+[cb14.coeffs]
+source = "PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Campbell and Bozorgnia 2014 model, sheet CB14_Coeffs"
+locator = "CB14_Coeffs!A3:AR27 (header row 3, data rows 5-27; 23 rows x 44 columns; title cell A1)"
 units = ""
-source = "Campbell and Bozorgnia, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
-locator = "median and sigma equations; coefficient table (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "CAMPBELL-BOZORGNIA NGA-WEST2 MODEL COEFFICIENTS [CB14] (EQS 2013) & c0-c6 updates:"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b, URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (final-model coefficients of the developers). Double entry: calls cb14-wbA and cb14-wbB, read 2026-12-05, cached cell values (openpyxl data_only), compared cell by cell. PGA=0, PGV=-1, period in seconds. The superseded PEER 2013 report tables differ from this workbook (round-1 oracle against pygmm: 850 of 7,395 cells differ over ASK14, BSSA14 and CB14; details in docs/decisions/references.md) and are not registered. Columns (names made CSV-safe): T_s,c0,...,c20,Dc20_CA,Dc20_JP,Dc20_CH,a2,h1,...,h6,k1,k2,k3,c,n,f1,f2,t1,t2,flnAF,fC,rlnPGA_lnY (44 columns). The sheet codes PGA as 1E-3 (cell A26); converted to 0 (PGV is -1 in the sheet). The quote is the sheet's A1 label (sheet title cell), not a table caption."
+data = "data/cb14.coeffs.csv"
+sha256 = "fc2cb124bde0dc929f2717dc4d255aee0148bd4634efb4dfac441be8b6b97d67"
+
+[cb14.constants]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/06 (equations)"
+locator = "Workbook: VBA module Module1 functions CB_14 (lines 266-665) and A1100_CB (lines 5-264) extracted from xl/vbaProject.bin; sheet CB14 (A6:A74 formulas, Q6:Z29 sigma columns, A59 default Z2.5); sheet Main F109:F116 (default W, Z2.5, Zhyp, Ztor, ZBOR). Report PEER 2013/06 printed pp. 9-15 (pdf 25-31) eqs 3.1 to 3.31, printed p. 16 (pdf 32), pp. 61-64 (pdf 77-80) eqs 6.1 to 6.13, and erratum 2013-07-15 (eq 6.7)."
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "CAMPBELL-BOZORGNIA NGA-WEST2 MODEL COEFFICIENTS [CB14] (EQS 2013) & c0 updates:"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet CB14 (the coefficient sheet CB14_Coeffs A1 reads 'c0-c6 updates:', the calculation sheet CB14 A1 'c0 updates:'). Conductor reconciliation: two sign cells normalized by ruling D9; default_W_3 = 0.5 read by the conductor from the erratum page image (call B left the exponent implicit); B renamed and reordered to A's names. Double entry: calls cb14-constA and cb14-constB, compared cell by cell (1 row(s) x 63 columns = 63 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+data = "data/cb14.constants.csv"
+sha256 = "8ae0ff869a5ebdb16252134a8bb15f1e02c115bc6d1734dd553c3d77c7302a3f"
+
+[cb14.validity]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/06 (equations)"
+locator = "Report PEER 2013/06 sec 5.1 printed pp. 57-59 (pdf 73-75) and sec 3.2 printed p. 9 (title and period list); workbook sheet Model Applicability cells C12:D20 (B12 CB14)."
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "CB14 | Mw  (SS) | >= 3.3 - <=8.5 ; Mw  (RS) | >= 3.3 - <=8.0 ; Mw  (NM) | >= 3.3 - <= 7.5 ; Rrup | >= 0 - <= 300 ; VS30 | >= 150 - <= 1500 ; Z2.5 | >= 0 - <= 10 ; Zhyp | <= 0 - <= 20 ; Ztor | <= 0 - <= 20 ; dip | >= 15 - <= 90"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the text of the workbook sheet Model Applicability rows for CB14 (cells joined by ' | ', rows by ' ; '). Double entry: calls cb14-constA and cb14-constB, compared cell by cell (1 row(s) x 10 columns = 10 cells, agree). Written through scripts/write_table.py. Values are the validity of the model (one row); names are in the # columns line."
+data = "data/cb14.validity.csv"
+sha256 = "0d6a34c966a9ad75d9c92f8cc6a821c361d5e0b0271b75f41a23607005839b55"
 
 [cy14]
-value = nan
-band = nan
-band_kind = "published"
+# Container of verified sub-tables, one [cy14.<table>] leaf each.
+source = "see sub-tables; PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Chiou and Youngs 2014 model, sheet CY14_Coeffs"
+
+[cy14.coeffs]
+source = "PEER NGA-West2 GMPE spreadsheet v5.7 (041415, locked .xlsm), Chiou and Youngs 2014 model, sheet CY14_Coeffs"
+locator = "workbook sheet CY14_Coeffs, header row A3:AT3, data cells A5:AT30 (26 rows x 46 columns), title cell A1"
 units = ""
-source = "Chiou and Youngs, Earthquake Spectra 30(3), 2014, and its PEER report and electronic supplement"
-locator = "median and sigma equations; coefficient table (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "CHIOU - YOUNGS NGA-WEST2 MODEL COEFFICIENTS [CY14] (DEC 2014, EQS):"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (565577 bytes), URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, downloaded 2026-12-02. Double entry: calls cy14-A and cy14-B. Cached cell values (openpyxl data_only), no recomputation; PGA=0 (sheet row 29, formula copy of the 0.01 s row), PGV=-1 (row 30); rows 5-30, 26 x 46. Duplicate printed label s2 kept as read (sigma2 then sigma2 Japan). Cell A1 label 'DEC 2014, EQS' does not itself say 'final model' (inferred Earthquake Spectra 2014 version). The superseded PEER report 2013/07 differs from this sheet in 242 of 792 comparable cells (witness only, not written). Columns (row 3 labels): T_s,c2,c4,c4a,cRB,c8,c8a,c1,c1a,c1b,c1c,c1d,cn,cM,c3,c5,cHM,c6,c7,c7b,c8b,c9,c9a,c9b,c11,c11b,cg1,cg2,cg3,f1..f6,t1,t2,s1,s2,s3,s2,JP,gJp-It,gWn,f1Jp,f5JP,f6JP."
+data = "data/cy14.coeffs.csv"
+sha256 = "85caf17bc6f7e78fd26256f69de0a8022ab3ba68c7cf92b87932e78c5ded0939"
+
+[cy14.constants]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/07 (equations, with errata)"
+locator = "workbook sheet CY14 (formulas U6, V6, A45, E34), Main!G110, Main!G115, VBA functions CY_14 and CY14_stdev (olevba text; sheet Model Applicability for validity); report 2013/07 printed pp. 7, 10, 37, 39, 71, 75 (PDF = printed + 18) and errata of 2013-07-10 p.1-2 (eqs 3.11, 3.12)"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "CHIOU - YOUNGS NGA-WEST2 MODEL COEFFICIENTS [CY14] (DEC 2014, EQS):"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet CY14. Double entry: calls cy14-constA and cy14-constB, compared cell by cell (1 row(s) x 42 columns = 42 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+data = "data/cy14.constants.csv"
+sha256 = "aa2b54c05318ab2f43b91b670a0d42cc35b66b554ec71032d7dd2be4b5f3b4d0"
+
+[cy14.validity]
+source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/07 (equations, with errata)"
+locator = "sheet Model Applicability B21:D27 (CY14 rows); report 2013/07 ch. 6 printed p.71 (PDF 89) and abstract ('spectral periods of 0.01 to 10 seconds'); period coefficient rows CY14_Coeffs A5:A30"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "CY14 | Mw  (SS) | >= 3.5 - <=8.5 ; Mw  (RS) | >= 3.5 - <=8.0 ; Mw  (NM) | >= 3.5 - <= 8.0 ; Rrup | >= 0 - <= 300 ; VS30 | >= 180 - <= 1500 ; Z1.0 | <= 20 ; Ztor | >= 0 - <= 10"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the text of the workbook sheet Model Applicability rows for CY14 (cells joined by ' | ', rows by ' ; '). Double entry: calls cy14-constA and cy14-constB, compared cell by cell (1 row(s) x 10 columns = 10 cells, agree). Written through scripts/write_table.py. Values are the validity of the model (one row); names are in the # columns line."
+data = "data/cy14.validity.csv"
+sha256 = "7cb5a1ab073f53f03c31cda23a20f534e0735d5cd68a5944ec0b27ea1107eee2"
 
 [i14]
-value = nan
-band = nan
-band_kind = "published"
+# Container of verified sub-tables, one [i14.<table>] leaf each.
+source = "see sub-tables; PEER Report 2013/08, I. M. Idriss, NGA-West2 Model for Estimating Average Horizontal Values of Pseudo-Absolute Spectral Accelerations Generated by Crustal Earthquakes (May 2013)"
+
+[i14.table2_1]
+source = "PEER Report 2013/08, I. M. Idriss, NGA-West2 Model for Estimating Average Horizontal Values of Pseudo-Absolute Spectral Accelerations Generated by Crustal Earthquakes (May 2013)"
+locator = "Table 2.1, printed p.16 (pdf p.30), Derived parameters for sites with Vs30 >= 450 m/sec and M <= 6.75"
 units = ""
-source = "Idriss, Earthquake Spectra 30(3), 2014, and its PEER report"
-locator = "median and sigma equations; coefficient table (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "Table 2.1 Derived parameters for sites with Vs30 >= 450 m/sec and M <= 6.75."
+status = "VERIFIED"
+method = "tabulated"
+notes = "PDF https://peer.berkeley.edu/sites/default/files/webpeer-2013-08-i._m._idriss.pdf sha256 b4d6c5ed8c9f863de8dc946d9866cc3a0ecffdedeff9e83a3aa763ee23ba60a6. Double entry: calls i14-A and i14-B, read 2026-12-02. 22 rows x 9 columns, period in seconds; no PGA or PGV row is printed (PGA is the 0.01 s row per Sec. 2.3), so no 0 or -1 codes. No erratum found for report 2013/08; none applied. Columns: period_s,alpha1,alpha2,alpha3,beta1,beta2,xi,gamma,phi. Quote verbatim from the PDF text layer (inequality glyphs read from the page image by the transcribers)."
+data = "data/i14.table2_1.csv"
+sha256 = "afa067123080e520c1fc779e7fef75760407d635ab9e132cad7262cf613905e5"
+
+[i14.table2_2]
+source = "PEER Report 2013/08, I. M. Idriss, NGA-West2 Model for Estimating Average Horizontal Values of Pseudo-Absolute Spectral Accelerations Generated by Crustal Earthquakes (May 2013)"
+locator = "Table 2.2, printed p.17 (pdf p.31), Derived parameters for sites with Vs30 >= 450 m/sec and M >= 6.75"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "Table 2.2 Derived parameters for sites with Vs30 >= 450 m/sec and M >= 6.75"
+status = "VERIFIED"
+method = "tabulated"
+notes = "PDF https://peer.berkeley.edu/sites/default/files/webpeer-2013-08-i._m._idriss.pdf sha256 b4d6c5ed8c9f863de8dc946d9866cc3a0ecffdedeff9e83a3aa763ee23ba60a6. Double entry: calls i14-A and i14-B, read 2026-12-02. 22 rows x 9 columns, period in seconds; no PGA or PGV row is printed (PGA is the 0.01 s row per Sec. 2.3), so no 0 or -1 codes. No erratum found for report 2013/08; none applied. Columns: period_s,alpha1,alpha2,alpha3,beta1,beta2,xi,gamma,phi. Quote verbatim from the PDF text layer (inequality glyphs read from the page image by the transcribers)."
+data = "data/i14.table2_2.csv"
+sha256 = "0c92052b9a0f0385383015ec21c4b1bbb6fda035f675fd88138e5b1e31d6c735"
+
+[i14.constants]
+source = "PEER Report 2013/08 (equations) and PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/)"
+locator = "report 2013/08 printed p. 15 eq 2.1 and Section 2.2, p. 16 Table 2.1 title, p. 17 Table 2.2 title and Section 2.3, p. 18 eq 2.2 and following text, p. 23 Section 3; workbook sheet I14 (A6, A9, A12, A15, B6, B9, B12, D28 and L6:M28), VBA functions I_14 and I_14_stdev (module text, I_14 magnitude and distance terms, site term, sigma block), sheet I14_Coeffs row 26 (T=0)"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "The general form of the model adopted in this study is as follow: Ln(PSA) = alpha1 + alpha2 M + alpha3 (8.5 - M)^2 - (beta1 + beta2 M) Ln(Rrup + 10) + xi Ln(Vs30) + gamma Rrup + phi F   (2.1)"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the printed equation (2.1) caption of the report, text-layer sentence with the Greek symbols spelled out as read from the page image (report PEER 2013/08 printed p.15, pdf p.29). Conductor note: A's stray plain header row stripped. Double entry: calls i14-constA and i14-constB, compared cell by cell (1 row(s) x 12 columns = 12 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+data = "data/i14.constants.csv"
+sha256 = "41d53904d45ebafb164c5b981af67d1d44c29053e2411164da64c0d80fec5dbf"
+
+[i14.validity]
+source = "PEER Report 2013/08 (equations) and PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/)"
+locator = "report 2013/08 printed p. 15 Section 2.1 and p. 23 Section 3, pp. 16, 17 table periods; workbook Model Applicability B28:D30 (D28 \">= 5\", D29 \"<= 150\", D30 \">= 450\"), sheet I14 B6, B9, B12 warning formulas"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "The use of this model should be limited to M >= 5, to distances less than about 150 km, and to Vs30 >= 450 m/sec."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the report sentence of PEER 2013/08 printed p.23 (pdf p.37); the workbook Model Applicability rows B28:D30 read: I14 | Mw  (All FM) | >= 5 ; R | <= 150 ; VS30 | >= 450 . Conductor notes: Vs30_max 2000 replaced by nan per ruling D10 (2000 is the data bin, not a stated limit); A's stray plain header row stripped. Double entry: calls i14-constA and i14-constB, compared cell by cell (1 row(s) x 10 columns = 10 cells, agree). Written through scripts/write_table.py. Values are the validity of the model (one row); names are in the # columns line."
+data = "data/i14.validity.csv"
+sha256 = "cc6afc0a4a6486c344b6ff69847a22b63ea7ad65e00e8de3ba223f2fd5ef35c8"
 
 [ngaw2_developer_checks]
 value = nan
@@ -135,44 +315,88 @@ quote = ""
 status = "UNVERIFIED"
 
 [baker_jayaram2008]
-value = nan
-band = nan
-band_kind = "published"
+source = "Correlation of Spectral Acceleration Values from NGA Ground Motion Models, Earthquake Spectra 24(1), 2008, https://www.jackwbaker.com/Publications/Baker_Jayaram_(2008)_Correlations,_EQ_Spectra.pdf (sha256 4f6c6c3cbfbe066ecb30969f191ca10f2ada73d5e094c8f1b168d98ffbddf6cc)"
+locator = "eqs 3-4 p302; C1-C3 (unnumbered) p303; eq5 and first line of eq6 p304; remainder of eq6 and validity text p305; positive definiteness p307; eq7 p308; eq8 p309 (journal page numbers, read from 200 dpi page images)"
 units = ""
-source = "Baker and Jayaram, Earthquake Spectra 24(1), 2008"
-locator = "correlation equations (derive and check)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "if Tmax < 0.109 rho = C2 ; else if Tmin > 0.109 rho = C1 ; else if Tmax < 0.2 rho = min(C2, C4) ; else rho = C4 (6)"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Baker and Jayaram (2008), Earthquake Spectra 24(1), 301-317, read from https://www.jackwbaker.com/Publications/Baker_Jayaram_(2008)_Correlations,_EQ_Spectra.pdf (PDF sha256 4f6c6c3cbfbe066ecb30969f191ca10f2ada73d5e094c8f1b168d98ffbddf6cc). One row of 40 constants of eqs 3 to 8 (journal pages 302-309). Structural constants (pi, 1, the 0.5 exponents) are stored as items by ruling D9. Eq 6 as printed leaves Tmin = 0.109 exactly undefined (strict inequalities on both sides). The paper states that positive definiteness of predictions from Equation 6 'has been verified' (p. 307). The quote is the printed eq 6 branch text (both equation locator files agree), joined into one line; call B's source line lacked the sha256 and was normalized to A's. Double entry: calls baker_jayaram2008-A and baker_jayaram2008-B, compared cell by cell (1 row(s) x 40 columns = 40 cells, agree). Written through scripts/write_table.py. Full locators and transcriber notes are in the header of the stored data file."
+data = "data/baker_jayaram2008.csv"
+sha256 = "8f035aae9862df5d77f8afb8c08ed17bcd51977d83dd61acaac29570378f54c4"
+
 
 [kaklamanos2011]
-value = nan
-band = nan
+# Container of verified leaves: estimation, rake_windows, distance_conventions.
+source = "see sub-leaves; Kaklamanos, Baise and Boore, Earthquake Spectra 27(4), 2011"
+
+[kaklamanos2011.estimation]
+source = "Estimating Unknown Input Parameters when Implementing the NGA Ground-Motion Prediction Equations in Engineering Practice (J. Kaklamanos, L. G. Baise, D. M. Boore), Earthquake Spectra 27(4), 2011, pp. 1219-1235; read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file; PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4)"
+locator = "text and Eqs. 2 to 5, 9, 13 to 21, Table 3, printed pp. 1223 to 1230 (rendered page images, 200 dpi)"
+units = ""
+band = 0.0
 band_kind = "published"
+quote = "Estimating Unknown Input Parameters when Implementing the NGA Ground-Motion Prediction Equations in Engineering Practice"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Kaklamanos, Baise and Boore (2011), Earthquake Spectra 27(4), 1219-1235, read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file, PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4). The paper prints no rrup_from_rjb, rx_from_rjb or ry0_from_rjb formula with constants of its own: they are chains of Eqs 5 and 7 to 21, and the SSC04 polynomials are cited, not printed. Call B disclosed it saw call A's file names in a directory listing and opened none. 41 constants (one row) for the unknown-input estimation equations (Eqs 2 to 5, 9, 13 to 21, Table 3). Call B's eq5_frac note: printed eq 5 is Rx = (1/2) W cos(delta), not a Ztor/Zhyp fraction (the 0.6 fraction is eq3_hypo_frac). Call A's source line names the authors, B's does not (normalized to A's). The quote is the paper title (the paper's constants are scattered over its equations and Table 3; the title is the printed heading). Double entry: calls kaklamanos2011-A and kaklamanos2011-B, compared cell by cell (1 row(s) x 41 columns = 41 cells, agree). Written through scripts/write_table.py. Full locators and transcriber notes are in the header of the stored data file."
+data = "data/kaklamanos2011.estimation.csv"
+sha256 = "17da8372965564e668af76ec4df1dbf2f49fbcddc1cca040fde8b7c0cf8afc98"
+
+[kaklamanos2011.rake_windows]
+source = "Estimating Unknown Input Parameters when Implementing the NGA Ground-Motion Prediction Equations in Engineering Practice (J. Kaklamanos, L. G. Baise, D. M. Boore), Earthquake Spectra 27(4), 2011, pp. 1219-1235; read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file; PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4)"
+locator = "Table 2 NGA style-of-faulting classifications, printed p. 1223 (rendered page image, 200 dpi)"
+units = ""
+band = 0.0
+band_kind = "published"
+quote = "Table 2 NGA style-of-faulting classifications"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Kaklamanos, Baise and Boore (2011), Earthquake Spectra 27(4), 1219-1235, read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file, PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4). The paper prints no rrup_from_rjb, rx_from_rjb or ry0_from_rjb formula with constants of its own: they are chains of Eqs 5 and 7 to 21, and the SSC04 polynomials are cited, not printed. Call B disclosed it saw call A's file names in a directory listing and opened none. Table 2 (printed p.1223), 5 rows x 20 columns in printed order AS08, BA08, CB08, CY08, I08; closed flags 1 for <=, 0 for <; the I08 normal interval and the third strike-slip interval are nan. The quote is the Table 2 title as read from the page image by both calls. Double entry: calls kaklamanos2011-A and kaklamanos2011-B, compared cell by cell (5 row(s) x 20 columns = 100 cells, agree). Written through scripts/write_table.py. Full locators and transcriber notes are in the header of the stored data file."
+data = "data/kaklamanos2011.rake_windows.csv"
+sha256 = "182469f1946e4b38c96c5b5756b61650466dc995059e8473c4639cc2ffd29bbc"
+
+[kaklamanos2011.distance_conventions]
+value = 1.0
+band = 0.0
+band_kind = "defined"
 units = ""
 source = "Kaklamanos, Baise and Boore, Earthquake Spectra 27(4), 2011"
-locator = "unknown-input estimation equations and distance conventions"
-quote = ""
-status = "UNVERIFIED"
+locator = "Sec. on source-to-site azimuth and Rx, printed p.1224 (Fig. 2, p.1225)"
+quote = "The positive x-axis is in the direction of the ruptured area (the hanging-wall side of the fault). R_X is defined to be positive for sites on the hanging-wall side of the fault and negative for sites on the footwall side of the fault"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Kaklamanos, Baise and Boore (2011), Earthquake Spectra 27(4), 1219-1235, read from https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/kaklamanos_etal_2011eqs_nga_input_parameters.pdf (Internet Archive snapshot of the author file, PDF sha256 38c321ac851688026d59e9cb6d8d1f8a54fcd032233df2c183f5915d6e049ba4). The paper prints no rrup_from_rjb, rx_from_rjb or ry0_from_rjb formula with constants of its own: they are chains of Eqs 5 and 7 to 21, and the SSC04 polynomials are cited, not printed. Call B disclosed it saw call A's file names in a directory listing and opened none. Scalar leaf, not from write_table (no table). value 1.0 means 'Rx is positive on the hanging-wall side of the fault'. Both quoted sentences are on printed p.1224 (call A's equations file has both; call B's file has the second sentence, so they agree on it). The Phase 04 contract lists this key as method derived with value +1 (sign of Rx on the hanging wall), and its test derives the sign from the quote by regex and requires sign(Rx) = ref.value; the key is registered here as tabulated (the sentences are printed text) with value 1.0, band 0.0, band_kind defined. "
+
 
 [wells_coppersmith1994]
-value = nan
-band = nan
-band_kind = "published"
+source = "Wells and Coppersmith 1994, New empirical relationships among magnitude, rupture length, rupture width, rupture area, and surface displacement, BSSA 84(4):974-1002; read from third-party host https://www.resolutionmineeis.us/sites/default/files/references/wells-coppersmith-1994.pdf (PDF sha256 37e8030dc052b2ea3d7c16d4e1296465827b16c4e38b9004f5e388a6128bf10e)"
+locator = "Table 2A printed p. 990 (pdf page 17); Table 2B printed p. 991 (pdf page 18); Table 2C printed p. 992 (pdf page 19)"
 units = ""
-source = "Wells and Coppersmith, Bull. Seismol. Soc. Am. 84(4), 1994"
-locator = "regression tables (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "Table 2A Regressions of Rupture Length, Rupture Width, Rupture Area, and Moment Magnitude (M)"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Wells and Coppersmith 1994, BSSA 84(4):974-1002, read from the third-party host https://www.resolutionmineeis.us/sites/default/files/references/wells-coppersmith-1994.pdf (PDF sha256 37e8030dc052b2ea3d7c16d4e1296465827b16c4e38b9004f5e388a6128bf10e, re-hashed 2026-12-08, 93 pages); Tables 2A (printed p.990, pdf p.17), 2B (p.991) and 2C (p.992). 64 rows x 12 columns: relation,mech,form,a,sa,b,sb,s,x_lo,x_hi,n,r. relation codes 1..16 (1 M vs SRL ... 8 log RA vs M in 2A; 9..12 in 2B; 13..16 in 2C), mech 1=SS 2=R 3=N 4=All, form 0 log10(y)=a+b*M, form 1 M=a+b*log10(x), form 2 log10(y)=a+b*log10(x) (Table 2C relations). The legend and units are in the file header notes. Table 2B's column header prints km while its footnote says metres: recorded as printed. Reverse-slip rows of relations 9 to 16 are printed in italics and braces (not significant at 95 percent) and transcribed as printed. Call B's second pass was only partly a fresh image pass. The quote is the printed Table 2A title (text layer of the PDF, page 17). Double entry: calls wells_coppersmith1994-A and wells_coppersmith1994-B, compared cell by cell (64 row(s) x 12 columns = 768 cells, agree). Written through scripts/write_table.py."
+data = "data/wells_coppersmith1994.csv"
+sha256 = "ca74e7b67cb3d44f0a91254cc1fc84c7f9c355ab4fb2b36262c0446d7be1e6fc"
 
 [leonard2010]
-value = nan
-band = nan
-band_kind = "published"
+source = "Leonard, M. (2010), Earthquake Fault Scaling: Self-Consistent Relating of Rupture Length, Width, Average Displacement, and Moment Release, BSSA 100(5A), 1971-1988, doi 10.1785/0120090189; host https://www.eskom.co.za/wp-content/uploads/2026/10/5.14.158-leonard-2010.pdf (sha256 82073334c9da1e737b80abb7b8b5246a33df7a29df3da0bff7d90e71e1c142c7)"
+locator = "Table 5 printed p. 1983 (relations 1-6, mech 5-7); Table 6 printed p. 1984 (relations 7-11). Tables 4 (p. 1980, C1/C2 constants) and 7 (p. 1985, symbolic M0 = mu C^1.5 C2 L^k) are not regression rows and are not transcribed."
 units = ""
-source = "Leonard, Bull. Seismol. Soc. Am. 100(5A), 2010"
-locator = "scaling relations (CSV)"
-quote = ""
-status = "UNVERIFIED"
+band = 0.0
+band_kind = "published"
+quote = "Table 5 Summary of Constants for the More Common Fault-Scaling Relations, in Meters and Newtons"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Leonard (2010), BSSA 100(5A), 1971-1988, read from the third-party host https://www.eskom.co.za/wp-content/uploads/2026/10/5.14.158-leonard-2010.pdf (PDF sha256 82073334c9da1e737b80abb7b8b5246a33df7a29df3da0bff7d90e71e1c142c7, 18 pages, printed pages 1971-1988). 37 rows x 12 columns (relation,mech,form,a,sa,b,sb,s,x_lo,x_hi,n,r) from Table 5 (printed p.1983, relations 1-6, mech 5-7) and Table 6 (printed p.1984, relations 7-11). Leonard's printed `a` is the SLOPE and `b` the INTERCEPT, the reverse of the contract's E10 symbols: recorded as printed. S(b) in the paper is a range of b values, not a standard error, so sb is nan in every row (the ranges are in the locators notes); sa, s, n and r are not published (nan). Three form-3 stress-drop rows were removed by conductor ruling (not regressions; the values 3.04, 2.96 and 5.84 for mech 5, 6 and 7 are only in leonard2010.locators.A.md; the conductor_note line is kept in the stored file). Tables 4 (constants) and 7 (symbolic model) are not transcribed. A BSSA erratum (102(6), 2797, on equations 9, 10 and 13) was seen in a search summary only and was not opened (GeoScienceWorld returned 403), so it is not applied or checked. The quote is the printed Table 5 title (call A and call B quote the same text in their locator notes). Double entry: calls leonard2010-A and leonard2010-B, compared cell by cell (37 row(s) x 12 columns = 444 cells, agree). Written through scripts/write_table.py. Full locators and transcriber notes are in the header of the stored data file."
+data = "data/leonard2010.csv"
+sha256 = "ab8b2c7f5199ff003afafac7af3ee09fc4726aa5f34da6851715c60198c0ecfe"
+
 
 [youngs_coppersmith1985]
 value = nan

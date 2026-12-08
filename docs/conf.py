@@ -24,9 +24,11 @@ suppress_warnings = ["ref.python"]
 
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence", "deflist", "substitution"]
 myst_heading_anchors = 3
-# Book chapters are notebooks executed in place with saved outputs; the site never executes them.
-nb_execution_mode = "off"
+# Book chapters are notebooks committed with saved outputs. The build re-executes them through the jupyter cache,
+# so the rendered outputs are always produced by the code in the repository, and a failing cell fails the build.
+nb_execution_mode = "cache"
 nb_execution_raise_on_error = True
+nb_execution_timeout = 300
 nb_merge_streams = True
 
 # MathJax 3, pinned to an exact release so the book renders the same everywhere.
@@ -44,7 +46,7 @@ copybutton_prompt_text = r">>> |\.\.\. |\$ "
 copybutton_prompt_is_regexp = True
 
 html_theme = "sphinx_book_theme"
-html_title = "eq-hazard"
+html_title = "eq-hazard: differentiable seismic hazard"
 html_static_path = ["_static"]
 html_theme_options = {
     "repository_url": "https://github.com/phylas-integrity/eq-hazard",
@@ -56,8 +58,39 @@ html_theme_options = {
     "use_source_button": True,
     "use_download_button": True,
     "use_fullscreen_button": True,
+    "launch_buttons": {
+        "binderhub_url": "https://mybinder.org",
+        "colab_url": "https://colab.research.google.com",
+        "notebook_interface": "jupyterlab",
+    },
     "home_page_in_toc": True,
     "show_navbar_depth": 1,
     "show_toc_level": 2,
     "toc_title": "Contents",
 }
+
+
+# Some module docstrings use a plain-text "Governing equations" layout whose maths (for example `|a|`, `a^2`) is not
+# valid reST. Those module docstrings are shown as a literal block after their first paragraph, and bars in other
+# docstrings are escaped so `|a|` is not read as a substitution reference.
+_LITERAL_MODULES = {"eqhazard.testing.fixtures", "eqhazard.testing.invariants"}
+
+
+def _fix_docstring(app, what, name, obj, options, lines):
+    """Make plain-text docstring layouts safe for reST (runs for every autodoc object)."""
+    if what == "module" and name in _LITERAL_MODULES:
+        head = []
+        for i, line in enumerate(lines):
+            if not line.strip() and head:
+                body = lines[i + 1 :]
+                lines[:] = [*head, "", "Details (plain text)::", ""] + ["    " + b if b.strip() else "" for b in body]
+                return
+            head.append(line)
+        return
+    if what != "module":
+        lines[:] = [ln.replace("|", chr(92) + "|") for ln in lines]
+
+
+def setup(app):
+    """Register the docstring hook."""
+    app.connect("autodoc-process-docstring", _fix_docstring)
