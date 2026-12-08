@@ -9,10 +9,26 @@ line each, separated by unchanged separator lines so parallel branches merge wit
 adds a module replaces its two slot lines, in the same commit that adds the classes:
 ``# slot-import: <module>`` becomes ``from eqhazard.motion.<module> import ENTRIES as <MODULE>_ENTRIES`` and
 ``# slot-all: <module>`` becomes ``*<MODULE>_ENTRIES,``. The separator lines are never edited.
+
+Phase 02 does the same for the intensity-measure modules (``# slot-import-im: <module>`` becomes
+``from eqhazard.im.<module> import ENTRIES as <MODULE>_ENTRIES``; ``# slot-all-im: <module>`` becomes
+``*<MODULE>_ENTRIES,``), placed before the motion slots because ``eqhazard.im`` sorts first.
 """
 
 from eqhazard.core.interfaces import ModelEntry
 
+# ----------------------------------------------------------------------------
+# slot-import-im: duration (W5)
+# ----------------------------------------------------------------------------
+# slot-import-im: fourier (W6)
+# ----------------------------------------------------------------------------
+# slot-import-im: response_spectrum (W3)
+# ----------------------------------------------------------------------------
+# slot-import-im: rotd (W4)
+# ----------------------------------------------------------------------------
+# slot-import-im: sa_avg (W5)
+# ----------------------------------------------------------------------------
+# slot-import-im: scalar (W5)
 # ----------------------------------------------------------------------------
 from eqhazard.motion.baseline import ENTRIES as BASELINE_ENTRIES
 
@@ -40,6 +56,18 @@ from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
 __all__ = ["ALL"]
 
 ALL: tuple[ModelEntry, ...] = (
+    # ------------------------------------------------------------------------
+    # slot-all-im: duration (W5)
+    # ------------------------------------------------------------------------
+    # slot-all-im: fourier (W6)
+    # ------------------------------------------------------------------------
+    # slot-all-im: response_spectrum (W3)
+    # ------------------------------------------------------------------------
+    # slot-all-im: rotd (W4)
+    # ------------------------------------------------------------------------
+    # slot-all-im: sa_avg (W5)
+    # ------------------------------------------------------------------------
+    # slot-all-im: scalar (W5)
     # ------------------------------------------------------------------------
     *BASELINE_ENTRIES,
     # ------------------------------------------------------------------------

@@ -149,6 +149,36 @@ def test_ms_to_s_conversion():
         units.convert_time(1.0, "s", "hr")
 
 
+def test_dimensionless_conversion():
+    """Percent <-> fraction (IR-1) is one correctly rounded division or multiplication by 100 (SI-free, exact).
+
+    ``convert_dimensionless(x, "%", "1")`` equals ``float(Fraction(x) / 100)`` (exact rational, rounded once) for level
+    strings ``s``, the way the duration levels "D5-95" are read; the reverse
+    direction round-trips; unknown names raise. No reference key.
+    """
+    mismatches = 0
+    cases = ["5", "75", "95", "12.5", "0.1", "33.3", "99.99", "100", "0"]
+    for s in cases:
+        expected = float(Fraction(float(s)) / 100)  # exact rational quotient, rounded once
+        mismatches += units.convert_dimensionless(float(s), "%", "1") != expected
+    print(f"percent -> fraction: {mismatches} mismatches of {len(cases)}")
+    assert mismatches == 0
+    x = jnp.asarray([5.0, 75.0, 95.0, 0.5])
+    frac = units.convert_dimensionless(x, "%", "1")
+    assert_array_roundoff(frac, x / 100.0, n_ops=2, dtype=x.dtype, label="percent->fraction")
+    assert_array_roundoff(
+        units.convert_dimensionless(frac, "1", "%"), x, n_ops=4, dtype=x.dtype, label="percent roundtrip"
+    )
+    assert units.convert_dimensionless(x, "%", "%") is x
+    assert units.convert_dimensionless(x, "1", "1") is x
+    assert units.VELOCITY_UNITS == ("m/s",)
+    assert units.DIMENSIONLESS_UNITS == ("1", "%")
+    with pytest.raises(ValueError, match="unknown dimensionless unit"):
+        units.convert_dimensionless(1.0, "ppm", "1")
+    with pytest.raises(ValueError, match="unknown dimensionless unit"):
+        units.convert_dimensionless(1.0, "%", "ppm")
+
+
 # ---- AST scans (rules (a) to (d)); every scanner takes {repo-relative posix path: source} -----------------
 UNITS_PATH = "src/eqhazard/core/units.py"
 SELF_PATH = "tests/unit/core/test_units.py"
@@ -266,7 +296,13 @@ def scan_conversion_factors(sources: dict[str, str]) -> list[str]:
 
 def scan_unit_names(sources: dict[str, str]) -> list[str]:
     """Flag (c) bare unit-like strings in src and constant unit arguments of converters, outside units.py and raises."""
-    allowed = set(units.ACCELERATION_UNITS + units.LENGTH_UNITS + units.TIME_UNITS)
+    allowed = set(
+        units.ACCELERATION_UNITS
+        + units.VELOCITY_UNITS
+        + units.LENGTH_UNITS
+        + units.TIME_UNITS
+        + units.DIMENSIONLESS_UNITS
+    )
     found: list[str] = []
     for path, text in sources.items():
         if path in {UNITS_PATH, SELF_PATH}:
@@ -359,11 +395,12 @@ def test_conversion_scan_catches_planted_violations():
     assert scan_conversion_factors({UNITS_PATH: "x = a / 100.0\n"}) == []
     planted_c = (
         "A = 'cm/sec2'\n"  # 1
-        "B = 'm/s'\n"  # 2
+        "B = 'cm/s'\n"  # 2 (a velocity unit outside the allowed set; 'm/s' is a member since IR-1)
         "convert_acceleration(a, 'gal', 'm/s^2')\n"  # 3
         "with pytest.raises(ValueError):\n"
         "    convert_acceleration(a, 'gal', 'm/s^2')\n"  # exempt
         "C = 'm/s^2'\n"  # member, fine
+        "E = 'm/s'\n"  # member since IR-1 (VELOCITY_UNITS), fine
         "D = Motion.create(acc, 0.01, provenance=p, source='s', units='g')\n"  # member, fine
     )
     found_c = scan_unit_names({"src/eqhazard/planted.py": planted_c})

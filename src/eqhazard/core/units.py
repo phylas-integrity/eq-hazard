@@ -24,8 +24,8 @@ Validity range
 Known limitations
     The standard gravity is read lazily from registry key ``standard_gravity`` (VERIFIED, a defined constant
     tabulated in the BIPM SI Brochure), so importing this module never reads the registry. A ``g``
-    conversion raises ``UnverifiedReference`` only if that entry is not VERIFIED. No velocity unit is defined
-    yet (Phase 02 adds one with peak ground velocity).
+    conversion raises ``UnverifiedReference`` only if that entry is not VERIFIED. Velocity has one unit
+    (``"m/s"``, nothing to convert); percent levels convert to fractions through ``convert_dimensionless``.
 """
 
 import math
@@ -181,6 +181,49 @@ def convert_time(x: Float[Array, "..."] | float, src: str, dst: str) -> Float[Ar
     if src == dst:
         return x
     return x / _MS_PER_S if src == "ms" else x * _MS_PER_S
+
+
+# ----------------------------------------------------------------------------------------------------------
+# region phase02 (IR-1): velocity unit and dimensionless (percent) conversion
+# ----------------------------------------------------------------------------------------------------------
+__all__ += ["DIMENSIONLESS_UNITS", "VELOCITY_UNITS", "convert_dimensionless"]
+
+VELOCITY_UNITS = ("m/s",)
+DIMENSIONLESS_UNITS = ("1", "%")
+
+_PERCENT_PER_ONE = 100.0  # exact: percent is one hundredth, not a reference value
+
+
+def convert_dimensionless(x: Float[Array, "..."] | float, src: str, dst: str) -> Float[Array, "..."] | float:
+    """Convert dimensionless quantities between a fraction (``"1"``) and a percentage (``"%"``).
+
+    Parameters
+    ----------
+    x : float or Array
+        Values in ``src`` units (for example a duration level of 95 ``"%"``).
+    src, dst : str
+        Source and destination unit names, members of ``DIMENSIONLESS_UNITS``.
+
+    Returns
+    -------
+    float or Array
+        Same type and shape as ``x``, in ``dst`` units. Percent to fraction is one IEEE division by 100, so a
+        Python float result is correctly rounded.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    for u in (src, dst):
+        if u not in DIMENSIONLESS_UNITS:
+            raise ValueError(f"unknown dimensionless unit {u!r}; expected one of {DIMENSIONLESS_UNITS}")
+    if src == dst:
+        return x
+    return x / _PERCENT_PER_ONE if src == "%" else x * _PERCENT_PER_ONE
+
+
+# endregion phase02 (IR-1)
 
 
 # =========================================================================================================
