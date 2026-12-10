@@ -97,6 +97,7 @@ class AreaSource(AbstractSource):
         name="Convex polygon area source with depth distribution",
         references=(),
         ad_modes=frozenset({"jvp", "vjp"}),
+        invariants=frozenset({"distance_ordering"}),
         non_smooth=_NON_SMOOTH,
         family="source",
     )
@@ -217,7 +218,11 @@ def _area_source() -> AreaSource:
 
 
 def _smoke() -> dict[str, Any]:
-    return {}
+    from eqhazard.source.fault import distance_smoke_case
+
+    axis = jnp.asarray([-20.0, -5.0, 5.0, 20.0])  # 16 sites in a 40 km box (design values)
+    sites = jnp.stack(jnp.meshgrid(axis, axis), axis=-1).reshape(-1, 2)
+    return {"distance_ordering": distance_smoke_case(_area_source().ruptures(), sites)}
 
 
 ENTRIES: tuple[ModelEntry, ...] = (ModelEntry(AreaSource.metadata, factory=_area_source, smoke_case=_smoke),)

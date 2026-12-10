@@ -50,6 +50,12 @@ EXPECTED_KEYS = (
     "motion.window.time_window",
     "motion.window.zero_pad",
 )
+PHASE04_CASES = (
+    ("source.area", "distance_ordering"),
+    ("source.fault.planar", "distance_ordering"),
+    ("source.fault.planar", "rupture_floating"),
+    ("source.point", "distance_ordering"),
+)
 CASES = invariant_cases(registry.ALL)
 
 
@@ -70,10 +76,10 @@ IM_INVARIANTS = {
 
 
 def test_generated_cases_cover_every_registered_transform():
-    """Generated cases: provenance_propagation per transform key and the claimed invariants per IM key.
+    """Generated cases: provenance_propagation per transform key, the claimed invariants per IM key and per source key.
 
-    That is 7 transform keys x 5 tags = 35 checks plus exactly the invariants
-    each Phase 02 IM claims (8 im keys, 18 cases, contract phase-02 2.9).
+    That is 7 transform keys x 5 tags = 35 checks, exactly the invariants each Phase 02 IM claims
+    (8 im keys, 18 cases, contract phase-02 2.9) and the Phase 04 source claims (4 cases, contract phase-04).
     """
     transform_cases = [(e, n) for e, n in CASES if e.metadata.family == "transform"]
     keys = sorted(e.metadata.key for e, _ in transform_cases)
@@ -85,9 +91,11 @@ def test_generated_cases_cover_every_registered_transform():
     expected_im = sorted((k, n) for k, names in IM_INVARIANTS.items() for n in names)
     assert sorted(im_cases) == expected_im
     assert len(im_cases) == 18
-    assert len(CASES) == len(transform_cases) + len(im_cases)
+    source_cases = sorted((e.metadata.key, n) for e, n in CASES if e.metadata.key.startswith("source."))
+    assert source_cases == sorted(PHASE04_CASES)
+    assert len(CASES) == len(transform_cases) + len(im_cases) + len(source_cases)
     print(f"generated cases per entry: { {e.metadata.key: 1 for e, _ in transform_cases} }; tags per case {N_TAGS}")
-    print(f"im cases: {len(im_cases)} over {len(IM_INVARIANTS)} keys")
+    print(f"im cases: {len(im_cases)} over {len(IM_INVARIANTS)} keys; source cases: {len(source_cases)}")
 
 
 @pytest.mark.parametrize("case", CASES, ids=case_id)

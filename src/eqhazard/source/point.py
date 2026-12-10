@@ -154,6 +154,7 @@ class PointSource(AbstractSource):
         name="Point source with depth distribution",
         references=(),
         ad_modes=frozenset({"jvp", "vjp"}),
+        invariants=frozenset({"distance_ordering"}),
         non_smooth=_DEPTH_POINT_NON_SMOOTH,
         family="source",
     )
@@ -215,7 +216,11 @@ def _point_source() -> PointSource:
 
 
 def _smoke() -> dict[str, Any]:
-    return {}
+    from eqhazard.source.fault import distance_smoke_case
+
+    axis = jnp.asarray([-20.0, -5.0, 5.0, 20.0])  # 16 sites in a 40 km box (design values)
+    sites = jnp.stack(jnp.meshgrid(axis, axis), axis=-1).reshape(-1, 2)
+    return {"distance_ordering": distance_smoke_case(_point_source().ruptures(), sites)}
 
 
 ENTRIES: tuple[ModelEntry, ...] = (ModelEntry(PointSource.metadata, factory=_point_source, smoke_case=_smoke),)

@@ -4,12 +4,14 @@ Every named checker is a real callable that passes on a conforming stub and rais
 violating stub. The generated registry-wide test lives in tests/invariants.
 """
 
+import copy
 import dataclasses
 
 import jax
 import jax.numpy as jnp
 import pytest
 
+from eqhazard import registry
 from eqhazard.core import interfaces as I
 from eqhazard.motion.provenance import Provenance, after_scaling
 from eqhazard.registry import EmptySelectionError
@@ -37,6 +39,7 @@ REQUIRED = {
     "covariance_psd",
     "seed_reproducibility",
     "selection_constraints",
+    "rupture_floating",
 }
 
 
@@ -316,3 +319,41 @@ def test_selection_constraints():
     bad = inv.SelectionCase(I.MotionSuite((rec(10.0), rec(50.0000001))), cons)
     with pytest.raises(ToleranceError, match="outside"):
         inv.check_selection_constraints(_entry(), bad)
+
+
+# --- rupture_floating (contract phase-04 2.7, E17 and E18) --------------------------------------------
+def _fault_entry():
+    return registry.get("source.fault.planar")
+
+
+def _floating_case(**mutate):
+    """One ``FloatingFault`` from the registered planar fault; ``mutate`` scales the case inputs."""
+    src = _fault_entry().factory()
+    areas = src.msr.area(src.m_bins, src.rake)[0] * mutate.get("areas", 1.0)
+    rates = src.mfd.rates(src.m_bins) * mutate.get("bin_rates", 1.0)
+    return inv.FloatingCase(faults=(inv.FloatingFault(source=src, areas=areas, bin_rates=rates, label="generic"),))
+
+
+def test_rupture_floating_passes_on_the_registered_fault_and_detects_mutants():
+    """E17 and E18 checker: the conforming fault passes; rates and areas off by 2^-20, one slot short fail.
+
+    Mutants (each must raise ``ToleranceError``): bin_rates x (1 + 2^-20) (rate sums no longer equal the MFD rates),
+    areas x (1 + 2^-20) (L_i W_i no longer equals the area of an unsaturated bin), a source whose ``max_along`` is
+    one smaller than its largest n_a (capacity mismatch).
+    """
+    entry = _fault_entry()
+    out = inv.CATALOG["rupture_floating"](entry, _floating_case())
+    assert out
+    assert all(jnp.isfinite(v) for v in out.values())
+    eps20 = 1.0 + 2.0**-20
+    for name, why in (("bin_rates", "rate sums"), ("areas", "L_i W_i = A_i")):
+        with pytest.raises(ToleranceError, match=why):
+            inv.check_rupture_floating(entry, _floating_case(**{name: eps20}))
+    case = _floating_case()
+    src = case.faults[0].source
+    lay = src.layout()
+    short = copy.copy(src)
+    object.__setattr__(short, "max_along", int(lay.n_along.max()) - 1)
+    mutant = inv.FloatingCase(faults=(dataclasses.replace(case.faults[0], source=short),))
+    with pytest.raises(ToleranceError, match="max_along"):
+        inv.check_rupture_floating(entry, mutant)

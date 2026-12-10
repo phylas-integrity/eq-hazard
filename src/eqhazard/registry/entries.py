@@ -55,8 +55,7 @@ from eqhazard.motion.window import ENTRIES as WINDOW_ENTRIES
 # ----------------------------------------------------------------------------
 # phase 04 slots (one comment line per module; the worker that adds a module replaces its two slot lines)
 from eqhazard.source.area import ENTRIES as AREA_ENTRIES
-
-# slot-import: source.fault
+from eqhazard.source.fault import ENTRIES as FAULT_ENTRIES
 from eqhazard.source.mfd import ENTRIES as MFD_ENTRIES
 from eqhazard.source.msr import ENTRIES as MSR_ENTRIES
 from eqhazard.source.point import ENTRIES as POINT_ENTRIES
@@ -93,7 +92,7 @@ ALL: tuple[ModelEntry, ...] = (
     # ------------------------------------------------------------------------
     # phase 04 slots
     *AREA_ENTRIES,
-    # slot-all: source.fault
+    *FAULT_ENTRIES,
     *MFD_ENTRIES,
     *MSR_ENTRIES,
     *POINT_ENTRIES,

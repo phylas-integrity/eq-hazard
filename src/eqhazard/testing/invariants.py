@@ -19,15 +19,18 @@ Governing equations
     sigma_decomposition   sigma^2 = tau^2 + phi^2.
     poisson_consistency   P = 1 - exp(-lambda t); lambda = -ln(1 - P) / t.
     logic_tree_mean       mean curve = sum_b w_b curve_b with sum_b w_b = 1.
+    rupture_floating      floating ruptures of a planar fault (contract phase-04 E17, E18): counts n_a n_d per
+                          bin, rates of a bin sum to the MFD rate, L_i W_i = A_i when unsaturated, every rupture
+                          inside the fault, spacing at most the requested spacing, padded slots rate 0 and finite.
 Design accuracy
     Round-off bounds ``C gamma_n max|scale|`` from ``eqhazard.testing.tolerances`` (Higham 2002).
 AD modes and non-smooth points
     Not applicable; checkers run forward evaluations only.
 Invariants
-    The 16 names in ``CATALOG``: provenance_propagation, amplitude_linearity, rotation_invariance,
+    The 17 names in ``CATALOG``: provenance_propagation, amplitude_linearity, rotation_invariance,
     time_shift_invariance, parseval, sigma_positive, sigma_decomposition, distance_ordering, hazard_monotone,
     deagg_normalized, poisson_consistency, logic_tree_mean, cms_anchor, covariance_psd, seed_reproducibility,
-    selection_constraints.
+    selection_constraints, rupture_floating.
 Provenance behaviour
     ``provenance_propagation`` applies the entry's transform to a motion carrying each ``Provenance`` tag and
     requires the output tag to equal the declared effect and never be less synthetic than the input.
@@ -82,6 +85,8 @@ __all__ = [
     "CMSCase",
     "Checker",
     "DistanceCase",
+    "FloatingCase",
+    "FloatingFault",
     "GMMCase",
     "IMCase",
     "LogicTreeCase",
@@ -217,6 +222,41 @@ class DistanceCase:
     rupture: RuptureContext
     above: Bool[Array, " scenario"]
     reversed_rupture: RuptureContext
+
+
+@dataclasses.dataclass(frozen=True)
+class FloatingFault:
+    """One fault of a ``FloatingCase``.
+
+    Parameters
+    ----------
+    source : Any
+        A ``PlanarFaultSource`` (typed ``Any``: this module must not import ``eqhazard.source`` at module level).
+    areas : Array of shape ``(magnitude,)``
+        Median rupture area of each bin, ``msr.area(m_bins, rake)`` [km^2], evaluated by the case builder.
+    bin_rates : Array of shape ``(magnitude,)``
+        ``mfd.rates(m_bins)`` [1/yr], evaluated by the case builder.
+    label : str
+        Name of the fault, used in the assertion labels (for example ``"width-saturated"``).
+    """
+
+    source: Any
+    areas: Float[Array, " magnitude"]
+    bin_rates: Float[Array, " magnitude"]
+    label: str
+
+
+@dataclasses.dataclass(frozen=True)
+class FloatingCase:
+    """Case for ``rupture_floating``.
+
+    Parameters
+    ----------
+    faults : tuple of FloatingFault
+        At least one fault; the checker loops over them and labels each assertion.
+    """
+
+    faults: tuple[FloatingFault, ...]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -821,6 +861,130 @@ def check_selection_constraints(entry: ModelEntry, case: SelectionCase) -> dict[
     return {"n_checked": float(n)}
 
 
+def _floating_one(entry: ModelEntry, fault: FloatingFault) -> dict[str, float]:
+    """Check one ``FloatingFault``; see ``check_rupture_floating``."""
+    src = fault.source
+    key = f"{entry.metadata.key} {fault.label}"
+    dt = np.dtype(src.length.dtype)
+
+    def f(v: Any) -> Any:
+        return np.asarray(v, dtype=dt)
+
+    area, rho, l_f, w_f = f(fault.areas), f(src.aspect_ratio), f(src.length), f(src.width)
+    ds, dd = f(src.spacing_along), f(src.spacing_down)
+    # E17 and E18 in the exact operation order of the contract, in the working dtype
+    w_i = np.minimum(np.sqrt(area / rho), w_f)
+    ratio = area / w_i
+    l_i = np.minimum(ratio, l_f)
+    g_a, g_d = l_f - l_i, w_f - w_i
+    n_a = np.where(g_a > 0, np.ceil(g_a / ds) + 1, 1).astype(np.int64)
+    n_d = np.where(g_d > 0, np.ceil(g_d / dd) + 1, 1).astype(np.int64)
+    nb, na, nd = int(area.shape[0]), int(src.max_along), int(src.max_down)
+    if int(n_a.max()) > na or int(n_d.max()) > nd:
+        raise ToleranceError(
+            f"{key} capacity: n_a max {int(n_a.max())} vs max_along={na}, n_d max {int(n_d.max())} vs max_down={nd}"
+        )
+    rs = src.ruptures()
+    if int(rs.mask.shape[0]) != nb * na * nd:
+        raise ToleranceError(
+            f"{key} capacity {int(rs.mask.shape[0])} != n_bins * max_along * max_down = {nb * na * nd}"
+        )
+
+    def grid(x: Any) -> Any:
+        return np.asarray(x).reshape(nb, na, nd)
+
+    mask = grid(rs.mask)
+    expected = (np.arange(na)[None, :, None] < n_a[:, None, None]) & (np.arange(nd)[None, None, :] < n_d[:, None, None])
+    if not np.array_equal(mask, expected):
+        raise ToleranceError(f"{key} counts: mask differs from (k < n_a) & (j < n_d); mask counts {mask.sum((1, 2))}")
+    if int(mask.sum()) != int((n_a * n_d).sum()):
+        raise ToleranceError(f"{key} counts: {int(mask.sum())} populated slots != {int((n_a * n_d).sum())}")
+    rate = grid(rs.rate)
+    if not np.all(rate[~mask] == 0.0):
+        raise ToleranceError(f"{key} padded slots carry a non-zero rate")
+    for name in dataclasses.fields(rs):
+        if not np.all(np.isfinite(np.asarray(getattr(rs, name.name)))):
+            raise ToleranceError(f"{key} field {name.name} is not finite")
+    bin_rates = f(fault.bin_rates)
+    sums = rate.sum(axis=(1, 2))
+    scale_r = float(np.max(np.abs(bin_rates)))
+    d_rate = float(np.max(np.abs(sums - bin_rates)))
+    assert_roundoff(d_rate, scale=scale_r, n_ops=4 + na * nd, dtype=dt, label=f"{key} rate sums")
+    d_area = 0.0
+    for i in np.flatnonzero(ratio <= l_f):
+        a_i = float(area[i])
+        got = float(grid(rs.length)[i, 0, 0]) * float(grid(rs.width)[i, 0, 0])
+        d_area = max(d_area, abs(got - a_i))
+        assert_roundoff(abs(got - a_i), scale=a_i, n_ops=8, dtype=dt, label=f"{key} L_i W_i = A_i bin {i}")
+    # in-plane offsets of every populated rupture from the fault top edge start
+    phi, delta = np.deg2rad(f(src.strike)), np.deg2rad(f(src.dip))
+    dx, dy = grid(rs.x0) - f(src.x0), grid(rs.y0) - f(src.y0)
+    o = dx * np.sin(phi) + dy * np.cos(phi)
+    q = (grid(rs.ztor) - f(src.ztor)) / np.sin(delta)
+    li, wi = l_i[:, None, None], w_i[:, None, None]
+    ext = max(float(np.max(np.abs([f(src.x0), f(src.y0)]))), 0.0)
+    over_a = np.where(mask, np.maximum(np.maximum(-o, o + li - l_f), 0.0), 0.0)
+    over_d = np.where(mask, np.maximum(np.maximum(-q, q + wi - w_f), 0.0), 0.0)
+    assert_roundoff(
+        float(over_a.max()), scale=max(float(l_f), ext), n_ops=8, dtype=dt, label=f"{key} containment along strike"
+    )
+    assert_roundoff(
+        float(over_d.max()), scale=max(float(w_f), ext), n_ops=8, dtype=dt, label=f"{key} containment down dip"
+    )
+    excess_a = excess_d = 0.0
+    for i in range(nb):
+        if n_a[i] > 1:
+            step = np.diff(o[i, : n_a[i], 0])
+            excess_a = max(excess_a, float(np.max(step - ds)))
+        if n_d[i] > 1:
+            step = np.diff(q[i, 0, : n_d[i]])
+            excess_d = max(excess_d, float(np.max(step - dd)))
+    assert_roundoff(
+        max(excess_a, 0.0), scale=max(float(l_f), ext), n_ops=8, dtype=dt, label=f"{key} spacing along strike"
+    )
+    assert_roundoff(max(excess_d, 0.0), scale=max(float(w_f), ext), n_ops=8, dtype=dt, label=f"{key} spacing down dip")
+    return {
+        "max_rate_sum_defect": d_rate,
+        "max_area_defect": d_area,
+        "max_containment_overshoot": float(max(over_a.max(), over_d.max())),
+        "max_spacing_excess": max(excess_a, excess_d, 0.0),
+    }
+
+
+def check_rupture_floating(entry: ModelEntry, case: FloatingCase) -> dict[str, float]:
+    """Check E17 and E18 of floating ruptures for every fault of the case.
+
+    Parameters
+    ----------
+    entry : ModelEntry
+        Row (used for the label only).
+    case : FloatingCase
+        One or more faults, each with the case builder's median areas and MFD bin rates.
+
+    Returns
+    -------
+    dict of str to float
+        Largest ``max_rate_sum_defect`` [1/yr], ``max_area_defect`` [km^2], ``max_containment_overshoot`` [km] and
+        ``max_spacing_excess`` [km] over the faults.
+
+    Raises
+    ------
+    ToleranceError
+        If a count, the capacity, a rate sum, an area, the containment, the spacing, a padded slot or finiteness
+        fails. E17 and E18 are recomputed here in NumPy in the source dtype with the operation order of the
+        contract; ``fault.py`` is never called except through ``source.ruptures()``. The containment and spacing
+        scale is ``max(L_F, |x0|, |y0|)`` (resp. ``W_F``): the in-plane offsets are recovered from coordinate
+        differences whose round-off scales with the position of the fault.
+    """
+    if not case.faults:
+        raise ToleranceError(f"{entry.metadata.key}: FloatingCase has no faults")
+    out: dict[str, float] = {}
+    for fault in case.faults:
+        for name, v in _floating_one(entry, fault).items():
+            out[name] = max(out.get(name, 0.0), v)
+    return out
+
+
 CATALOG: dict[str, Checker] = {
     "provenance_propagation": check_provenance_propagation,
     "amplitude_linearity": check_amplitude_linearity,
@@ -838,6 +1002,7 @@ CATALOG: dict[str, Checker] = {
     "covariance_psd": check_covariance_psd,
     "seed_reproducibility": check_seed_reproducibility,
     "selection_constraints": check_selection_constraints,
+    "rupture_floating": check_rupture_floating,
 }
 
 
