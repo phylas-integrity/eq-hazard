@@ -97,7 +97,7 @@ from eqhazard.source.point import ENTRIES as POINT_ENTRIES
 from eqhazard.stochastic.boore_point import ENTRIES as BOORE_POINT_ENTRIES
 
 # ----------------------------------------------------------------------------
-# slot-import-stochastic: rdk (W6)
+from eqhazard.stochastic.rdk.model import ENTRIES as RDK_ENTRIES
 # ----------------------------------------------------------------------------
 
 __all__ = ["ALL"]
@@ -156,6 +156,6 @@ ALL: tuple[ModelEntry, ...] = (
     # ------------------------------------------------------------------------
     *BOORE_POINT_ENTRIES,
     # ------------------------------------------------------------------------
-    # slot-all-stochastic: rdk (W6)
+    *RDK_ENTRIES,
     # ------------------------------------------------------------------------
 )

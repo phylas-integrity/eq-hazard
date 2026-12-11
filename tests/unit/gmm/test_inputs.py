@@ -486,3 +486,69 @@ def test_float32_agrees_with_float64():
             dtype=np.float32,
             label=f"inputs float32 {name}",
         )
+
+
+# ----------------------------------------------------------------------------------------------------------
+# W9 (contract phase-03 5.9): the depth defaults of the five GMMs are recorded and equal the explicit default.
+# ----------------------------------------------------------------------------------------------------------
+_Z_FIELDS: dict[str, tuple[str, ...]] = {
+    "gmm.ngaw2.ask14": ("z1p0",),
+    "gmm.ngaw2.bssa14": ("z1p0",),
+    "gmm.ngaw2.cb14": ("z2p5", "zhyp"),
+    "gmm.ngaw2.cy14": ("z1p0",),
+    "gmm.ngaw2.i14": (),
+}
+
+
+def _explicit_defaults(model, rupture, site):
+    """Return the inputs with every model default given explicitly, from the model's own default functions."""
+    import dataclasses
+
+    if hasattr(model, "default_z1p0"):
+        site = dataclasses.replace(site, z1p0=model.default_z1p0(site.vs30))
+    if hasattr(model, "default_z2p5"):
+        site = dataclasses.replace(site, z2p5=model.default_z2p5(site.vs30, None))
+    if hasattr(model, "default_zhyp"):
+        rupture = dataclasses.replace(rupture, zhyp=model.default_zhyp(rupture))
+    return rupture, site
+
+
+@pytest.mark.parametrize("key", sorted(_Z_FIELDS))
+def test_gmm_z_defaults_recorded(key):
+    """``predict`` with z None records the own-paper default in ``estimated`` and equals the explicit default, bitwise.
+
+    Reference keys: the five GMM containers (marks below); the relations themselves are checked per model in
+    ``test_<k>.py``. The explicit run carries no z entry, the default run carries exactly the entries for the
+    inputs that were None; I14 has no depth input, so nothing is recorded and a given z changes nothing.
+    """
+    import dataclasses
+
+    from eqhazard import registry
+
+    entry = next(e for e in registry.select(family="gmm") if e.metadata.key == key)
+    model = entry.factory()
+    case = entry.smoke_case()["sigma_positive"]
+    rupture, site, im = case.rupture, case.site, case.im
+    assert site.z1p0 is None
+    assert site.z2p5 is None
+    assert rupture.zhyp is None
+    default = model.predict(rupture, site, im)
+    rupture_x, site_x = _explicit_defaults(model, rupture, site)
+    explicit = model.predict(rupture_x, site_x, im)
+    z_entries = tuple(e for e in default.estimated if e.split("=")[0] in ("z1p0", "z2p5", "zhyp"))
+    if not _Z_FIELDS[key]:
+        assert z_entries == ()
+        site_given = dataclasses.replace(site, z1p0=jnp.full_like(site.vs30, 0.3), z2p5=jnp.full_like(site.vs30, 2.0))
+        given = model.predict(rupture, site_given, im)
+        assert bool(jnp.all(given.mean_ln == default.mean_ln))
+        return
+    assert {e.split("=")[0] for e in z_entries} == set(_Z_FIELDS[key])
+    assert all(e.split("=", 1)[1] for e in z_entries)  # "<input>=<reference key>:<locator>" is non-empty
+    assert tuple(e for e in explicit.estimated if e.split("=")[0] in ("z1p0", "z2p5", "zhyp")) == ()
+    assert tuple(e for e in default.estimated if e not in z_entries) == explicit.estimated
+    for name in ("mean_ln", "tau", "phi", "sigma"):
+        assert bool(jnp.all(getattr(default, name) == getattr(explicit, name))), name
+
+
+for _mark in reference_marks("ask14", "bssa14", "cb14", "cy14", "i14"):  # the five containers this test reads
+    test_gmm_z_defaults_recorded = _mark(test_gmm_z_defaults_recorded)

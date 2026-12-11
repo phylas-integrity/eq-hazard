@@ -159,10 +159,12 @@ def test_registry_has_one_import_slot_and_one_tuple_slot_per_stochastic_model(mo
     lines = [ln.strip() for ln in text.splitlines()]
     sep = re.compile(r"# -{20,}")
     name = REGISTRY_SLOTS[module]
+    # ENTRIES of the rdk package lives in its ``model`` submodule (contract 2.10); boore_point is a flat module.
+    owner = f"{module}.model" if module == "rdk" else module
     forms = {
         "import": (
             f"# slot-import-stochastic: {module}",
-            f"from eqhazard.stochastic.{module} import ENTRIES as {name}_ENTRIES",
+            f"from eqhazard.stochastic.{owner} import ENTRIES as {name}_ENTRIES",
         ),
         "all": (f"# slot-all-stochastic: {module}", f"*{name}_ENTRIES,"),
     }

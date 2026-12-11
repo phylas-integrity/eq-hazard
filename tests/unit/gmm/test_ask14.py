@@ -74,13 +74,13 @@ def im_at(periods, dtype=_f64, kind="SA"):
 
 
 def test_ask14_columns_match_registry_header(model):
-    """Registry header: 46 names equal to COLUMNS (R23); constants header names 73 items. Key: ask14."""
+    """Registry header: 46 names equal to COLUMNS (R23); constants header names 77 items. Key: ask14."""
     path = pathlib.Path(prov.PKG) / "references" / "data" / "ask14.coeffs.csv"
     header = next(line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("# columns:"))
     names = tuple(n.strip() for n in header[len("# columns:") :].split(","))
     assert len(names) == 46
     assert names == mod.COLUMNS == model.table.columns
-    assert len(mod.CONSTANTS) == len(model.constants) == 73
+    assert len(mod.CONSTANTS) == len(model.constants) == 77
     assert len(model.table.periods) == 22
 
 
@@ -376,3 +376,30 @@ def test_ask14_entry_registered_and_smoke_runs():
     p = m.predict(case.rupture, case.site, case.im)
     assert bool(jnp.all(jnp.isfinite(p.mean_ln)))
     assert float(p.sigma.min()) > 0.0
+
+
+def test_ask14_rake_windows_from_registry_inclusive(model, K):
+    """Table 3.1 per erratum: windows from ``rake_*`` constants, end points inclusive (f7 and f8 switch on and off)."""
+    im = im_at([1.0])
+    # a11 is 0 at every period in the table, so F_RV would be invisible; give it a value in a copy of the table
+    rows = model.table.rows.at[:, model.table.col("a11")].set(1.0)
+    probe = eqx.tree_at(lambda m: m.table.rows, model, rows)
+
+    def flags(rake):
+        r, s = scen(m=7.0, rake=rake, K=K)
+        t = probe.terms(r, s, im)
+        return float(t["f7"][0, 0]) != 0.0, float(t["f8"][0, 0]) != 0.0
+
+    rv_lo, rv_hi = K["rake_reverse_min"], K["rake_reverse_max"]
+    nm_lo, nm_hi = K["rake_normal_min"], K["rake_normal_max"]
+    assert flags(rv_lo) == (True, False)
+    assert flags(rv_hi) == (True, False)
+    assert flags(0.5 * (rv_lo + rv_hi)) == (True, False)
+    assert flags(nm_lo) == (False, True)
+    assert flags(nm_hi) == (False, True)
+    assert flags(0.5 * (nm_lo + nm_hi)) == (False, True)
+    assert flags(0.0) == (False, False)
+    assert flags(rv_lo - 1.0) == (False, False)
+    assert flags(rv_hi + 1.0) == (False, False)
+    assert flags(nm_lo - 1.0) == (False, False)
+    assert flags(nm_hi + 1.0) == (False, False)

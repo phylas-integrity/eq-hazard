@@ -160,3 +160,134 @@ registry entry and the matching line of `VERIFIED_KEYS` in `tests/harness/test_p
 - PSHA benchmark and stochastic tables, still to transcribe: thomas2010_peer_psha (Set 1 only), hale2018_peer_psha, boore2003_smsim, boore_joyner1997, rezaeian_adk2010, baker2011_cms, jayaram2011_selection, baker_lee2018.
 - asce7_22_ch11: paywalled, blocked.
 - ngaw2_developer_checks stays UNVERIFIED (no open check values exist).
+
+## 2026-12-11 Phase 03 oracle differences (pygmm 0.9.1, grid 4.1; `tests/validation/gmm/test_pygmm_oracle.py`)
+
+Oracle agreement only (rule 4); pygmm is not a reference. On the 4.1 grid (7 magnitudes, 8 Rrup, Vs30 270 and 760, PGA
+and SA at 0.2, 1, 3 s, vertical strike-slip and 45 degree reverse with footwall and hanging-wall sites, z1.0 and z2.5
+explicit and None) ln Y and sigma agree within `roundoff_atol(16 n_terms + 64, sum|terms|)` for CB14 and I14 at every
+point, for ASK14, BSSA14 and CY14 except the explained groups below. Sigma agrees everywhere. Each cause has a
+confirming test `test_explained_<cause>` that removes it and then agrees within the same bound.
+
+- `pygmm_hanging_wall_flag` (ASK14 and CY14). pygmm's scenario carries the hanging-wall indicator as an input
+  (`on_hanging_wall`, default False); ASK14 report 2013/04 eq. 4.10, the CY14 report and the workbooks define F_HW = 1 for
+  Rx >= 0. With the default flag pygmm
+  returns the footwall value at hanging-wall sites; passing `on_hanging_wall = (Rx >= 0)` gives agreement at round-off, and
+  for ASK14 the default-flag value equals our model with the hanging-wall term switched off (dip 90). Region: ASK14 and
+  CY14, reverse hanging-wall geometry (ASK14 every IM; CY14 every IM, together with its Z1 cause at T = 1 and 3 s).
+  Our implementation follows the reports and the workbooks (the flag is derived from Rx, not an input).
+- `bssa14_table_digits`. pygmm's BSSA14 coefficient columns carry more digits than the registry table (differences up to
+  8.1e-5 in ln Y at SA 0.2, 1 and 3 s; none at PGA). Replacing our table columns by pygmm's published columns (matched by
+  name, the cell list is logged by `test_table_vs_pygmm.py`) gives agreement at round-off. Region: BSSA14, every
+  geometry, SA periods 0.2, 1, 3 s.
+- `cy14_z1_reference`. The whole CY14 difference is the basin term phi5 (1 - exp(-dZ1 / phi6)): pygmm's reference
+  depth Z1ref(Vs30) differs from the model's by a constant offset of a fraction of a metre at a given Vs30 (implied from
+  the two outputs, independent of magnitude, distance and period to round-off). Evaluating our model with Z1.0 moved by
+  that offset gives agreement at round-off at every strike-slip grid point for T = 1 and 3 s. The implied offset is about a third of a metre
+  (Vs30 270 m/s), about 7e-4 of the reference depth. Region: CY14, every geometry, T = 1 and 3 s (no difference at PGA and
+  0.2 s). The CY14 coefficient table cells equal pygmm's exactly (digits and values).
+
+The 4.2 test (`test_pygmm_interpolated`) compares our model at the geometric-mean periods with the test's own ln-ln
+interpolation of our tabulated values (to round-off); pygmm's value at those periods is only logged to
+`artifacts/gmm/pygmm_interp_<k>.csv`.
+
+- `cy14_table_digits` (cell comparison, `tests/validation/gmm/test_table_vs_pygmm.py`). The PGV row of the CY14 table
+  has sigma_2 = 0.36292 (developers' workbook) where pygmm carries 0.3629 (four digits, difference 2e-5). It is the only
+  CY14 cell beyond the printed digits; PGV is not predicted by any model here (see BLOCKERS: no velocity path), so no grid
+  point sees it.
+- `bssa14_table_digits`, cells: besides the extra digits (85 cells within half a unit of our printed digit), five `f4` cells
+  differ by more than that (T = 0.03: -0.1549 vs -0.15485; 0.05: -0.1963 vs -0.192; 0.075: -0.2287 vs -0.235; 0.5: -0.1704
+  vs -0.175; 1.5: -0.0679 vs -0.062). The registry value is the workbook v5.7 value (D7); pygmm's differ, so these cells are
+  a version or typing difference of pygmm's table. They are listed exactly (`EXPLAINED_CELLS`) and logged to
+  `artifacts/gmm/table_vs_pygmm_bssa14.csv`; the grid IM periods (PGA, 0.2, 1, 3 s) do not interpolate across these
+  rows except through the shared log-period weights, and the injection test replaces them all.
+- ASK14 table: five cells (a1 at 1.5, 3 and 10 s, a6 and a8 at 10 s) differ from pygmm only by floating-point
+  representation noise in the stored cell text (0.6649999999999999 for 0.665); a stored-file observation, not a value
+  difference (classified `noise`, bound `roundoff_atol(2, |c|)`).
+
+### Phase 03 diagnostics recorded by the oracle and AD work (2026-12-11)
+
+- Rake windows. `ask14.constants` and `bssa14.constants` carry no rake windows, so ASK14 and BSSA14 classify the rake with
+  `sin(rake) >= 1/2` (reverse) and `sin(rake) <= -1/2` (normal), equal to the closed windows 30 to 150 and -150 to -30 deg
+  (ASK14 erratum 2013-06-04; BSSA14 through the BA08 row of Kaklamanos et al. 2011 Table 2). The oracle grid uses rakes 0
+  and 90 deg, far from the window edges, so the classification is not exercised at a boundary. A rake window leaf in
+  the constants would replace the sine rule (cross-file need, conductor).
+- PGV. I14, CB14 and CY14 refuse the PGV row because `base.assemble_prediction` always applies the g shift
+  (`ln_acceleration_shift("g", "m/s^2")`) and PGV is in cm/s, not g. The oracle grids therefore cover PGA and SA only.
+  A velocity path in `gmm/base.py` and `core/units.py` is needed before any PGV oracle test (cross-file need, conductor).
+- Summation. `mean_ln - shift` equals `sum_terms(terms, TERM_ORDER)` to round-off, not bitwise; the oracle tolerances use
+  `scale = sum |terms|` and `n_ops = 16 n_terms + 64` from the test's call to `terms()` (for CB14 the terms include
+  `f_pga_floor`, read from `terms()["f_pga_floor"]` like every other term).
+- Developer checks (P03-C02). `ngaw2_developer_checks` is UNVERIFIED (no open check table; recalculating the locked
+  workbook would give oracle outputs, not check values, R15), so `tests/validation/gmm/test_developer_checks.py` is
+  `reference_blocked` and fails by design. Its band machinery (`_checks.py`) is exercised on verified data by
+  `test_developer_check_machinery.py`.
+- ASK14 stored table: five cells carry floating-point representation noise (see the oracle section above).
+
+## 2026-12-11 nigam_jennings1969 (VERIFIED, method derived)
+
+- Registry: `nigam_jennings1969`, status VERIFIED, method "derived", value 0.0 (convention: residual of the printed
+  expressions against the independent exact step, below 1e-40; tests never read it), band 0.0.
+- Source: Nigam and Jennings, BSSA 59(2), 909-922 (April 1969), CaltechAUTHORS copy
+  https://authors.library.caltech.edu/records/4v0yw-dax32, file 909.full.pdf, sha256
+  f9cfc94a0a2c2f6b6761079be36c4ce516b76f576343b368f1845098244db049 (14 pages, scanned image with an OCR layer).
+- Locator: Eq. (1), (2) p.910; Eq. (4), (5a), (5b), (6a) p.911; Eqs (6b)-(6e) p.912 (matrices A, B); Eq. (7), (8) p.913.
+- Read: the OCR text of Eqs (6d) and (6e) is garbled; PDF pages 3 and 4 were rendered at 130 dpi and the equations
+  read from the image, term by term. The quote is a SymPy-parsable ASCII transcription (b = beta, w = omega, dt).
+- Agreement with the contract: all eight elements agree with E6 of docs/design/phase-02.md (a11, a12, a21, a22, b11,
+  b12, b21, b22), including the signs of the 2 b / (w^3 dt) and 1 / (w^2 dt) terms.
+- Independent check: `tests/verification/im/test_reference_audit.py::test_nj_printed_equations_equal_exact_step`
+  rebuilds the exact step for piecewise-linear input from the matrix exponential of the augmented system
+  (x, x', 1, t) at 50 digits (6 (beta, w dt) points, beta 0 to 0.5, w dt 0.01 to 12); the parsed quote agrees to
+  below 1e-40. The exact-step claim itself is stated on p.910 ("does not introduce numerical approximations in the
+  integration other than those inherent in round-off").
+- Consumers (P02-C01, P02-C02): the quote format is `name = expression;` with helper symbols d, E, S, C defined first;
+  `sympy.sympify(..., locals={"b": beta, "w": omega, "dt": dt, ...})` evaluates it. Element names a11..b22 follow the
+  paper: x_{i+1} = A x_i + B (a_i, a_{i+1}), x = (displacement, velocity).
+
+## 2026-12-11 boore2010_rotd (VERIFIED, method tabulated, band_kind defined)
+
+- Registry: `boore2010_rotd`, VERIFIED, method "tabulated" (printed definition), value 180.0, units "deg" (the
+  rotation-angle period over which RotDnn is evaluated), band 0.0, band_kind "defined".
+- Source: Boore, BSSA 100(4), 1830-1835 (2010), doi 10.1785/0120090400, author file
+  https://w.daveboore.com/pubs_online/rotdxx_bssa_100.pdf (direct fetch failed with an SSL error; read from the
+  Internet Archive snapshot https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/rotdxx_bssa_100.pdf,
+  sha256 942f99943274fa8e6aa560c2cafcc27942283ba883a5ed1b7f03573e92b39afc, 6 pages).
+- Locator: p.1830 (RotD50 / RotD100 sentence; Eq. (1); azimuth range 0 to one increment less than 180 deg; 180 deg
+  periodicity), p.1831 (sorting, nnth fractile at each oscillator period). Rendered page 1830 read as an image.
+- What the paper fixes: Eq. (1) a_ROT(t; theta) = a_1 cos(theta) + a_2 sin(theta) (matches E15); angle set 0 to
+  strictly less than 180 deg (matches the [0, pi) grid of E15); RotDnn = nnth fractile of the sorted spectra over the
+  angles at each period; RotD100 = spectral maximum over all angles. What it does not fix: the angle increment, and
+  the interpolation rule for the fractile on a finite grid (R7: the `jnp.median` mean-of-two-middle-values rule is
+  the library's choice, not the paper's).
+- Consumer (P02-C05): the quote carries "RotD50" and "RotD100" (regex `RotD(\d+)` yields 50 and 100) and the span
+  "0° to one rotation-angle increment less than 180°".
+
+## 2026-12-11 trifunac_brady1975 (VERIFIED, method tabulated, band_kind defined)
+
+- Registry: `trifunac_brady1975`, VERIFIED, method "tabulated" (printed definition), value 90.0, units "%" (retained
+  fraction between the 5 and 95 per cent levels), band 0.0, band_kind "defined".
+- Source: Trifunac and Brady, BSSA 65(3), 581-626 (June 1975), CaltechAUTHORS copy
+  https://authors.library.caltech.edu/records/jadpx-amb93, file 581.full.pdf, sha256
+  cb21848aac5ebfd8ec379d5871dd9bba7031289c1b37a65d1db2a737ce7667e7 (46 pages; text layer, pp.583 and 592 also read as
+  rendered images).
+- Locator: definition at the end of p.583 continuing on p.585 (Figure 1, p.583); restated with the explicit 5 and 95
+  per cent levels on p.592.
+- What it fixes: duration = time between the 5 per cent and 95 per cent levels of the running integral of the squared
+  motion (90 per cent retained). Not fixed: interpolation of the running integral between samples (library E13 is its
+  own PL convention); applies to a, v and d (library: a only). D5-75 has no source claim (R9).
+- Consumer (P02-C06): the quote contains "5 per cent", "90 per cent" and "95 per cent"; regex `(\d+) per cent` then
+  Decimal gives {5, 90, 95}, compared with the levels parsed from the name "D5-95" (5 and 95).
+
+## 2026-12-11 hanks_kanamori1979 and youngs_coppersmith1985 split and verified (leaves .slope, .offset; .delta_m1, .delta_m2)
+- hanks_kanamori1979.slope = 2/3, .offset = 10.7: HK79 eq. (7), printed p.2349 (abstract p.2348), M = 2/3 log M0 - 10.7, M0 in dyne cm. Read from the Caltech authors repository PDF (sha256 83c4a256...f800) and cross-read in a second copy (resolutionmineeis.us, sha256 5b030713...5a1). Eq. 7 is built from eq. 4 (log M0 = 1.5 Mw + 16.1), eq. 5 (16.1 +- 0.1) and eq. 6 (log M0 = 1.5 ML + 16.0); 10.7 x 1.5 = 16.05 is their midpoint (tested exactly).
+- Resolved discrepancy (factor 10^0.05): YC85 eq. 4 (p.941) prints log M0 = c m + d with c = 1.5, d = 16.1 attributed to Hanks and Kanamori (1979). 16.1 is HK eq. 4/5; the moment magnitude M defined by HK eq. 7 has 16.05. Decision: the library uses HK eq. 7 only (DECISIONS-08 D4); YC85's c, d are not leaves. M0 at fixed M differs by 10^0.05 = 1.122; values compared with YC85's published moments or rates must allow it.
+- youngs_coppersmith1985.delta_m1 = 1, .delta_m2 = 1/2: YC85 p.954, assumptions before eq. 16: (1) Delta m_c equals 1/2 magnitude unit, (2) m' = m^u - Delta m_c, (3) n(m^c) ~ n(m' - 1). Eq. 16 and 17 exponents (m^u - m^0 - 1/2, m^u - m^0 - 3/2) and the factor 1/2 in N(m^c) agree. Source is a third-party scan (resolutionmineeis.us, sha256 b17cdd21...3d09); no publisher copy was open. Mapping to the contract's E14: Delta2 = box width, Delta1 = offset below m_c at which the box density is matched.
+
+## 2026-12-11 audit of the Phase 03 GMM reference items (aud-gmm)
+- ngaw2_developer_checks stays UNVERIFIED. Searched again: the PEER NGA-West2 final-products page and database page (only the locked v5.7 calculator workbook), PEER reports 2013/04, 2013/05, 2013/07 (full-text search for check, test or example values: none), and the Gregor et al. 2014 comparison paper (Boore site; Tables 1 and 2 are applicability ranges and model parameters, the scenarios are shown as figures only). No open table of inputs and printed outputs exists; recalculating the workbook would give oracle outputs, not developer check values (R15). pygmm test data is not a primary source. No leaf written.
+- ask14.constants: rake windows ARE stated. Report 2013/04 Table 3.1 (printed p.20): reverse faulting 30 to 150 deg; erratum of 2013-06-04: normal faulting -30 to -150 deg (printed table: -30 to -120). New columns appended to the leaf (now 77): rake_reverse_min = 30, rake_reverse_max = 150, rake_normal_min = -150, rake_normal_max = -30. End-point inclusion is not stated. The model module constant list (ask14.CONSTANTS, 73 names) and test_ask14 (73) must be updated by the owner of those files.
+- bssa14.constants: rake windows are NOT stated. Report 2013/05 classifies fault type by P and T axis plunge (Table 2.2, printed p.10); Figure 2.4 only draws the Boore et al. 1997 rake boundaries for comparison. No column added.
+- bssa14 f4 cells (T = 0.03, 0.05, 0.075, 0.5, 1.5 s): report appendix table (PDF pp.122-124, rendered images) prints -0.1549, -0.1963, -0.2287, -0.1704, -0.0679, equal to the workbook cells. pygmm differs; the registry is right, nothing changed.
+- cy14 Z1 reference: report eq 2.1 prints 571 (eq 2.2: 412); the workbook VBA uses 570.94 (412.39). Z1ref(571) - Z1ref(570.94) = -0.332 m at Vs30 270 m/s, matching the oracle's implied offset; pygmm uses the report value. Both are primary; the registry keeps the workbook values (D7) and already stores the report values as z1_*_vcorner_est. The model's own Z1 default and centring use the workbook values.
+- cy14 PGV s2 (0.36292): the CY14 report tables (3.2 to 3.4) list only periods 0.01 to 10 s, no PGA or PGV row, so the cell exists only in the workbook; pygmm's 0.3629 is a rounding. Nothing changed.

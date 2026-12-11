@@ -17,14 +17,17 @@ method = "tabulated"
 notes = "Conventional (defined) value, exact by adoption, not derived or measured. Printed as 980.665 cm/s2; stored in SI as 9.80665 m/s^2 via the exact factor 1e-2 m/cm. The Brochure prints no m/s2 form. Read 2026-12-02 from the BIPM SI Brochure PDF; cross-checked on bipm.org and NIST SP 330 App. 1."
 
 [nigam_jennings1969]
-value = nan
-band = nan
-band_kind = "published"
+value = 0.0
+band = 0.0
+band_kind = "defined"
 units = ""
-source = "Nigam and Jennings, Bull. Seismol. Soc. Am. 59(2), 1969"
-locator = "exact piecewise-linear recurrence coefficients (derive and check, rule 1)"
-quote = ""
-status = "UNVERIFIED"
+source = "Nigam and Jennings, Calculation of response spectra from strong-motion earthquake records, Bull. Seismol. Soc. Am. 59(2), 909-922, 1969; read from the CaltechAUTHORS copy https://authors.library.caltech.edu/records/4v0yw-dax32 (file 909.full.pdf, sha256 f9cfc94a0a2c2f6b6761079be36c4ce516b76f576343b368f1845098244db049)"
+locator = "Eq. (1) printed p.910; Eq. (2) p.910; Eq. (4), (5a), (5b) and (6a) p.911; Eqs (6b)-(6e) p.912 (matrices A and B); Eq. (7) and Eq. (8a)-(8c) p.913"
+quote = "Derivation (SymPy-parsable transcription of the printed Eqs (6d) and (6e); b = beta fraction of critical damping, w = omega natural frequency, dt = interval; the step is x_{i+1} = A x_i + B (a_i, a_{i+1}) for x'' + 2 b w x' + w^2 x = -a(t), a segmentally linear, Eqs (1), (2), (6a)): d = w*sqrt(1 - b**2); E = exp(-b*w*dt); S = sin(d*dt); C = cos(d*dt); a11 = E*(b/sqrt(1 - b**2)*S + C); a12 = E*S/d; a21 = -w/sqrt(1 - b**2)*E*S; a22 = E*(C - b/sqrt(1 - b**2)*S); b11 = E*(((2*b**2 - 1)/(w**2*dt) + b/w)*S/d + (2*b/(w**3*dt) + 1/w**2)*C) - 2*b/(w**3*dt); b12 = -E*((2*b**2 - 1)/(w**2*dt)*S/d + 2*b/(w**3*dt)*C) - 1/w**2 + 2*b/(w**3*dt); b21 = E*(((2*b**2 - 1)/(w**2*dt) + b/w)*(C - b/sqrt(1 - b**2)*S) - (2*b/(w**3*dt) + 1/w**2)*(d*S + b*w*C)) + 1/(w**2*dt); b22 = -E*((2*b**2 - 1)/(w**2*dt)*(C - b/sqrt(1 - b**2)*S) - 2*b/(w**3*dt)*(d*S + b*w*C)) - 1/(w**2*dt)"
+status = "VERIFIED"
+method = "derived"
+notes = "Derive and check (gates.md rule 1). Read 2026-12-11 from the CaltechAUTHORS copy of BSSA 59(2) (a scanned image with an OCR layer; the OCR of Eqs (6d)-(6e) is garbled, so pages 3 and 4 of the PDF, printed pp.911-912, were rendered at 130 dpi and the equations read from the image). The quote transcribes Eqs (6d) (a11, a12, a21, a22) and (6e) (b11, b12, b21, b22) term by term; they agree with the closed form E6 of docs/design/phase-02.md. The paper states the method 'does not introduce numerical approximations in the integration other than those inherent in round-off' for a segmentally linear a(t) (p.910) and that the response maxima are the spectrum, Eq. (8) (sample peaks; p.913). Stored value 0.0 is a convention for derived keys: the maximum absolute residual of the printed expressions against an independent exact step (matrix exponential of the augmented system (x, x', 1, t) at 50 digits, 6 (beta, w dt) points; residual below 1e-40, so recorded as 0.0). Tests never read it. Independent check: tests/verification/im/test_reference_audit.py::test_nj_printed_equations_equal_exact_step. No erratum for the printed equations was found; the OCR typos in the scan (e.g. 'Ar' for the interval, 'Ati') are not in the page image. The 1968 Caltech report (Nigam and Jennings, Digital calculation of response spectra from strong-motion earthquake records) holds the Fortran listings; not read."
+
 
 [newmark1959]
 value = nan
@@ -37,14 +40,16 @@ quote = ""
 status = "UNVERIFIED"
 
 [boore2010_rotd]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Boore, Bull. Seismol. Soc. Am. 100(4), 2010"
-locator = "RotD50 and RotD100 definitions"
-quote = ""
-status = "UNVERIFIED"
+value = 180.0
+band = 0.0
+band_kind = "defined"
+units = "deg"
+source = "Boore, Orientation-independent, nongeometric-mean measures of seismic intensity from two horizontal components of motion, Bull. Seismol. Soc. Am. 100(4), 1830-1835, 2010, doi 10.1785/0120090400; read from the author file https://w.daveboore.com/pubs_online/rotdxx_bssa_100.pdf via the Internet Archive snapshot https://web.archive.org/web/2023/https://w.daveboore.com/pubs_online/rotdxx_bssa_100.pdf (6 pages, sha256 942f99943274fa8e6aa560c2cafcc27942283ba883a5ed1b7f03573e92b39afc)"
+locator = "Introduction, printed p.1830 (RotD50 and RotD100 sentence); Method, Eq. (1) and the azimuth range, p.1830; sorting and nnth fractile sentence, p.1831"
+quote = "RotD50 has values similar to GMRotI50, and RotD100 is identical to the spectral maximum over all rotation angles. [Eq. (1)] a_ROT(t; θ) = a_1(t) cos(θ) + a_2(t) sin(θ), where a_1(t) and a_2(t) are the as-recorded horizontal-component acceleration time series, and θ is the rotation angle. The response spectrum for the single time series a_ROT(t; θ) is computed, and the process is repeated for a range of azimuths from 0° to one rotation-angle increment less than 180° (because the response spectrum is defined as the maximum of the absolute amplitude of an oscillator response, it has a rotation-angle periodicity of 180°). For the period-dependent-rotation-angle measures of motion the spectral values at each oscillator period for all values of θ are sorted, and the nnth fractiles define the measure of ground motion for that oscillator period."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Definition read 2026-12-11 from the author's PDF (text layer and rendered page 1 agree). Value 180.0 deg is the rotation-angle period of the response spectrum (the angle span over which RotDnn is evaluated: 0 to one increment less than 180 deg); the percentiles (50, 100) are in the quote. The paper defines RotDnn as the nnth fractile of the sorted spectral values over the angle set at each oscillator period, so RotD100 is the maximum and RotD50 the median over angles. The paper does NOT state a fractile-interpolation rule for a finite angle grid (for an even number of angles the median convention, mean of the two middle values, is the library's R7 choice, not Boore's); it prints no angle increment. Eq. (1) is printed with arguments (t; theta); the quote spells the Greek letter by the \u03b8 escape, a_1 and a_2 are subscripts in the print. The rotation angle in Eq. (1) is the angle of the rotated component measured with a_ROT = a_1 cos(theta) + a_2 sin(theta), identical to E15 of docs/design/phase-02.md. The paper's Figs 6 and 7 state that RotD100/RotD50 = 2 is the theoretical ratio for linearly polarized motion (a continuum statement; page number not recorded here). Single source; no erratum found. Consumer test: tests/verification/im/test_reference_audit.py::test_boore_rotd_quote_matches_definition."
 
 [arias1970]
 value = nan
@@ -57,14 +62,16 @@ quote = ""
 status = "UNVERIFIED"
 
 [trifunac_brady1975]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Trifunac and Brady, Bull. Seismol. Soc. Am. 65(3), 1975"
-locator = "significant duration definition"
-quote = ""
-status = "UNVERIFIED"
+value = 90.0
+band = 0.0
+band_kind = "defined"
+units = "%"
+source = "Trifunac and Brady, A study on the duration of strong earthquake ground motion, Bull. Seismol. Soc. Am. 65(3), 581-626, June 1975; read from the CaltechAUTHORS copy https://authors.library.caltech.edu/records/jadpx-amb93 (file 581.full.pdf, 46 pages, sha256 cb21848aac5ebfd8ec379d5871dd9bba7031289c1b37a65d1db2a737ce7667e7)"
+locator = "Definition: printed p.583 (last paragraph, continues on p.585), Figure 1 p.583; restated with the 5 per cent and 95 per cent levels, section on correlations of the duration, printed p.592"
+quote = "Based on these observations we propose to define the duration of the recorded strong ground motion to be that time interval during which the most significant contribution to these integrals takes place. For definiteness, but quite arbitrarily, we delete the first 5 per cent and the last 5 per cent amplitudes of these integrals and define the remaining 90 per cent as the \"significant\" or \"strong-motion\" contribution. Consequently, the time interval remaining between the low and the high 5 per cent cut-offs becomes the \"duration\" of strong ground motion (Figure 1). [p.592] For definiteness, but otherwise quite arbitrarily, we select 90 per cent of the final amplitude, spaced between the 5 per cent and 95 per cent levels, to be that significant contribution."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Definition read 2026-12-11 from the CaltechAUTHORS PDF; the printed pages 583 (rendered image) and 592 (rendered image) were checked against the text layer; p.585 continuation from the text layer only. The duration is the time between the 5 per cent and the 95 per cent levels of the running integral of f^2 (f = acceleration, velocity or displacement; for acceleration int a^2 dt, which is the Husid curve of the library), the remaining 90 per cent being the 'significant' contribution. Stored value 90.0 (units %) is the retained fraction printed in the quote; the levels themselves are the 5 and 95 in the quote text. The paper does not say how the cumulative integral is interpolated between samples (the library's cubic inversion, E13, is its own PL convention) and applies the definition to acceleration, velocity and displacement separately; the library implements the acceleration duration only. D5-75 has no reference claim in the paper (R9). Single source; no erratum found. Consumer test: tests/verification/im/test_reference_audit.py::test_trifunac_brady_quote_levels."
 
 [konno_ohmachi1998]
 value = nan
@@ -102,9 +109,9 @@ band_kind = "published"
 quote = "ABRAHAMSON - SILVA - KAMAI NGA-WEST2 MODEL COEFFICIENTS [ASK14] (EQS 2014) & Dec13 Revisions (Kamai, pers. comm.):"
 status = "VERIFIED"
 method = "tabulated"
-notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet ASK14. Call B (ask14.constants.B.csv, 69 cells, organised differently) is a witness only and has no value that disagrees with A on any shared item. The second compared file is call C, which disclosed it opened a leftover script containing values before reading, so C is not fully independent; A (canonical) and C agree on all 73 cells. Double entry: calls ask14-constA and ask14-constC, compared cell by cell (1 row(s) x 73 columns = 73 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet ASK14. Call B (ask14.constants.B.csv, 69 cells, organised differently) is a witness only and has no value that disagrees with A on any shared item. The second compared file is call C, which disclosed it opened a leftover script containing values before reading, so C is not fully independent; A (canonical) and C agree on all 73 cells. Double entry: calls ask14-constA and ask14-constC, compared cell by cell (1 row(s) x 73 columns = 73 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line. Rake windows added 2026-12-11 (columns rake_reverse_min, rake_reverse_max, rake_normal_min, rake_normal_max = 30, 150, -150, -30 deg): PEER Report 2013/04 Table 3.1 (printed p.20, PDF p.39) gives F_RV = 1 for rake between 30 and 150 degrees; the erratum of 2013-06-04 (PDF p.9) corrects the normal window to -30 to -150 (the printed table said -30 to -120). Two further transcriptions (ask14-rakeA, ask14-rakeB) compared cell by cell, 77 columns; end-point inclusion is not stated."
 data = "data/ask14.constants.csv"
-sha256 = "ed40069af382d43b0106c45d427e0cd83f325aaa5c3c9fe0b33953da54d388ce"
+sha256 = "c1f41e8a948ddd4da3e8c9c5e043584e10938b84085138f1b72a7c8c2ef8dd13"
 
 [ask14.validity]
 source = "PEER NGA-West2 GMPE spreadsheet NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (developers' dataset, https://apps.peer.berkeley.edu/publications/ngawest2_files/) and PEER Report 2013/04 (equations)"
@@ -132,7 +139,7 @@ band_kind = "published"
 quote = "BOORE - STEWART - SEYHAN - ATKINSON - NGA-WEST2 MODEL COEFFICIENTS [BSSA14] (EQS 2013) & sigma updates:"
 status = "VERIFIED"
 method = "tabulated"
-notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b, URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (final-model coefficients of the developers). Double entry: calls bssa14-wbA and bssa14-wbB, read 2026-12-05, cached cell values (openpyxl data_only), compared cell by cell. PGA=0, PGV=-1, period in seconds. The superseded PEER 2013 report tables differ from this workbook (round-1 oracle against pygmm: 850 of 7,395 cells differ over ASK14, BSSA14 and CB14; details in docs/decisions/references.md) and are not registered. Columns (names made CSV-safe, call A's names stored): T_s,e0,e1,e2,e3,e4,e5,e6,Mh,c1,c2,c3,Mref,Rref_km,h_km,Dc3_globalCATW,Dc3_ChinaTurkey,Dc3_ItalyJapan,c,Vc_m_per_s,Vref_m_per_s,f1,f3,f4,f5,f6_1_per_km,f7,R1_km,R2_km,DfR,DfV,V1_m_per_s,V2_m_per_s,f1_2,f2,t1,t2. The sheet stores 253 data cells as text strings (columns B-I, M-O, converted to float). The label f1 appears twice (columns V and AH): call A named the second f1_2 and call B f1_dup2; the compare checks cells, not names, and call A's names are stored. The quote is the sheet's A1 label (sheet title cell), not a table caption."
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b, URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm (final-model coefficients of the developers). Double entry: calls bssa14-wbA and bssa14-wbB, read 2026-12-05, cached cell values (openpyxl data_only), compared cell by cell. PGA=0, PGV=-1, period in seconds. The superseded PEER 2013 report tables differ from this workbook (round-1 oracle against pygmm: 850 of 7,395 cells differ over ASK14, BSSA14 and CB14; details in docs/decisions/references.md) and are not registered. Columns (names made CSV-safe, call A's names stored): T_s,e0,e1,e2,e3,e4,e5,e6,Mh,c1,c2,c3,Mref,Rref_km,h_km,Dc3_globalCATW,Dc3_ChinaTurkey,Dc3_ItalyJapan,c,Vc_m_per_s,Vref_m_per_s,f1,f3,f4,f5,f6_1_per_km,f7,R1_km,R2_km,DfR,DfV,V1_m_per_s,V2_m_per_s,f1_2,f2,t1,t2. The sheet stores 253 data cells as text strings (columns B-I, M-O, converted to float). The label f1 appears twice (columns V and AH): call A named the second f1_2 and call B f1_dup2; the compare checks cells, not names, and call A's names are stored. The quote is the sheet's A1 label (sheet title cell), not a table caption. Audit 2026-12-11: f4 at T = 0.03, 0.05, 0.075, 0.5, 1.5 s re-read from the report appendix table (PEER 2013/05 printed pp.97-99, PDF pp.122-124, rendered page images) and equal the workbook cells (-0.1549, -0.1963, -0.2287, -0.1704, -0.0679); pygmm's values (-0.15485, -0.192, -0.235, -0.175, -0.062) differ from both primary sources and are not used."
 data = "data/bssa14.coeffs.csv"
 sha256 = "c3c41903f1230121e9c8d784aa7a5535fdf792e6fae18c67a3b29b754a80456e"
 
@@ -145,7 +152,7 @@ band_kind = "published"
 quote = "BOORE - STEWART - SEYHAN - ATKINSON - NGA-WEST2 MODEL COEFFICIENTS [BSSA14] (EQS 2013) & sigma updates:"
 status = "VERIFIED"
 method = "tabulated"
-notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet BSSA14. Double entry: calls bssa14-constA and bssa14-constB, compared cell by cell (1 row(s) x 24 columns = 24 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet BSSA14. Double entry: calls bssa14-constA and bssa14-constB, compared cell by cell (1 row(s) x 24 columns = 24 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line. Rake windows audit 2026-12-11: PEER Report 2013/05 states NO rake windows. Fault type is defined by the plunges of the P and T axes (Table 2.2, printed p.10) and the rake-angle lines of Figure 2.4 are only the Boore et al. 1997 boundaries shown for comparison; no rake_* column is added, and BSSA14 rake classification stays an implementation choice (BA08 row of Kaklamanos et al. 2011 Table 2)."
 data = "data/bssa14.constants.csv"
 sha256 = "8d0ba106a41b76703d035e18a85a6bb4437240ed85717dfa58571ef45af578bc"
 
@@ -218,7 +225,7 @@ band_kind = "published"
 quote = "CHIOU - YOUNGS NGA-WEST2 MODEL COEFFICIENTS [CY14] (DEC 2014, EQS):"
 status = "VERIFIED"
 method = "tabulated"
-notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (565577 bytes), URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, downloaded 2026-12-02. Double entry: calls cy14-A and cy14-B. Cached cell values (openpyxl data_only), no recomputation; PGA=0 (sheet row 29, formula copy of the 0.01 s row), PGV=-1 (row 30); rows 5-30, 26 x 46. Duplicate printed label s2 kept as read (sigma2 then sigma2 Japan). Cell A1 label 'DEC 2014, EQS' does not itself say 'final model' (inferred Earthquake Spectra 2014 version). The superseded PEER report 2013/07 differs from this sheet in 242 of 792 comparable cells (witness only, not written). Columns (row 3 labels): T_s,c2,c4,c4a,cRB,c8,c8a,c1,c1a,c1b,c1c,c1d,cn,cM,c3,c5,cHM,c6,c7,c7b,c8b,c9,c9a,c9b,c11,c11b,cg1,cg2,cg3,f1..f6,t1,t2,s1,s2,s3,s2,JP,gJp-It,gWn,f1Jp,f5JP,f6JP."
+notes = "Workbook NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (565577 bytes), URL https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, downloaded 2026-12-02. Double entry: calls cy14-A and cy14-B. Cached cell values (openpyxl data_only), no recomputation; PGA=0 (sheet row 29, formula copy of the 0.01 s row), PGV=-1 (row 30); rows 5-30, 26 x 46. Duplicate printed label s2 kept as read (sigma2 then sigma2 Japan). Cell A1 label 'DEC 2014, EQS' does not itself say 'final model' (inferred Earthquake Spectra 2014 version). The superseded PEER report 2013/07 differs from this sheet in 242 of 792 comparable cells (witness only, not written). Columns (row 3 labels): T_s,c2,c4,c4a,cRB,c8,c8a,c1,c1a,c1b,c1c,c1d,cn,cM,c3,c5,cHM,c6,c7,c7b,c8b,c9,c9a,c9b,c11,c11b,cg1,cg2,cg3,f1..f6,t1,t2,s1,s2,s3,s2,JP,gJp-It,gWn,f1Jp,f5JP,f6JP. Audit 2026-12-11: the report (PEER 2013/07) Tables 3.2 to 3.4 print periods 0.01 to 10 s only (checked Table 3.4, printed p.48): there is no PGA or PGV row in the report, so the PGV s2 cell 0.36292 is workbook-only and cannot be checked against a printed table; pygmm's 0.3629 is a four-digit rounding of it."
 data = "data/cy14.coeffs.csv"
 sha256 = "85caf17bc6f7e78fd26256f69de0a8022ab3ba68c7cf92b87932e78c5ded0939"
 
@@ -231,7 +238,7 @@ band_kind = "published"
 quote = "CHIOU - YOUNGS NGA-WEST2 MODEL COEFFICIENTS [CY14] (DEC 2014, EQS):"
 status = "VERIFIED"
 method = "tabulated"
-notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet CY14. Double entry: calls cy14-constA and cy14-constB, compared cell by cell (1 row(s) x 42 columns = 42 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line."
+notes = "Workbook sha256 05c1346e3c422a9e48bf249cd2022b5ad12d2b987df71b383d247f2c83b0c74b (NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm, https://apps.peer.berkeley.edu/publications/ngawest2_files/NGAW2_GMPE_Spreadsheets_v5.7_041415_ProtectedLocked.xlsm), read 2026-12-08 for these leaves. Rulings: D7 (the workbook wins for constants, except i14), D8 (own-paper input-estimation relations are included), D9 (signed coefficient convention), D10 (validity stores only stated applicability limits; data ranges and report differences go in notes). Full locators, per-item workbook/report differences and any conductor_note lines are kept in the header of the stored data file (# locator, # notes, # conductor_note). The quote is the title cell A1 of workbook sheet CY14. Double entry: calls cy14-constA and cy14-constB, compared cell by cell (1 row(s) x 42 columns = 42 cells, agree). Written through scripts/write_table.py. Values are the constants of the model (one row); names are in the # columns line. Audit 2026-12-11: report eq 2.1 (PEER 2013/07 printed p.7, PDF p.25, page image) prints 571 and eq 2.2 prints 412; the workbook VBA uses 570.94 and 412.39 (stored in z1_*_vcorner per D7, report values in z1_*_vcorner_est). The implied Z1ref difference at Vs30 = 270 m/s is 0.332 m (Z1ref(571) - Z1ref(570.94)), the 'about a third of a metre' seen against pygmm, which uses the report's 571. Both are primary; the stored workbook value is kept."
 data = "data/cy14.constants.csv"
 sha256 = "aa2b54c05318ab2f43b91b670a0d42cc35b66b554ec71032d7dd2be4b5f3b4d0"
 
@@ -399,24 +406,12 @@ sha256 = "ab8b2c7f5199ff003afafac7af3ee09fc4726aa5f34da6851715c60198c0ecfe"
 
 
 [youngs_coppersmith1985]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75(4), 1985"
-locator = "characteristic MFD (derive and check)"
-quote = ""
-status = "UNVERIFIED"
+# Container of leaves; each leaf carries its own status.
+source = "see sub-leaves; Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75(4), 1985"
 
 [hanks_kanamori1979]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Hanks and Kanamori, J. Geophys. Res. 84(B5), 1979"
-locator = "moment magnitude definition (derive and check)"
-quote = ""
-status = "UNVERIFIED"
+# Container of leaves; each leaf carries its own status.
+source = "see sub-leaves; Hanks and Kanamori, J. Geophys. Res. 84(B5), 1979"
 
 [cornell1968_closed_form]
 value = nan
@@ -547,3 +542,51 @@ source = "Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 37(13), 2008
 locator = "model definition (derive and check)"
 quote = ""
 status = "UNVERIFIED"
+
+[hanks_kanamori1979.slope]
+value = 0.6666666666666666
+band = 0.0
+band_kind = "defined"
+units = ""
+source = "Hanks and Kanamori, J. Geophys. Res. 84(B5), 2348-2350, 1979, doi:10.1029/JB084iB05p02348; read from the Caltech authors repository copy https://authors.library.caltech.edu/records/42fe2-edh97/files/jgrb2902.pdf (PDF sha256 83c4a256454ecf87ecf846b94426ac517ed43e7479355bafb7adef55f59cf800, 3 pages, rendered page images 130 dpi) and cross-read in a second copy https://www.resolutionmineeis.us/sites/default/files/references/hanks-kanamori-1979.pdf (sha256 5b030713f33fb9a05274469b0e50264bec659b9928801f560485d573010cdaa1; same eq. 7 and abstract)"
+locator = "eq. (7), printed p.2349 (also the abstract, p.2348): coefficient 2/3 of log10 M0"
+quote = "M = 2/3 log M0 - 10.7"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Printed definition (eq. 7, p.2349; also the abstract, p.2348): M = (2/3) log M0 - 10.7, M0 in dyne cm (Tables 1 and 2 use dyne cm). Stored in the printed CGS form; SI conversion (1 dyne cm = 1e-7 N m) is core.units' job. Eq. 7 is built by the paper from eq. 4 (log M0 = 1.5 Mw + 16.1, also eq. 5, 16.1 +- 0.1, for Ms) and eq. 6 (log M0 = 1.5 ML + 16.0): 10.7 x 1.5 = 16.05, the midpoint of 16.1 and 16.0. KNOWN DISCREPANCY (resolved, recorded): Youngs and Coppersmith (1985), BSSA 75(4), eq. 4 (p.941) prints log M0 = c m + d with c = 1.5, d = 16.1 and attributes it to Hanks and Kanamori (1979). 16.1 is HK79 eq. 4/5, NOT HK79 eq. 7 (offset 16.05). M0 differs by the factor 10^0.05 = 1.122 (12.2 %) at fixed M. Decision: the library uses HK79 eq. 7 (slope 2/3, offset 10.7), the paper's stated definition of the moment magnitude M, as DECISIONS-08 D4 prescribes; the YC85 d = 16.1 is not a registry leaf and no code reads it. Anything compared with YC85's published rates or moments must allow the 10^0.05 factor (or be recomputed with the HK79 eq. 7 constants). The contract's gamma = ln(10)/k = 1.5 ln 10 follows from slope 2/3. Both leaves read by two independent renders of eq. 7 (page image p.2349 and the abstract on p.2348); the second PDF copy prints the same eq. 7 text. Leaf: slope k = 2/3 (stored as float(2/3)); M = k log10 M0 - c."
+
+[hanks_kanamori1979.offset]
+value = 10.7
+band = 0.0
+band_kind = "defined"
+units = ""
+source = "Hanks and Kanamori, J. Geophys. Res. 84(B5), 2348-2350, 1979, doi:10.1029/JB084iB05p02348; read from the Caltech authors repository copy https://authors.library.caltech.edu/records/42fe2-edh97/files/jgrb2902.pdf (PDF sha256 83c4a256454ecf87ecf846b94426ac517ed43e7479355bafb7adef55f59cf800, 3 pages, rendered page images 130 dpi) and cross-read in a second copy https://www.resolutionmineeis.us/sites/default/files/references/hanks-kanamori-1979.pdf (sha256 5b030713f33fb9a05274469b0e50264bec659b9928801f560485d573010cdaa1; same eq. 7 and abstract)"
+locator = "eq. (7), printed p.2349 (also the abstract, p.2348): constant 10.7"
+quote = "M = 2/3 log M0 - 10.7"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Printed definition (eq. 7, p.2349; also the abstract, p.2348): M = (2/3) log M0 - 10.7, M0 in dyne cm (Tables 1 and 2 use dyne cm). Stored in the printed CGS form; SI conversion (1 dyne cm = 1e-7 N m) is core.units' job. Eq. 7 is built by the paper from eq. 4 (log M0 = 1.5 Mw + 16.1, also eq. 5, 16.1 +- 0.1, for Ms) and eq. 6 (log M0 = 1.5 ML + 16.0): 10.7 x 1.5 = 16.05, the midpoint of 16.1 and 16.0. KNOWN DISCREPANCY (resolved, recorded): Youngs and Coppersmith (1985), BSSA 75(4), eq. 4 (p.941) prints log M0 = c m + d with c = 1.5, d = 16.1 and attributes it to Hanks and Kanamori (1979). 16.1 is HK79 eq. 4/5, NOT HK79 eq. 7 (offset 16.05). M0 differs by the factor 10^0.05 = 1.122 (12.2 %) at fixed M. Decision: the library uses HK79 eq. 7 (slope 2/3, offset 10.7), the paper's stated definition of the moment magnitude M, as DECISIONS-08 D4 prescribes; the YC85 d = 16.1 is not a registry leaf and no code reads it. Anything compared with YC85's published rates or moments must allow the 10^0.05 factor (or be recomputed with the HK79 eq. 7 constants). The contract's gamma = ln(10)/k = 1.5 ln 10 follows from slope 2/3. Both leaves read by two independent renders of eq. 7 (page image p.2349 and the abstract on p.2348); the second PDF copy prints the same eq. 7 text. Leaf: offset c = 10.7."
+
+[youngs_coppersmith1985.delta_m1]
+value = 1.0
+band = 0.0
+band_kind = "defined"
+units = "magnitude units"
+source = "Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75(4), 939-964, 1985 (Implications of fault slip rates and earthquake recurrence models to probabilistic seismic hazard estimates); read from the third-party host https://www.resolutionmineeis.us/sites/default/files/references/youngs-coppersmith-1985.pdf (PDF sha256 b17cdd2191401521a410264a952b2526b472c4bb8aab8f8c24643d4b015e3d09, rendered page images 110 dpi; the scan carries an embedded OCR layer that was not relied on)"
+locator = "p.954, assumption (3) before eq. 16 (and eq. 17 exponent m^u - m^0 - 3/2); text p.953"
+quote = "n(m^c) ~ n(m' - 1)"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Printed on p.954 (text before eq. 16): 'For this analysis, we make the following assumptions: (1) Delta m_c equals 1/2 magnitude unit; (2) m' = m^u - Delta m_c ...; and (3) n(m^c) ~ n(m' - 1)'. Fig. 10 caption p.953: exponential magnitudes up to m'; the characteristic earthquake is uniformly distributed in m^u - Delta m_c to m^u. p.952-953 text: the characteristic increment is about one-half magnitude unit and the gap between the minimum characteristic magnitude and the exponential portion is about one magnitude unit. Mapping to the contract's E14: Delta2 (box width, m_max - m_c) = Delta m_c = 1/2; Delta1 (the box density equals the exponential density Delta1 below m_c) = 1, from n(m^c) ~ n(m' - 1). Consistency check done on the printed equations 16 and 17: the exponent exp(-beta(m^u - m^0 - 1/2)) is exp(-beta(m' - m^0)) with m' = m^u - 1/2, and N(m^c) of eq. 17 carries exp(-beta(m^u - m^0 - 3/2)) = exp(-beta(m' - 1 - m^0)) with a factor 1/2 = Delta m_c: both agree with Delta1 = 1, Delta2 = 1/2. Source is a third-party scan of the published paper (no publisher copy open); one scan only, so the read is two independent renders of p.953-954 and eq. 16-17 mutually consistent. See hanks_kanamori1979.* for the unrelated YC85 eq. 4 constant d = 16.1 (10^0.05 discrepancy, resolved there; YC85's c, d are not leaves). Leaf: delta_m1 = 1.0 magnitude units."
+
+[youngs_coppersmith1985.delta_m2]
+value = 0.5
+band = 0.0
+band_kind = "defined"
+units = "magnitude units"
+source = "Youngs and Coppersmith, Bull. Seismol. Soc. Am. 75(4), 939-964, 1985 (Implications of fault slip rates and earthquake recurrence models to probabilistic seismic hazard estimates); read from the third-party host https://www.resolutionmineeis.us/sites/default/files/references/youngs-coppersmith-1985.pdf (PDF sha256 b17cdd2191401521a410264a952b2526b472c4bb8aab8f8c24643d4b015e3d09, rendered page images 110 dpi; the scan carries an embedded OCR layer that was not relied on)"
+locator = "p.954, assumption (1) before eq. 16; Fig. 10 caption p.953"
+quote = "Delta m_c equals 1/2 magnitude unit"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Printed on p.954 (text before eq. 16): 'For this analysis, we make the following assumptions: (1) Delta m_c equals 1/2 magnitude unit; (2) m' = m^u - Delta m_c ...; and (3) n(m^c) ~ n(m' - 1)'. Fig. 10 caption p.953: exponential magnitudes up to m'; the characteristic earthquake is uniformly distributed in m^u - Delta m_c to m^u. p.952-953 text: the characteristic increment is about one-half magnitude unit and the gap between the minimum characteristic magnitude and the exponential portion is about one magnitude unit. Mapping to the contract's E14: Delta2 (box width, m_max - m_c) = Delta m_c = 1/2; Delta1 (the box density equals the exponential density Delta1 below m_c) = 1, from n(m^c) ~ n(m' - 1). Consistency check done on the printed equations 16 and 17: the exponent exp(-beta(m^u - m^0 - 1/2)) is exp(-beta(m' - m^0)) with m' = m^u - 1/2, and N(m^c) of eq. 17 carries exp(-beta(m^u - m^0 - 3/2)) = exp(-beta(m' - 1 - m^0)) with a factor 1/2 = Delta m_c: both agree with Delta1 = 1, Delta2 = 1/2. Source is a third-party scan of the published paper (no publisher copy open); one scan only, so the read is two independent renders of p.953-954 and eq. 16-17 mutually consistent. See hanks_kanamori1979.* for the unrelated YC85 eq. 4 constant d = 16.1 (10^0.05 discrepancy, resolved there; YC85's c, d are not leaves). Leaf: delta_m2 = 0.5 magnitude units."

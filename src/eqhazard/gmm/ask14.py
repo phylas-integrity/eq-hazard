@@ -57,12 +57,13 @@ Workbook versus report (quoted from the leaf notes)
     ``Vs30 = 1180`` (not implemented: outside the validity range). ``T1`` uses ``dip > 30`` (report ``dip < 30`` for
     the flat branch; both continuous at 30). Boundary conventions ``M > 6.5`` and ``M <= 6.5`` in ``T2`` and
     ``Ztor < 10`` in ``T4`` follow the workbook; all are continuous.
-Rake classes (ambiguity resolved, reported to the conductor)
-    Report Table 3.1 as corrected by the 2013-06-04 erratum: ``F_RV = 1`` for rake in (30, 150) deg and ``F_N = 1`` for
-    rake in (-150, -30) deg (the printed table said -30 to -120). ``ask14.constants`` carries no rake windows, so
-    the classification is written through ``sin(rake) >= 1/2`` (reverse) and ``sin(rake) <= -1/2`` (normal), which
-    are identical to those windows; the boundary rakes are assigned to the class (closed windows) and are declared
-    non-smooth. A ``rake_*`` entry in ``ask14.constants`` would replace this (cross-file need).
+Rake classes
+    Report Table 3.1 as corrected by the 2013-06-04 erratum: ``F_RV = 1`` for rake between 30 and 150 deg and
+    ``F_N = 1`` for rake between -150 and -30 deg (the printed table said -30 to -120). The four limits are the
+    registry items ``rake_reverse_min``, ``rake_reverse_max``, ``rake_normal_min`` and ``rake_normal_max``. The
+    report says "between" and does not state whether the end points belong to the class; they are taken as
+    inclusive (closed windows) and declared non-smooth. Rakes are compared as given and must lie in [-180, 180] deg.
+
 Hanging-wall flag
     ``F_HW = 1`` where ``Rx >= 0`` (Rx is positive over the hanging wall), 0 elsewhere; the point ``Rx = 0`` belongs
     to the hanging-wall side (S6(e)); ``T3`` takes the value ``h1`` there, so ``Rx = 0`` is a declared discontinuity.
@@ -148,7 +149,8 @@ CONSTANTS: tuple[str, ...] = tuple(
         "T5_2,f6_1,f6_2,f10_1,f10_bin_1,f10_bin_2,f10_bin_3,f10_bin_4,f10_bin_5,f10_bin_6,f10_zero_vs30,"
         "z1_ca_1,z1_ca_2,z1_ca_3,z1_ca_4,z1_ca_5,z1_jp_1,z1_jp_2,z1_jp_3,z1_jp_4,z1_jp_5,f13_bin_1,f13_bin_2,"
         "f13_bin_3,f13_bin_4,f13_bin_5,f13_bin_6,f13_bin_7,f13_bin_8,f13_bin_9,Sa_ref_vs30,n,a7,a5,phi_M_1,"
-        "phi_M_2,tau_M_1,tau_M_2,phi_JP_R_1,phi_JP_R_2,phi_JP_R_3,phi_Amp,CRjb_1,CRjb_2"
+        "phi_M_2,tau_M_1,tau_M_2,phi_JP_R_1,phi_JP_R_2,phi_JP_R_3,phi_Amp,CRjb_1,CRjb_2,"
+        "rake_reverse_min,rake_reverse_max,rake_normal_min,rake_normal_max"
     ).split(",")
 )
 VALIDITY_NAMES: tuple[str, ...] = ("M", "Rrup", "Rjb", "Vs30", "T")
@@ -191,7 +193,7 @@ class ASK14(AbstractGroundMotionModel):
             "M = c4M_1 and M = c4M_2 (c4M hinges, continuous)",
             "M = M2 and M = M1 (f1 branches, continuous; M1 is a table column)",
             "M = f7f8_1 and M = f7f8_2 (style-of-faulting taper, continuous)",
-            "rake at the reverse and normal class boundaries (F_RV, F_N step)",
+            "rake = rake_reverse_min/max and rake_normal_min/max (F_RV, F_N steps, end points inclusive)",
             "dip = T1_1 (T1 branch, continuous)",
             "M = T2_1 and M = T2_2 (T2 branches, continuous)",
             "Rx = 0 (hanging-wall flag step, T3 = h1)",
@@ -423,9 +425,9 @@ class ASK14(AbstractGroundMotionModel):
         n_exp, a7 = k["n"], k["a7"]
 
         # style of faulting classes (see "Rake classes" in the module docstring)
-        sin_rake = jnp.sin(jnp.deg2rad(sc(rupture.rake)))
-        f_rv = sin_rake >= 0.5
-        f_nm = sin_rake <= -0.5
+        rake = sc(rupture.rake)
+        f_rv = (rake >= k["rake_reverse_min"]) & (rake <= k["rake_reverse_max"])
+        f_nm = (rake >= k["rake_normal_min"]) & (rake <= k["rake_normal_max"])
 
         # base model, eqs. 4.2 to 4.4
         c4 = c("c4")

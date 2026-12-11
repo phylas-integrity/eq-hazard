@@ -56,14 +56,15 @@ def test_empty_selection_is_an_error_not_silent():
 def test_empty_selection_is_a_collection_error(tmp_path):
     """Used in parametrize at import time, an empty selection fails collection (no skipped vacuous test).
 
-    The probe mode is one that no registered model declares (vjp_implicit); a mode that real models declare
+    The probe is a mode and family pair that no registered model declares (vjp_implicit on a gmm; only a stochastic
+    model declares vjp_implicit); a pair that real models declare
     (such as vjp) stops being empty as soon as a transform registers.
     """
     src = "\n".join(
         [
             "import pytest",
             "from eqhazard.registry import select",
-            "@pytest.mark.parametrize('entry', select(ad_mode='vjp_implicit'))",
+            "@pytest.mark.parametrize('entry', select(ad_mode='vjp_implicit', family='gmm'))",
             "def test_never_runs(entry):",
             "    pass",
         ]

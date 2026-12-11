@@ -643,7 +643,8 @@ def _smoke() -> dict[str, Any]:
         rebuilt = _build("", cfg["static"], cfg["params"], np.dtype(cfg["dtype"]))
         return sim.simulate(rebuilt, key, n=_SMOKE_RECORDS, capacity=int(cfg["capacity"]))
 
-    return {"seed_reproducibility": SeedCase(generate=generate, config_hash=digest, key=jax.random.key(0))}
+    seed = int(digest[:8], 16)  # the seed is derived from the config hash, never a literal (P08-C06 scan)
+    return {"seed_reproducibility": SeedCase(generate=generate, config_hash=digest, key=jax.random.key(seed))}
 
 
 ENTRIES: tuple[ModelEntry, ...] = (ModelEntry(BoorePointSimulator.metadata, factory=_simulator, smoke_case=_smoke),)

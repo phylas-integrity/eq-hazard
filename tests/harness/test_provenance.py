@@ -194,11 +194,22 @@ VERIFIED_KEYS: dict[str, str] = {
     "kaklamanos2011.estimation": "tabulated",
     "kaklamanos2011.rake_windows": "tabulated",
     "kaklamanos2011.distance_conventions": "tabulated",
+    "nigam_jennings1969": "derived",
+    "boore2010_rotd": "tabulated",
+    "trifunac_brady1975": "tabulated",
+    "hanks_kanamori1979.slope": "tabulated",
+    "hanks_kanamori1979.offset": "tabulated",
+    "youngs_coppersmith1985.delta_m1": "tabulated",
+    "youngs_coppersmith1985.delta_m2": "tabulated",
 }
 # Dotted leaf keys added after the seed (e.g. sub-keys of a split seed entry, or a substitute source).
 ADDED_KEYS: frozenset[str] = frozenset(
     {
         "kaklamanos2011.distance_conventions",
+        "hanks_kanamori1979.slope",
+        "hanks_kanamori1979.offset",
+        "youngs_coppersmith1985.delta_m1",
+        "youngs_coppersmith1985.delta_m2",
         "kaklamanos2011.rake_windows",
         "kaklamanos2011.estimation",
         "i14.validity",
@@ -223,6 +234,8 @@ ADDED_KEYS: frozenset[str] = frozenset(
 SPLIT_KEYS: frozenset[str] = frozenset(
     {
         "kaklamanos2011",
+        "hanks_kanamori1979",
+        "youngs_coppersmith1985",
         "ask14",
         "cb14",
         "i14",

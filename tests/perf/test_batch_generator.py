@@ -1,8 +1,9 @@
 """P08-C07: chunked batch generation, resume after interruption, peak RSS under the ceiling (owner W7).
 
-Reference key: none read. Configuration (test design): flat-target generator (test-local, ``_batch_runner.py``; the
-Boore point simulator replaces it after it merges), dt 0.01 s, capacity 8192, 1 component, chunk_size 256, float64. Peak
-resident memory is measured by the child process itself (Windows ``peak_wset``, Linux ``ru_maxrss``; Decision D3).
+Reference key: none read. Configuration (test design): the Boore point simulator with design parameters
+(``_batch_runner.py``; it replaced the flat-target test generator after the simulator merged), dt 0.01 s, capacity 8192,
+1 component, chunk_size 256, float64. Peak resident memory is measured by the child process itself (Windows
+``peak_wset``, Linux ``ru_maxrss``; Decision D3).
 """
 
 import hashlib

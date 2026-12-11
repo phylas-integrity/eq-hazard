@@ -1,8 +1,9 @@
-"""Child-process runner of the P08-C07 perf tests (contract phase-08 section 4, P08-C07; owner W7).
+"""Child-process runner of the P08-C07 perf tests (contract phase-08 section 4, P08-C07; owner W7, switched by W8).
 
 Run as ``python _batch_runner.py <mode> <out_dir> ...``; prints one JSON line with the child's own measurements.
-The generator is test-local: a flat target spectrum through ``spectral.synthesize_from_target`` (the Boore point
-simulator replaces it once it has merged). Every size is a test design parameter.
+The generator is the Boore point simulator (``BoorePointSimulator`` design parameters, ``dt`` 0.01 s, one component),
+driven chunk by chunk through the public module-level ``boore_point.synthesize`` with the E18 keys; its config is the
+simulator's E19 config. Every size is a test design parameter.
 
 Peak resident memory: Windows ``psutil.Process().memory_info().peak_wset`` (psutil, Decision D3), Linux
 ``resource.getrusage(RUSAGE_SELF).ru_maxrss`` (KiB), macOS the same call (bytes).
@@ -25,10 +26,15 @@ from eqhazard.core.interfaces import Motion  # noqa: E402
 from eqhazard.motion.provenance import Provenance  # noqa: E402
 from eqhazard.stochastic import _config as C  # noqa: E402
 from eqhazard.stochastic import batch as B  # noqa: E402
-from eqhazard.stochastic import spectral as S  # noqa: E402
+from eqhazard.stochastic import boore_point as BP  # noqa: E402
+from eqhazard.stochastic.duration_model import BooreDuration  # noqa: E402
+from eqhazard.stochastic.path import BoorePath, PiecewiseSpreading, power_law_q  # noqa: E402
+from eqhazard.stochastic.site_amp import DiminutionSite, unit_amplification  # noqa: E402
+from eqhazard.stochastic.source_spectrum import BruneSource  # noqa: E402
+from eqhazard.stochastic.windows import SaragoniHart  # noqa: E402
 
 DT = 0.01  # s
-LEVEL = 1.0  # flat target height [m/s], test design parameter
+MODEL_KEY = "stochastic.boore_point"
 
 
 def peak_rss_bytes() -> int:
@@ -50,23 +56,32 @@ def current_rss_bytes() -> int:
     return int(psutil.Process().memory_info().rss)
 
 
+def design_params() -> BP.BooreParams:
+    """Return design parameters of the point source (test values, not a published set)."""
+    c = jnp.asarray
+    source = BruneSource(*(c(v) for v in (3.0e18, 2.0e7, 3300.0, 2700.0, 0.55, 0.7, 1.9, 1.5, 5.3e6)))
+    path = BoorePath(PiecewiseSpreading(c([40.0]), c([0.5]), c(1.5)), power_law_q(c(180.0), c(0.5), c(3500.0)))
+    return BP.BooreParams(
+        source=source,
+        path=path,
+        site=DiminutionSite(unit_amplification(jnp.result_type(float)), c(0.03), c(jnp.inf)),
+        duration=BooreDuration(c(0.5), c([0.0]), c([0.0]), c(0.05)),
+        window=SaragoniHart(c(0.2), c(0.05), c(0.5), c(0.01)),
+        r_km=c(25.0),
+    )
+
+
+def make_simulator(chunk_size: int) -> BP.BoorePointSimulator:
+    """Return the one-component simulator with ``dt`` 0.01 s."""
+    return BP.BoorePointSimulator(dt=DT, components=("H1",), normalization="realization", chunk_size=chunk_size)
+
+
 def make_config(capacity: int, chunk_size: int) -> dict:
-    return {
-        "model": "stochastic.test_flat",
-        "algorithm_version": 1,
-        "dtype": "float64",
-        "dt": DT,
-        "capacity": capacity,
-        "chunk_size": chunk_size,
-        "components": ["H1"],
-        "normalization": "realization",
-        "params": {"level": [LEVEL]},
-        "static": {},
-        "tables": {},
-    }
+    """Return the E19 config of the design simulator."""
+    return make_simulator(chunk_size).config(design_params(), capacity=capacity)
 
 
-class FlatChunkGenerator:
+class BooreChunkGenerator:
     """Chunk i = records [i * chunk_size, (i + 1) * chunk_size) from the jitted program (static shapes, E18 keys)."""
 
     def __init__(self, config: dict, key, n_total: int):
@@ -76,16 +91,14 @@ class FlatChunkGenerator:
         self.config_hash = C.config_hash(config)
         self.capacity = int(config["capacity"])
         self.chunk_size = int(config["chunk_size"])
-        cap = self.capacity
-        target = jnp.full((cap // 2 + 1,), LEVEL)
-        window = jnp.ones((cap,))
+        params = design_params()
+        cap, size = self.capacity, self.chunk_size
 
         @eqx.filter_jit
         def program(base, start):
-            idx = start + jnp.arange(self.chunk_size)
+            idx = start + jnp.arange(size)
             keys = jax.vmap(lambda r: C.record_key(base, r, 0))(idx)
-            noise = jax.vmap(lambda k: S.normalized_noise_spectrum(k, window, "realization"))(keys)
-            return S.synthesize_from_target(target, noise, cap, DT)[:, None, :]
+            return BP.synthesize(params, keys, capacity=cap, dt=DT, normalization="realization")[:, None, :]
 
         self._program = program
 
@@ -97,7 +110,7 @@ class FlatChunkGenerator:
             jnp.asarray(acc),
             DT,
             provenance=Provenance.SYNTHETIC_STOCHASTIC,
-            source="stochastic:stochastic.test_flat",
+            source=f"stochastic:{MODEL_KEY}",
             components=("H1",),
             config_hash=self.config_hash,
         )
@@ -119,11 +132,11 @@ def main() -> None:
     t0 = time.perf_counter()
     key = jax.random.key(11)
     config = make_config(a.capacity, a.chunk_size)
-    gen = FlatChunkGenerator(config, key, a.n_total)
+    gen = BooreChunkGenerator(config, key, a.n_total)
     gen.chunk(0)  # one compile and one chunk before measuring the baseline (not written)
     baseline = current_rss_bytes()
     spec = B.BatchSpec(
-        model_key="stochastic.test_flat",
+        model_key=MODEL_KEY,
         config=config,
         base_key_data=tuple(int(v) for v in np.asarray(jax.random.key_data(key)).ravel()),
         key_impl=str(jax.random.key_impl(key)),
