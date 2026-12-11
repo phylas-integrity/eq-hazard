@@ -494,24 +494,12 @@ quote = ""
 status = "UNVERIFIED"
 
 [boore2003_smsim]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Boore, Pure Appl. Geophys. 160, 2003"
-locator = "stochastic method equations; example parameter sets"
-quote = ""
-status = "UNVERIFIED"
+# Container of leaves; each leaf carries its own status.
+source = "see sub-leaves; Boore, Pure Appl. Geophys. 160, 635-676, 2003"
 
 [boore_joyner1997]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Boore and Joyner, Bull. Seismol. Soc. Am. 87(2), 1997"
-locator = "generic rock site amplification (CSV)"
-quote = ""
-status = "UNVERIFIED"
+# Container of leaves; each leaf carries its own status.
+source = "see sub-leaves; Boore and Joyner, Bull. Seismol. Soc. Am. 87(2), 327-341, 1997"
 
 [cartwright_lh1956]
 value = nan
@@ -524,24 +512,21 @@ quote = ""
 status = "UNVERIFIED"
 
 [rezaeian_adk2010]
-value = nan
-band = nan
+band = 0.0
 band_kind = "published"
-units = ""
-source = "Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 39(10), 2010"
-locator = "model equations and predictive regressions (CSV)"
-quote = ""
-status = "UNVERIFIED"
+units = "see columns"
+source = "Rezaeian, S. and Der Kiureghian, A., Simulation of Synthetic Ground Motions for Specified Earthquake and Site Characteristics, PEER Report 2010/02 (the open report that accompanies Earthquake Eng. Struct. Dyn. 39(10), 1155-1180, 2010, doi 10.1002/eqe.997), read from https://peer.berkeley.edu/sites/default/files/web_peer10_02_sanaz_rezaeian_and_armen_der_kiureghian.pdf (PDF sha256 ed0a9a6525ae39794ad4e6e786d86610d86133de1201e231bbe00d9b8a29072a, 222 pages; rendered page images 130 to 260 dpi)"
+locator = "Table 4.3 printed p. 93 (PDF 109); Table 4.4 and Table 4.5 printed p. 94 (PDF 110); Table 4.9 printed p. 95 (PDF 111); eq (4.13) printed p. 80 (PDF 96); eqs (4.19), (4.20) printed p. 86 (PDF 102); eq (2.28) printed p. 32 (PDF 49)"
+quote = "Table 4.5 Maximum likelihood estimates of regression coefficients and standard error components."
+status = "VERIFIED"
+method = "tabulated"
+notes = "PEER Report 2010/02 chapter 4 (the journal article EESD 39(10) was not read: Wiley is paywalled and no open copy was found; the report is its accompanying open document, gates.md rule 2). 6 rows (parameters I_a in s.g., D5-95 in s, t_mid in s, omega_mid/2pi in Hz, omega'/2pi in Hz/s, zeta_f, the order of Tables 4.3 to 4.5) x 25 columns, exactly the COLUMNS of stochastic/rdk/predictive.py: beta0..beta4, tau, sigma (Table 4.5); family (code of the Table 4.4 fitted distribution: 0 lognormal, 1 beta, 2 gamma, 3 two-sided truncated exponential); lo, hi (Table 4.4 bounds, printed (0, infinity) stored as 0 and inf); mean, std (Table 4.3 sample mean and sample standard deviation, which Table 4.4's footnote 8 designates as the distributions' moments; stored for every row including row 5 where they are unused); exp_rate_neg, exp_rate_pos, exp_amp (eq 4.13: amplitude 4.85, exp(6.77 x) on (-2, 0), exp(-17.10 x) on (0, 0.5); exp_rate_pos stores the magnitude of the printed -17.10; 0 in the other rows); m_ref, r_ref_km, v_ref (the printed divisors 7.0, 25 km and 750 m/s of eqs 4.19 and 4.20, the same in every row); log_form (1 for the eq 4.19 row, which uses ln R and ln V; 0 for eq 4.20 rows); corr_1..corr_6 (Table 4.9, printed lower triangle and the word Sym., completed by symmetry). Cross-checks done by the auditor on the stored values: (a) sqrt(tau^2 + sigma^2) equals the Random-Effects column of Table 4.8 in all six rows to rounding (0.654, 0.730, 0.658, 1.0008 vs 1.000, 0.962, 1.021); (b) the midpoints of the Table 4.6 95 percent intervals equal beta1..beta4 of Table 4.5 to 0.0005 in 23 of 24 cells; the exception is beta_6,2 (Table 4.5 prints 0.905, the Table 4.6 interval [-0.959, 2.765] has midpoint 0.903), a difference inside the report that both transcribers read identically, recorded as printed; (c) the (4.13) density with the printed constants integrates to 0.99997 (the code renormalizes); (d) Table 4.9 is symmetric, unit diagonal, positive definite (smallest eigenvalue 0.226). Eq (2.28), the high-pass correction z'' + 2 w_c z' + w_c^2 z = x^ (critically damped second-order oscillator, w_c the filter frequency, x^ the discretized acceleration process), is a defining equation with no numeric constant (printed p. 32); highpass_correction implements it and no registry value stands for it. Double entry: calls rezaeian_adk2010-A and rezaeian_adk2010-B, compared cell by cell (6 rows x 25 columns = 150 cells, agree). Disclosure: call A's file was typed after B's report was visible to A; A's cell values come from A's own reading of the rendered pages, taken before B's report, and the cross-checks (a) and (b) above are independent of both. Written through scripts/write_table.py."
+data = "data/rezaeian_adk2010.csv"
+sha256 = "a749f61c65406c1467f1d390beb19ad1f9484de65a2854c9fd9287e79a6c1177"
 
 [rezaeian_adk2008]
-value = nan
-band = nan
-band_kind = "published"
-units = ""
-source = "Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 37(13), 2008"
-locator = "model definition (derive and check)"
-quote = ""
-status = "UNVERIFIED"
+# Container of leaves; each leaf carries its own status.
+source = "see sub-leaves; Rezaeian and Der Kiureghian, Earthquake Eng. Struct. Dyn. 37(13), 2008"
 
 [hanks_kanamori1979.slope]
 value = 0.6666666666666666
@@ -590,3 +575,174 @@ quote = "Delta m_c equals 1/2 magnitude unit"
 status = "VERIFIED"
 method = "tabulated"
 notes = "Printed on p.954 (text before eq. 16): 'For this analysis, we make the following assumptions: (1) Delta m_c equals 1/2 magnitude unit; (2) m' = m^u - Delta m_c ...; and (3) n(m^c) ~ n(m' - 1)'. Fig. 10 caption p.953: exponential magnitudes up to m'; the characteristic earthquake is uniformly distributed in m^u - Delta m_c to m^u. p.952-953 text: the characteristic increment is about one-half magnitude unit and the gap between the minimum characteristic magnitude and the exponential portion is about one magnitude unit. Mapping to the contract's E14: Delta2 (box width, m_max - m_c) = Delta m_c = 1/2; Delta1 (the box density equals the exponential density Delta1 below m_c) = 1, from n(m^c) ~ n(m' - 1). Consistency check done on the printed equations 16 and 17: the exponent exp(-beta(m^u - m^0 - 1/2)) is exp(-beta(m' - m^0)) with m' = m^u - 1/2, and N(m^c) of eq. 17 carries exp(-beta(m^u - m^0 - 3/2)) = exp(-beta(m' - 1 - m^0)) with a factor 1/2 = Delta m_c: both agree with Delta1 = 1, Delta2 = 1/2. Source is a third-party scan of the published paper (no publisher copy open); one scan only, so the read is two independent renders of p.953-954 and eq. 16-17 mutually consistent. See hanks_kanamori1979.* for the unrelated YC85 eq. 4 constant d = 16.1 (10^0.05 discrepancy, resolved there; YC85's c, d are not leaves). Leaf: delta_m2 = 0.5 magnitude units."
+
+[rezaeian_adk2008.model]
+value = 1.0
+band = 0.0
+band_kind = "derived"
+units = "-"
+source = "Rezaeian, S. and Der Kiureghian, A., Simulation of Synthetic Ground Motions for Specified Earthquake and Site Characteristics, PEER Report 2010/02 (the open report that accompanies Earthquake Eng. Struct. Dyn. 39(10), 1155-1180, 2010; its chapter 2 reproduces the model of EESD 37(13), 1565-1584, 2008, which is paywalled and was not read), read from https://peer.berkeley.edu/sites/default/files/web_peer10_02_sanaz_rezaeian_and_armen_der_kiureghian.pdf (PDF sha256 ed0a9a6525ae39794ad4e6e786d86610d86133de1201e231bbe00d9b8a29072a; rendered page images)"
+locator = "eqs (2.10) to (2.14), printed pp. 24 and 25 (PDF pages 41 and 42), and the statement after (2.14) on p. 26; rendered page images"
+quote = "x(t) = q(t, alpha) [s(t)^T u] (2.14) with s_i[t, lambda(t_i)] = h[t - t_i, lambda(t_i)] / sqrt(sum_j h^2[t - t_j, lambda(t_j)]) (2.13), u standard normal. Derivation: Var x = q^2 sum_i s_i^2 = q^2 sum_i h_i^2 / sum_j h_j^2 = q^2, so E[x^2] / q^2 = 1 for every t (SymPy, k = 3 symbolic h)."
+status = "VERIFIED"
+method = "derived"
+notes = "Derived unit-variance identity of the discrete process (E26 of the Phase 08 contract): the modulating function q is the standard deviation of the whole process because the filter basis s(t) has unit norm (the report states this on p. 26 and in the remark of section 2.2.5). Value 1 = E[x_n^2]/q_n^2 (for sigma_n > 0). The stored number is never read by the test, which re-derives it with SymPy. The modulating-function form q^2 = alpha1^2 (t - T0)^(2 alpha2 - 1) exp(-2 alpha3 (t - T0)), a shifted gamma density with a = 2 alpha3 and b = 2 alpha2 - 1, is eqs (4.4) and (4.5) on p. 72 (PDF 88). The journal article of 2008 was not read."
+
+[rezaeian_adk2008.fraction_lo]
+value = 0.05
+band = 0.0
+band_kind = "defined"
+units = "-"
+source = "Rezaeian, S. and Der Kiureghian, A., Simulation of Synthetic Ground Motions for Specified Earthquake and Site Characteristics, PEER Report 2010/02 (the open report that accompanies Earthquake Eng. Struct. Dyn. 39(10), 1155-1180, 2010; its chapter 2 reproduces the model of EESD 37(13), 1565-1584, 2008, which is paywalled and was not read), read from https://peer.berkeley.edu/sites/default/files/web_peer10_02_sanaz_rezaeian_and_armen_der_kiureghian.pdf (PDF sha256 ed0a9a6525ae39794ad4e6e786d86610d86133de1201e231bbe00d9b8a29072a; rendered page images)"
+locator = "eq (4.3) and the text after it, printed p. 72 (PDF page 88), rendered page image"
+quote = "D5-95 represents the effective duration of the motion. Here, motivated by the work of Trifunac and Brady (1975), we define D5-95 as the time interval between the instants at which the 5% and 95% of the expected Arias intensity are reached. ... we have selected t_mid as the time at which 45% level of the expected Arias intensity is reached."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Arias-intensity fraction 5% (stored as the fraction 0.05) of the expected Arias intensity: D5-95 is the time between the 5% and 95% levels and t_mid is the 45% level. Definitions in the report, hence band_kind defined. Used by alphas_from_physical (E24). Single scalar leaf per fraction, one reader of the rendered page; the same page prints eq (4.3) for the Arias intensity."
+
+[rezaeian_adk2008.fraction_mid]
+value = 0.45
+band = 0.0
+band_kind = "defined"
+units = "-"
+source = "Rezaeian, S. and Der Kiureghian, A., Simulation of Synthetic Ground Motions for Specified Earthquake and Site Characteristics, PEER Report 2010/02 (the open report that accompanies Earthquake Eng. Struct. Dyn. 39(10), 1155-1180, 2010; its chapter 2 reproduces the model of EESD 37(13), 1565-1584, 2008, which is paywalled and was not read), read from https://peer.berkeley.edu/sites/default/files/web_peer10_02_sanaz_rezaeian_and_armen_der_kiureghian.pdf (PDF sha256 ed0a9a6525ae39794ad4e6e786d86610d86133de1201e231bbe00d9b8a29072a; rendered page images)"
+locator = "eq (4.3) and the text after it, printed p. 72 (PDF page 88), rendered page image"
+quote = "D5-95 represents the effective duration of the motion. Here, motivated by the work of Trifunac and Brady (1975), we define D5-95 as the time interval between the instants at which the 5% and 95% of the expected Arias intensity are reached. ... we have selected t_mid as the time at which 45% level of the expected Arias intensity is reached."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Arias-intensity fraction 45% (stored as the fraction 0.45) of the expected Arias intensity: D5-95 is the time between the 5% and 95% levels and t_mid is the 45% level. Definitions in the report, hence band_kind defined. Used by alphas_from_physical (E24). Single scalar leaf per fraction, one reader of the rendered page; the same page prints eq (4.3) for the Arias intensity."
+
+[rezaeian_adk2008.fraction_hi]
+value = 0.95
+band = 0.0
+band_kind = "defined"
+units = "-"
+source = "Rezaeian, S. and Der Kiureghian, A., Simulation of Synthetic Ground Motions for Specified Earthquake and Site Characteristics, PEER Report 2010/02 (the open report that accompanies Earthquake Eng. Struct. Dyn. 39(10), 1155-1180, 2010; its chapter 2 reproduces the model of EESD 37(13), 1565-1584, 2008, which is paywalled and was not read), read from https://peer.berkeley.edu/sites/default/files/web_peer10_02_sanaz_rezaeian_and_armen_der_kiureghian.pdf (PDF sha256 ed0a9a6525ae39794ad4e6e786d86610d86133de1201e231bbe00d9b8a29072a; rendered page images)"
+locator = "eq (4.3) and the text after it, printed p. 72 (PDF page 88), rendered page image"
+quote = "D5-95 represents the effective duration of the motion. Here, motivated by the work of Trifunac and Brady (1975), we define D5-95 as the time interval between the instants at which the 5% and 95% of the expected Arias intensity are reached. ... we have selected t_mid as the time at which 45% level of the expected Arias intensity is reached."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Arias-intensity fraction 95% (stored as the fraction 0.95) of the expected Arias intensity: D5-95 is the time between the 5% and 95% levels and t_mid is the 45% level. Definitions in the report, hence band_kind defined. Used by alphas_from_physical (E24). Single scalar leaf per fraction, one reader of the rendered page; the same page prints eq (4.3) for the Arias intensity."
+
+[boore2003_smsim.fc_constant]
+value = 4.9e6
+band = 0.0
+band_kind = "published"
+units = "Hz / ((km/s) (bar/(dyne cm))^(1/3))"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "eq (4), printed p. 640 (PDF page 6), rendered page image"
+quote = "f0 = 4.9 x 10^6 beta_s (Delta sigma / M0)^(1/3)  (4) where f0 is in Hz, beta_s (the shear-wave velocity in the vicinity of the source) in km/s, Delta sigma in bars, and M0 in dyne-cm."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Brune (1970, 1971) corner frequency constant c_B of eq (4), printed with two significant figures as 4.9 x 10^6 (the multiplication sign is a glyph in the printed equation; the quote spells it x). Units are those the paper states: f0 Hz, beta_s km/s, Delta sigma bars, M0 dyne-cm. Single scalar read from the rendered page by one reader (no double entry for scalars). The paper also gives the AS00 scaling in Table 3, which does not use this constant."
+
+[boore2003_smsim.rms_duration_n]
+value = 3.0
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "eq (38) and the sentence after it, printed p. 659 (PDF page 25), rendered page image"
+quote = "T_rms = T_gm + T_o (gamma^n / (gamma^n + alpha))  (38) where gamma = T_gm / T_o and the oscillator duration is given by T_o = 1 / (2 pi f_r zeta). ... The constants n and alpha were determined from numerical experimentation, with values n = 3 and alpha = 1/3."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Exponent n of the Boore and Joyner (1984) rms duration of eq (38), n = 3. The paper also reports Liu and Pezeshk (1999) n = 2 with alpha from eq (39); those are not stored. In eq (38) the oscillator duration symbol is T_o with f_r the oscillator frequency (the text layer of the PDF garbles it; the rendered page prints T_o = 1/(2 pi f_r zeta)). Single scalar, one reader."
+
+[boore2003_smsim.rms_duration_alpha]
+value = 0.3333333333333333
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "eq (38) and the sentence after it, printed p. 659 (PDF page 25), rendered page image"
+quote = "T_rms = T_gm + T_o (gamma^n / (gamma^n + alpha))  (38) where gamma = T_gm / T_o and the oscillator duration is given by T_o = 1 / (2 pi f_r zeta). ... The constants n and alpha were determined from numerical experimentation, with values n = 3 and alpha = 1/3."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Constant alpha of eq (38), printed as the fraction 1/3; stored as float(1/3) = 0.3333333333333333 (the nearest double; tests parse the fraction from the quote). Same sentence as rms_duration_n. Single scalar, one reader."
+
+[boore2003_smsim.window_eps]
+value = 0.2
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "text after eq (28), printed p. 655 (PDF page 21), rendered page image"
+quote = "Based on SARAGONI and HART (1974), I use epsilon = 0.2 and eta = 0.05 in applications."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Saragoni-Hart window peak-time fraction epsilon of eqs (24) to (28) (Fig. 15), the value Boore uses in applications. Single scalar, one reader."
+
+[boore2003_smsim.window_eta]
+value = 0.05
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "text after eq (28), printed p. 655 (PDF page 21), rendered page image"
+quote = "Based on SARAGONI and HART (1974), I use epsilon = 0.2 and eta = 0.05 in applications."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Saragoni-Hart window level eta = w(t_eta) of eqs (24) to (28) (Fig. 15), the value Boore uses in applications. Same sentence as window_eps. Single scalar, one reader."
+
+[boore2003_smsim.window_f_tgm]
+value = 2.0
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "eq (28) and the text after it, printed p. 655 (PDF page 21), rendered page image"
+quote = "t_eta = f_Tgm x T_gm  (28) where T_gm is the duration of ground motion. ... I find a good comparison between response spectra computed using the box and exponential windows if f_Tgm = 2.0."
+status = "VERIFIED"
+method = "tabulated"
+notes = "Ratio f_Tgm of the window duration t_eta to the ground-motion duration T_gm (eq 28). The paper states f_Tgm = 2.0 as the value giving a good comparison between the box and exponential windows (the multiplication sign of eq 28 is a glyph; the quote spells it x). Single scalar, one reader."
+
+[boore2003_smsim.table3_as00]
+band = 0.0
+band_kind = "published"
+units = "-"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "Table 3 'Corner frequencies and moment ratios', AS00 rows, printed p. 641 (PDF page 7), rendered page image; Table 2 (same page) gives the AS00 spectral shape"
+quote = "Table 3 Corner frequencies and moment ratios, AS00: M >= 2.4: log fa = 2.181 - 0.496M, log fb = 2.41 - 0.408M, log eps = 0.605 - 0.255M; M < 2.4: log fa = log fb = 1.431 - 0.5(M - 2.4), log eps = 0.0"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Layout (7 rows x 3 columns, columns intercept,slope,m_ref; log10 q = intercept + slope (M - m_ref)): rows 0-2 high-magnitude branch (M >= branch) for log10 fa, log10 fb, log10 eps; rows 3-5 low-magnitude branch for the same; row 6 column 0 is the branch magnitude 2.4 (columns 1, 2 zero). The m_ref column is 0 for the high rows (printed as a + b M) and 2.4 for the low rows fa and fb (printed 1.431 - 0.5(M - 2.4)); the low log eps row is the printed constant 0.0 (all cells 0). This is the layout documented in stochastic/source_spectrum.py (as00_corners) and read by as00_corners as a (7, 3) array. Dagger footnote of the paper: the specified magnitude corresponds to the point at which fa = fb. Observation recorded, not corrected: at M = 2.4 the high rows give log fa = 0.991 and log fb = 1.431, so fb and the spectral shape are continuous across the branch but fa is not (low branch fa = 1.431). Table 2 AS00 row, same page: S = Sa x Sb with Sa = (1 - eps)/(1 + (f/fa)^2) + eps/(1 + (f/fb)^2) and Sb = 1. Double entry: calls boore2003_smsim.table3_as00-A and -B, compared cell by cell (7 rows x 3 columns = 21 cells, agree). Written through scripts/write_table.py. Full locators are in the header of the stored data file."
+data = "data/boore2003_smsim.table3_as00.csv"
+sha256 = "0026ecc898dbf62b2b49000de2a652af42313872b3d9d6834ef5eb6f1b258f6b"
+
+[boore2003_smsim.table4_as00]
+band = 0.0
+band_kind = "published"
+units = "see columns"
+source = "Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), doi 10.1007/PL00012553; read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b, 42 pages; a second host copy, basin.earth.ncu.edu.tw course folder 2014.10.09_Megawati, PDF sha256 753617b4bd5c9b1a6efd75be4208f3d838543b2f160302931647bec13dd190f2, has identical extracted text and pixel-identical renders of printed pp. 641 and 654)"
+locator = "Table 4 'Parameters for AS00 model (from Atkinson and Silva, 2000)', printed p. 654 (PDF page 20), rendered page image"
+quote = "Table 4 Parameters for AS00 model (from ATKINSON and SILVA, 2000): rho_s, beta_s, V, <R_theta phi>, F, R0: 2.8, 3.5, 0.707, 0.55, 2.0, 1.0; Geometrical spreading: r < 40 km: 1/r, 40 km <= r: (1/40)(40/r)^0.5; Q, c_Q: 180 f^0.45, 3.5 km/s; Source duration: 0.5/fa; Path duration: 0.05 R; Site diminution parameters (fmax, kappa): 100.0, 0.030."
+status = "VERIFIED"
+method = "tabulated"
+notes = "One row of 15 columns in the order of stochastic/boore_point.py TABLE4_KEYS: rho_s (g/cm^3), beta_s (km/s), V, R_tp (the radiation pattern), F, R0 (km), R1 (km), p1, Q0, eta, c_Q (km/s), c_s, slope (s/km), f_max (Hz), kappa0 (s). The CSV loads as a 1-D array of 15 numbers (np.loadtxt of a single row); callers use np.atleast_2d. R1 = 40 and p1 = 0.5 are read off the printed spreading form (the paper prints the hinge and exponent inside the formulas, not as separate numbers); c_s = 0.5 from 'Source duration 0.5/fa'; slope = 0.05 from 'Path duration 0.05 R'; Q0 = 180, eta = 0.45 from 'Q = 180 f^0.45'. The site amplification line cites Boore and Joyner (1997) generic rock (see boore_joyner1997). Double entry: calls boore2003_smsim.table4_as00-A and -B, compared cell by cell (1 row x 15 columns = 15 cells, agree). Written through scripts/write_table.py."
+data = "data/boore2003_smsim.table4_as00.csv"
+sha256 = "0f7aadbc5a067496d0570698c47f22b52e9dcc6da5d29a9af88a1048ee26134c"
+
+[boore_joyner1997.generic_rock]
+band = 0.0
+band_kind = "published"
+units = "Hz, -"
+source = "Boore, D. M. and Joyner, W. B. (1997), Site amplifications for generic rock sites, Bull. Seismol. Soc. Am. 87(2), 327-341; read from the author's page http://daveboore.com/pubs_online/1997bssa_generic_rock_amps.pdf (PDF sha256 8016d2d5d1b240dc537168514ac8c0a996550dc7fdb3eb7f3b00f3024cf47693, 15 pages, scan; rendered page images 130 to 220 dpi)"
+locator = "Table 3 'Node Points of Amplification for Generic Rock Site', printed p. 335 (PDF page 9)"
+quote = "Table 3 Node Points of Amplification for Generic Rock Site (V30 = 620 m/sec). *Amplifications at other frequencies are obtained by interpolation, assuming a linear dependence between log frequency and log amplification"
+status = "VERIFIED"
+method = "tabulated"
+notes = "11 node rows x 2 columns (frequency_hz, amplification) in printed order, read from the rendered page image (the scan's OCR layer is not used: it prints 0.0l and 0.5 l style digits). Interpolation rule (table footnote): linear in log frequency versus log amplification, which is what stochastic/site_amp.py TabulatedAmplification implements; amplification is held constant beyond the end nodes by the library, not by the paper. The same page prints Table 4 (generic very hard rock, V30 = 2900 m/s, 12 rows) and p. 337 Table 5 (site classes); they are not transcribed. The CSV loads as an (11, 2) array, the shape generic_rock_from_reference expects. Double entry: calls boore_joyner1997.generic_rock-A and -B, compared cell by cell (11 rows x 2 columns = 22 cells, agree). Written through scripts/write_table.py."
+data = "data/boore_joyner1997.generic_rock.csv"
+sha256 = "1e35a1ed7a08e12c3eeff22392843cbeb74a7da705262f0eb2117e3a854efc7c"
+
+[boore_joyner1997.vs30]
+value = 620.0
+band = 0.0
+band_kind = "published"
+units = "m/s"
+source = "Boore, D. M. and Joyner, W. B. (1997), Site amplifications for generic rock sites, Bull. Seismol. Soc. Am. 87(2), 327-341; read from the author's page http://daveboore.com/pubs_online/1997bssa_generic_rock_amps.pdf (PDF sha256 8016d2d5d1b240dc537168514ac8c0a996550dc7fdb3eb7f3b00f3024cf47693, 15 pages, scan; rendered page images 130 to 220 dpi)"
+locator = "Table 3 title, printed p. 335 (PDF page 9); abstract, printed p. 327 (PDF page 1)"
+quote = "Table 3 Node Points of Amplification for Generic Rock Site (V30 = 620 m/sec)"
+status = "VERIFIED"
+method = "tabulated"
+notes = "Average shear-wave velocity over the upper 30 m that the paper attaches to its generic rock site, printed in the Table 3 title as 620 m/sec. The abstract (p. 327) says: The borehole data yield shear velocities (V30) of 618 and 306 m/sec for rock and soil sites, respectively, when averaged over the upper 30 m. From this, we recommend that V30 equals 620 and 310 m/sec for applications requiring the average velocity for rock and soil sites in western North America. The measured borehole average (618 m/s) differs from the recommended 620 m/s; the registry stores the recommended value printed with the table. Single scalar, read from two rendered pages by one reader."

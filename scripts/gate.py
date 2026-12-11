@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -26,8 +27,36 @@ def head() -> str:
     return sh("git", "rev-parse", "HEAD")
 
 
+RECORDS = "artifacts/gates/"
+FULL_SHA = re.compile(r"[0-9a-f]{40}")
+
+
 def tree_clean() -> bool:
-    return sh("git", "status", "--porcelain") == ""
+    """True when no tracked file differs from HEAD; untracked files and gate.py's own records are exempt."""
+    r = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
+    return r.returncode == 0 and all(ln[3:].strip('"').replace("\\", "/").startswith(RECORDS) for ln in r.stdout.splitlines())
+
+
+def changed_since(sha: object) -> list[str] | None:
+    """Paths that differ between commit ``sha`` and HEAD; None when ``sha`` is not a full id of a known commit."""
+    if not isinstance(sha, str) or not FULL_SHA.fullmatch(sha):
+        return None
+    r = subprocess.run(["git", "diff", "--name-only", sha, "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return None if r.returncode != 0 else [ln for ln in r.stdout.splitlines() if ln]
+
+
+def record_is_current(sha: object) -> bool:
+    """A record is current when its sha is HEAD, or only artifacts/gates differ between that commit and HEAD.
+
+    The second case lets the records be committed (which moves HEAD) without invalidating them.
+    """
+    if not isinstance(sha, str) or not FULL_SHA.fullmatch(sha):
+        return False
+    h = head()
+    if sha == h:
+        return True
+    changed = changed_since(sha)
+    return changed is not None and all(path.startswith(RECORDS) for path in changed)
 
 
 def load() -> dict:
@@ -157,6 +186,11 @@ def cmd_check(pid: str) -> None:
 def cmd_verdict(pid: str, verdict: str, note: str) -> None:
     if verdict not in {"PASS", "FAIL"}:
         sys.exit("verdict must be PASS or FAIL")
+    if verdict == "PASS":
+        if not FULL_SHA.fullmatch(head()):
+            sys.exit("cannot read HEAD: a PASS verdict must carry the full sha it verified")
+        if not tree_clean():
+            sys.exit("working tree is not clean: a PASS verdict must describe a committed tree")
     ART.mkdir(parents=True, exist_ok=True)
     rec = {"phase": pid, "verdict": verdict, "note": note, "sha": head(), "time": dt.datetime.now(dt.UTC).isoformat()}
     (ART / f"{pid}.verifier.json").write_text(json.dumps(rec, indent=1) + "\n")
@@ -172,6 +206,11 @@ def cmd_mark(pid: str) -> None:
     res, ver = json.loads(res_p.read_text()), json.loads(ver_p.read_text())
     if ver["verdict"] != "PASS":
         sys.exit("verifier verdict is not PASS")
+    for rec_p, rec in ((res_p, res), (ver_p, ver)):
+        if not record_is_current(rec.get("sha")):
+            sys.exit(f"{rec_p.name} sha {rec.get('sha')!r} does not match HEAD {head()!r}; rerun --check and --verdict")
+    if not tree_clean():
+        sys.exit("working tree is not clean: commit or revert tracked changes before --mark")
     for c in cpu(ph):
         if c.get("blocked") and not excused(c):
             sys.exit(f"{c['id']} is blocked for a non-reference reason")

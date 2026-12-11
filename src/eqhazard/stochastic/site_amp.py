@@ -23,7 +23,7 @@ of eq (19) and are not parameters. Interpolation space: the paper does not state
 draws the segments straight on log-log axes, which is the evidence for linear interpolation in ``(ln f, ln A)``
 (contract R14, E10). The nodes of the generic-rock amplification are in Boore and Joyner (1997), which is not
 available locally (contract section 8): the segment nodes and the ``V_s30`` of generic rock are NOT quoted here, and
-``generic_rock_from_reference`` reads whatever table the registry key ``boore_joyner1997`` carries once verified.
+``generic_rock_from_reference`` reads the table of the registry leaf ``boore_joyner1997.generic_rock`` (paper Table 3).
 Beyond the end nodes the amplification is held constant (contract E10; the paper's figure shows no extrapolation).
 Design accuracy
     Closed form; round-off only (``gamma_n`` with ``n`` a few tens, ``assert_roundoff``).
@@ -201,7 +201,7 @@ class DiminutionSite(AbstractSite):
 
 
 def generic_rock_from_reference() -> TabulatedAmplification:
-    """Return the generic-rock amplification of Boore and Joyner (1997) from the registry key ``boore_joyner1997``.
+    """Return the Boore and Joyner (1997) generic-rock amplification from the leaf ``boore_joyner1997.generic_rock``.
 
     Returns
     -------
@@ -217,7 +217,9 @@ def generic_rock_from_reference() -> TabulatedAmplification:
     """
     from eqhazard.testing import provenance  # lazy: library modules never import testing at module level
 
-    table = np.asarray(provenance.reference("boore_joyner1997").value, dtype=float)
+    table = np.asarray(provenance.reference("boore_joyner1997.generic_rock").value, dtype=float)
     if table.ndim != 2 or table.shape[1] != 2:
-        raise ValueError(f"boore_joyner1997 table must have two columns (frequency, amplification), got {table.shape}")
+        raise ValueError(
+            f"boore_joyner1997.generic_rock table must have two columns (frequency, amplification), got {table.shape}"
+        )
     return TabulatedAmplification(freq=jnp.asarray(table[:, 0]), amp=jnp.asarray(table[:, 1]))

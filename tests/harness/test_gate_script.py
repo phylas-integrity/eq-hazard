@@ -17,6 +17,8 @@ pytestmark = pytest.mark.unit
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "gate.py"
 
+SHA = "a" * 40  # a full commit sha, as git rev-parse HEAD prints it
+
 SEED = {
     "schema": 1,
     "phases": [
@@ -53,7 +55,10 @@ def gate(tmp_path, monkeypatch):
     monkeypatch.setattr(g, "GATES", tmp_path / "phase_gates.json")
     monkeypatch.setattr(g, "SEED", tmp_path / "phase_gates.seed.json")
     monkeypatch.setattr(g, "ART", tmp_path / "artifacts" / "gates")
-    monkeypatch.setattr(g, "head", lambda: "deadbeef")
+    monkeypatch.setattr(g, "head", lambda: SHA)
+    monkeypatch.setattr(g, "tree_clean", lambda: True)
+    g.since = {}
+    monkeypatch.setattr(g, "changed_since", lambda sha: g.since.get(sha))
     g.calls = []
     g.fail_ids = set()
 
@@ -99,7 +104,7 @@ def test_check_runs_only_cpu_criteria(gate, capsys):
     assert gate.calls[0][:3] == ["uv", "run", "pytest"]
     assert gate.calls[0][-1] == "tests/a.py"
     out = json.loads((gate.ART / "00.json").read_text())
-    assert out["sha"] == "deadbeef"
+    assert out["sha"] == SHA
     assert [r["id"] for r in out["results"]] == ["P00-C01"]
     assert capsys.readouterr().out.strip().endswith("GATE 00 PASS")
 
@@ -122,7 +127,7 @@ def test_verdict_validates(gate):
     assert "verdict must be PASS or FAIL" in _exit(gate.cmd_verdict, "00", "MAYBE", "")
     gate.cmd_verdict("00", "FAIL", "found a gap")
     rec = json.loads((gate.ART / "00.verifier.json").read_text())
-    assert (rec["verdict"], rec["note"], rec["sha"]) == ("FAIL", "found a gap", "deadbeef")
+    assert (rec["verdict"], rec["note"], rec["sha"]) == ("FAIL", "found a gap", SHA)
 
 
 def test_mark_refuses_invalid_transitions(gate):
@@ -148,7 +153,7 @@ def test_mark_refuses_invalid_transitions(gate):
     ph = d["phases"][0]
     assert ph["status"] == "passed"
     assert ph["criteria"][0]["passes"] is True
-    assert ph["criteria"][0]["evidence"]["sha"] == "deadbeef"
+    assert ph["criteria"][0]["evidence"]["sha"] == SHA
     assert ph["criteria"][1]["passes"] is False
 
 
@@ -157,7 +162,7 @@ def test_mark_refuses_red_dependencies(gate):
     gate.cmd_init()
     (gate.ART).mkdir(parents=True)
     (gate.ART / "01.json").write_text(
-        json.dumps({"sha": "x", "results": [{"id": "P01-C01", "passed": True, "tail": ""}]})
+        json.dumps({"sha": SHA, "results": [{"id": "P01-C01", "passed": True, "tail": ""}]})
     )
     gate.cmd_verdict("01", "PASS", "")
     assert "dependencies not green" in _exit(gate.cmd_mark, "01")
@@ -355,3 +360,126 @@ def test_split_reference_key_is_verified_only_when_all_sub_keys_are(gate):
     assert "reference keys are VERIFIED; --unblock" in _exit(gate.cmd_mark, "00")
     reg.write_text("[k1]\n")
     assert gate.unverified_keys(c) == ["k1"]
+
+
+# ------------------------------------------------ --mark binds the records to HEAD and a clean tree (sixth verification)
+
+
+def _ready(gate):
+    """Init, run --check and a PASS verdict at HEAD: everything --mark needs."""
+    gate.cmd_init()
+    _exit(gate.cmd_check, "00")
+    gate.cmd_verdict("00", "PASS", "")
+
+
+def _forge(gate, name, **fields):
+    path = gate.ART / name
+    rec = json.loads(path.read_text())
+    rec.update(fields)
+    path.write_text(json.dumps(rec))
+
+
+def test_mark_refuses_forged_records_with_a_foreign_sha(gate):
+    """A hand-written check record and PASS verdict carrying sha 0000 do not mark the gate."""
+    _ready(gate)
+    _forge(gate, "00.json", sha="0" * 40)
+    _forge(gate, "00.verifier.json", sha="0" * 40)
+    assert "does not match HEAD" in _exit(gate.cmd_mark, "00")
+    assert json.loads(gate.GATES.read_text())["phases"][0].get("status") is None
+
+
+@pytest.mark.parametrize("name", ["00.json", "00.verifier.json"])
+def test_mark_refuses_either_record_at_another_sha(gate, name):
+    """Each record is checked on its own: a stale check or a stale verdict is refused."""
+    _ready(gate)
+    _forge(gate, name, sha="b" * 40)
+    out = _exit(gate.cmd_mark, "00")
+    assert "does not match HEAD" in out
+    assert name in out
+
+
+@pytest.mark.parametrize("sha", ["deadbeef", "", "A" * 40, "g" * 40, 7])
+def test_mark_refuses_a_sha_that_is_not_a_full_commit_id(gate, sha):
+    """Abbreviated, empty, upper-case, non-hex or non-string shas are not accepted, even if they equal head()."""
+    _ready(gate)
+    _forge(gate, "00.json", sha=sha)
+    assert "does not match HEAD" in _exit(gate.cmd_mark, "00")
+
+
+def test_mark_refuses_a_dirty_tree(gate, monkeypatch):
+    """Uncommitted changes to tracked files mean the records describe something other than the tree."""
+    _ready(gate)
+    monkeypatch.setattr(gate, "tree_clean", lambda: False)
+    assert "working tree is not clean" in _exit(gate.cmd_mark, "00")
+
+
+def test_mark_accepts_records_one_artifact_only_commit_behind(gate):
+    """Committing artifacts/gates/*.json moves HEAD without changing code: records at the parent still count."""
+    _ready(gate)
+    parent = "c" * 40
+    _forge(gate, "00.json", sha=parent)
+    _forge(gate, "00.verifier.json", sha=parent)
+    gate.since[parent] = ["artifacts/gates/00.json", "artifacts/gates/00.verifier.json"]
+    gate.cmd_mark("00")
+    assert json.loads(gate.GATES.read_text())["phases"][0]["status"] == "passed"
+
+
+@pytest.mark.parametrize("changed", [["src/eqhazard/x.py"], ["artifacts/gates/00.json", "phase_gates.json"], []])
+def test_mark_refuses_records_behind_a_commit_that_changed_other_files(gate, changed):
+    """Only artifacts/gates may differ between the recorded sha and HEAD; an unknown commit (None) is refused too."""
+    _ready(gate)
+    parent = "c" * 40
+    _forge(gate, "00.json", sha=parent)
+    _forge(gate, "00.verifier.json", sha=parent)
+    gate.since[parent] = changed
+    if changed == []:
+        del gate.since[parent]
+    assert "does not match HEAD" in _exit(gate.cmd_mark, "00")
+
+
+def test_pass_verdict_needs_a_clean_tree_and_a_real_sha(gate, monkeypatch):
+    """A PASS verdict records the sha it verified, so it refuses a dirty tree; FAIL may be recorded anyway."""
+    monkeypatch.setattr(gate, "tree_clean", lambda: False)
+    assert "working tree is not clean" in _exit(gate.cmd_verdict, "00", "PASS", "")
+    assert not (gate.ART / "00.verifier.json").exists()
+    gate.cmd_verdict("00", "FAIL", "dirty is fine for a FAIL")
+    monkeypatch.setattr(gate, "tree_clean", lambda: True)
+    monkeypatch.setattr(gate, "head", lambda: "")
+    assert "cannot read HEAD" in _exit(gate.cmd_verdict, "00", "PASS", "")
+
+
+def _git(repo, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=repo, check=True, capture_output=True, text=True
+    )
+
+
+def test_real_git_helpers_head_clean_and_changed_since(tmp_path):
+    """head, tree_clean and changed_since against a real repository."""
+    spec = importlib.util.spec_from_file_location("gate_real_git", SCRIPT)
+    assert spec
+    assert spec.loader
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    g.ROOT = tmp_path
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "a.txt").write_text("a\n")
+    (tmp_path / "artifacts" / "gates").mkdir(parents=True)
+    (tmp_path / "artifacts" / "gates" / "00.json").write_text("{}\n")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "one")
+    first = g.head()
+    assert len(first) == 40
+    assert g.tree_clean()
+    (tmp_path / "untracked.txt").write_text("u\n")
+    assert g.tree_clean(), "untracked files do not make the tree dirty"
+    (tmp_path / "artifacts" / "gates" / "00.json").write_text('{"x": 1}\n')
+    assert g.tree_clean(), "gate.py's own records under artifacts/gates are exempt"
+    (tmp_path / "a.txt").write_text("changed\n")
+    assert not g.tree_clean()
+    (tmp_path / "a.txt").write_text("a\n")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "artifacts only")
+    assert g.changed_since(first) == ["artifacts/gates/00.json", "untracked.txt"]
+    assert g.changed_since("0" * 40) is None
+    assert g.changed_since("not a sha") is None

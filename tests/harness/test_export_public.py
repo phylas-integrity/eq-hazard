@@ -92,6 +92,11 @@ def _env() -> dict[str, str]:
     return {
         **os.environ,
         "PATH": os.pathsep.join([*extra, os.environ.get("PATH", "")]),
+        # Hermetic line endings: the user's global core.autocrlf=true (Windows) made `git status` in the stacked
+        # public clone report CRLF-only changes on some runs; the repository's .gitattributes is not in these fixtures.
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "core.autocrlf",
+        "GIT_CONFIG_VALUE_0": "false",
         "GIT_AUTHOR_NAME": "t",
         "GIT_AUTHOR_EMAIL": "t@example.invalid",
         "GIT_COMMITTER_NAME": "t",

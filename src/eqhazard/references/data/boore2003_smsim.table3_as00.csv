@@ -1,0 +1,13 @@
+# source: Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b)
+# locator: Table 3 'Corner frequencies and moment ratios', AS00 rows, printed p. 641 (PDF page 7), read from the rendered page image
+# date_read: 2026-12-11
+# transcriber_call_id: boore2003_smsim.table3_as00-A
+# columns: intercept,slope,m_ref
+# notes: 7x3 layout of stochastic/source_spectrum.py as00_corners docstring. Rows 0-2 high branch (M >= 2.4) for log10 fa, log10 fb, log10 eps; rows 3-5 low branch (M < 2.4) for the same; row 6 col 0 = branch magnitude 2.4 (rows 6 cols 1-2 zero). log10 q = intercept + slope*(M - m_ref). Printed high rows: 2.181 - 0.496M, 2.41 - 0.408M, 0.605 - 0.255M (m_ref 0). Printed low rows: fa = fb = 1.431 - 0.5(M - 2.4) (m_ref 2.4); log eps = 0.0 (all zero). Dagger footnote: the specified magnitude corresponds to the point at which fa = fb.
+2.181,-0.496,0
+2.41,-0.408,0
+0.605,-0.255,0
+1.431,-0.5,2.4
+1.431,-0.5,2.4
+0.0,0,0
+2.4,0,0

@@ -7,7 +7,7 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 
 | destination | cfdlab source | source SHA | sha256 |
 |---|---|---|---|
-| `scripts/gate.py` | `scripts/gate.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `d959f668f5d53395eaafe76f7fe61746e06567c5db4f016717532bd2f2df521b` |
+| `scripts/gate.py` | `scripts/gate.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `8b491cc9c28357f422057a15204434da6e4ca3b8c49c86f0c5aa3d73b515fa2d` |
 | `scripts/guard_tests.py` | `scripts/guard_tests.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b92c0eb091b8b61105066f5cf47686df35466f981f544deb3df2ca8c4da90a63` |
 | `scripts/regen_golden.py` | `scripts/regen_golden.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `3cda5341edd15dc78e17b1b21aec133720f857fe545ec42b70e7931a97a9c0d9` |
 | `scripts/vast/run_queue.sh` | `scripts/vast/run_queue.sh` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `f84166f6f9040f4df06b65945fac10a465fb0add803cdaaa7237c34a3e0f02fa` |
@@ -16,12 +16,12 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `src/eqhazard/testing/jaxprs.py` | `src/cfdlab/testing/jaxprs.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `926cfcc0fe20e3ee9b136fe523f514eded454050a449b0541d27810b0cf96f8d` |
 | `tests/conftest.py` | `tests/conftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `137c0e46e561b2b2d4fe8fedce34274e480abedc028ce1432d6c0b69b78753fe` |
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
-| `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fbda71fd0ede3a8e6990504b12f3003a7cb2a5d472ac853069e387a624bd0995` |
+| `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fd3751141a9519799f1cb8f871e5e7ebbcc4346ceb7348bdce03a8ee077dfde7` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `77aedfe4e468dfe6ef403a14f6c5efbe9abf66bbff22fd50f0f9e24783df1bf8` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `e79d4b28161e2a515e997794097f03c66c656bb2f97f5d7b6f77ee0c4a7990dd` |
 | `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0066d81e81f368d691c9ec0334b1571abcc7cd717a5d32f90960ef36c126e4e6` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
-| `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b1cb91614b6407ed384c7b91df9fb5da029a9322668a2c659f1f28b962534bf0` |
+| `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6ff99fa0dacc47a9cf5870f480fd004bd47965b92c3c1bde436a17a33878923e` |
 | `tests/harness/test_regen_golden.py` | `tests/harness/test_regen_golden.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `69046af46ed7554a94895e948909fc4a7fed3952edd30eed394c69b734d84813` |
 | `tests/harness/test_docs_build.py` | `tests/harness/test_docs_build.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2e5c0f4aba79d2a0940cb4206aa6afdfefe19f958aa011cba5ebcc5e64622b31` |
 | `tests/harness/test_wheel.py` | `tests/harness/test_wheel.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `90c05b2a0e418be6af5fdadcc0d1f2636999fbe76b2d74c2ae73445d5bc03209` |
@@ -164,3 +164,28 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
   `git checkout <ref> -- <file>`.
 - Known heuristic limits, not fixed: `touch`, `perl -pi`, `node -e`, `curl -o`, and `cd <dir>` followed by a redirect with a relative
   target. `protect-bash.sh` stays a heuristic; `protect_manifest.py --check` is the control for human-owned files.
+
+## Changes after the sixth independent verification of gate 00 (verdict FAIL)
+
+- `scripts/protect_manifest.py`: argparse ran with abbreviations on, so `--u` and `--upd` were `--update` and passed the hook, which looked for the literal text.
+  The parser now uses `allow_abbrev=False`; any abbreviated flag exits 2 and writes nothing. `scripts/regen_golden.py` joined the human-owned set (manifest, protect-paths, protect-bash).
+- `.claude/hooks/protect-bash.sh`: the rule is by name, not by flag. Any command that names `protect_manif...`, or has a token whose glob can expand to
+  `protect_manifest(.py)` (basename pattern with at least 5 literal characters), is blocked unless the whole command is
+  `[uv run [--no-sync]] python [./][scripts/]protect_manifest.py --check`. This closes `--u`, `cd scripts && ...`, `python -m scripts.protect_manifest`, `protect_manif*.py`, `./scripts/...`, runpy, and chaining.
+  `.claude/settings.json` now denies `*protect_manif*` and `*hookspath*` for Bash and PowerShell (the old flag-text entries are gone). Consequence: an agent cannot run `--check` through the tool; `init.sh`, the stop hook and CI run it.
+- The same hook blocks any mention of `hookspath` (`git config core.hooksPath`, `git -c core.hooksPath=...`), treats `artifacts/gates/`, `.git/hooks` and `.git/config` as protected targets,
+  and recognises more Python writers next to a protected path (`os.replace/rename/remove/link/symlink/system`, `shutil.*`, `.touch/.unlink/.rename/.replace/.truncate()`, `json.dump`, `pickle.dump`);
+  the Python verb pattern no longer stops at `;`, `&` or `|`, so `python -c "import x; x.write_text(...)"` is seen.
+- `.claude/hooks/protect-paths.sh`: `artifacts/gates/*` (check and verdict records; only `gate.py`, which runs as a script, writes them), `.git/hooks/*`, `.git/config`,
+  `scripts/regen_golden.py`, and any `kickoff*.md` (case-insensitive, as the manifest's `KICKOFF*.md` glob) are blocked for Edit, Write and NotebookEdit.
+- `scripts/gate.py`: `--mark` now requires that the check record and the verifier record each carry a full 40-hex sha that is HEAD, or a commit from which HEAD differs only under
+  `artifacts/gates/` (so the records can be committed), and that tracked files are clean (untracked files and `artifacts/gates/` are exempt). A forged record with sha `0000...` is refused.
+  A PASS `--verdict` needs a readable HEAD and the same clean tree; FAIL verdicts can be recorded anywhere. The test fixture uses a full sha and a fake `tree_clean`/`changed_since`; one test uses a real repository.
+- `init.sh` and `.claude/hooks/stop-gate.sh`: the fast-tier selector now ends `and not reference_blocked`, equal to CI's (DECISIONS-03 D2). `tests/harness/test_selectors.py` compares both with `fast.yml`.
+  P00-C01 failed on a fresh clone because the YC85 AD test reads an UNVERIFIED key and fails by design.
+- Known limits, not fixed: a command can build the script name at run time (`"protect_"manifest`, `$(...)`, base64), and a glob token with fewer than 5 literal characters (`p*.py`) is not read as naming it;
+  `protect-bash.sh` is still a heuristic, and `protect_manifest.py --check` stays the control (an agent that edits a protected file and cannot run `--update` fails `--check`).
+  `GIT_CONFIG_COUNT`/`GIT_CONFIG_PARAMETERS` can set `core.hooksPath` through the environment. In a linked worktree `.git` is a file and the hooks live in the main repository's `.git/`, outside the project root, so `.git/hooks` protection does not reach them.
+  `python -c` writers that build the path from pieces are not seen. A forged record whose sha is an older commit that differs from HEAD only under `artifacts/gates/` is accepted by design (the code is the same); the records themselves are now path-protected.
+- The import table's sha256 column was refreshed for `scripts/gate.py`, `tests/harness/test_gate_script.py` and `tests/harness/test_hooks.py`, which this round edited
+  (`test_real_harness_record_matches_working_tree` compares them). The manifest was refreshed twice in this round: once before that table was refreshed, once after; the final state is `--check` clean.

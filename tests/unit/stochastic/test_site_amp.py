@@ -267,7 +267,7 @@ def test_generic_rock_from_reference_builds_the_amplification_from_the_registry_
 
     monkeypatch.setattr("eqhazard.testing.provenance.reference", fake_reference)
     amp = S.generic_rock_from_reference()
-    assert asked == ["boore_joyner1997"]
+    assert asked == ["boore_joyner1997.generic_rock"]
     np.testing.assert_array_equal(np.asarray(amp.freq), table[:, 0])
     np.testing.assert_array_equal(np.asarray(amp.amp), table[:, 1])
     _Ref.value = np.arange(6.0).reshape(2, 3)  # wrong column count

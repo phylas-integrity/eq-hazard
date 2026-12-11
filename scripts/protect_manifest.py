@@ -20,7 +20,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = pathlib.Path("docs/decisions/protected.sha256")
 
-SCRIPTS = ("gate.py", "guard_tests.py", "license_gate.py", "write_table.py", "protect_manifest.py", "export_public.sh")
+SCRIPTS = ("gate.py", "guard_tests.py", "license_gate.py", "write_table.py", "regen_golden.py", "protect_manifest.py", "export_public.sh")
 FIXED = (
     ".claude/settings.json",
     "src/eqhazard/testing/tolerances.py",
@@ -113,7 +113,7 @@ def check(root: pathlib.Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Command line entry point."""
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--update", action="store_true", help="rewrite the manifest (human only)")
     g.add_argument("--check", action="store_true", help="exit 1 on any mismatch")

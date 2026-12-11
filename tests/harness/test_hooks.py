@@ -730,3 +730,65 @@ def test_protect_refuses_nt_device_paths(form, mode, shims):
         path=_jq_path(mode, shims),
     )
     assert r.returncode == 2, (form, r.returncode, r.stderr)
+
+
+# ------------------------------------------------ sixth verification: records, git hooks, regen_golden, KICKOFF*.md
+
+PROTECTED_6 = [
+    "artifacts/gates/00.json",
+    "artifacts/gates/00.verifier.json",
+    "artifacts/gates/11.json",
+    ".git/hooks/pre-commit",
+    ".git/hooks/commit-msg",
+    ".git/config",
+    "scripts/regen_golden.py",
+    "KICKOFF_v2.md",
+    "Kickoff.md",
+    "kickoff_notes.MD",
+]
+ALLOWED_6 = ["artifacts/other/run.json", "artifacts/gates_notes.txt", "docs/kickoff_notes.txt", ".github/workflows/fast.yml"]
+
+
+@pytest.mark.private_harness
+@pytest.mark.slow
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("form", list(PROJECT_FORMS))
+@pytest.mark.parametrize("rel", PROTECTED_6)
+def test_protect_blocks_gate_records_git_hooks_regen_and_any_kickoff(rel, form, mode, shims):
+    """Gate records are written only by gate.py; .git/hooks, .git/config, regen_golden.py and KICKOFF*.md are human-owned."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": _file_forms(rel)[form]}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert "Blocked" in r.stderr
+
+
+@pytest.mark.private_harness
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("rel", ALLOWED_6)
+def test_protect_still_allows_neighbours_of_the_new_paths(rel, mode, shims):
+    """Other artifacts, look-alike names and workflows stay editable."""
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": _file_forms(rel)["win_slash"]}},
+        project=r"C:\Work\EqHazard",
+        path=_jq_path(mode, shims),
+    )
+    assert r.returncode == 0, (r.returncode, r.stderr)
+
+
+def test_settings_deny_every_protect_manifest_spelling_and_hooks_path():
+    """protect_manifest.py is denied by name (not by the --update flag text) for Bash and PowerShell; so is core.hooksPath."""
+    cfg = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    deny = set(cfg["permissions"]["deny"])
+    for entry in (
+        "Bash(*protect_manif*)",
+        "PowerShell(*protect_manif*)",
+        "Bash(*hookspath*)",
+        "PowerShell(*hookspath*)",
+    ):
+        assert entry in deny, entry
+    assert not any("--update" in e and "protect_manif" in e for e in deny), "the flag-text entries are superseded"

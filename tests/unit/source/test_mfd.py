@@ -516,16 +516,14 @@ def test_yc85_from_reference_reads_the_two_registry_leaves(monkeypatch):
     assert tuple(M.REFERENCE_KEYS["source.mfd.youngs_coppersmith1985"]) == tuple(values)
 
 
-def test_yc85_from_reference_and_moment_rate_raise_while_unverified():
-    """While the registry leaves are UNVERIFIED, ``from_reference`` and the default-gamma moment functions raise."""
+def test_yc85_from_reference_and_moment_rate_read_verified_leaves():
+    """With the registry leaves VERIFIED, ``from_reference`` and the default-gamma moment functions evaluate."""
     one = jnp.asarray(1.0)
-    with pytest.raises(prov.UnverifiedReference):
-        M.YoungsCoppersmith1985.from_reference(YC_B * one, YC_MMIN * one, YC_MMAX * one, YC_N * one, YC_DM)
-    with pytest.raises(prov.UnverifiedReference):
-        _gr().moment_rate()
-    with pytest.raises(prov.UnverifiedReference):
-        M.moment_per_event(_gr())
-    # no key is read when gamma and the prefactor are explicit (the blocked path is not entered)
+    mfd = M.YoungsCoppersmith1985.from_reference(YC_B * one, YC_MMIN * one, YC_MMAX * one, YC_N * one, YC_DM)
+    assert np.isfinite(float(mfd.delta_m1)) and np.isfinite(float(mfd.delta_m2))
+    assert np.isfinite(float(_gr().moment_rate()))
+    assert np.isfinite(float(M.moment_per_event(_gr())))
+    # explicit gamma and prefactor bypass the registry
     value = float(M.moment_per_event(_gr(), gamma=1.0))
     assert np.isfinite(value)
     assert np.isfinite(float(M.binned_moment_rate(_gr(), jnp.asarray([5.2, 5.7]), gamma=1.0, prefactor=1.0)))

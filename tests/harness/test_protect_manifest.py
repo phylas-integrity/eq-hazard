@@ -32,6 +32,7 @@ TREE = {
     ".claude/rules/jax.md": "jax\n",
     "scripts/gate.py": "print(1)\n",
     "scripts/license_gate.py": "print(2)\n",
+    "scripts/regen_golden.py": "print(3)\n",
     "src/eqhazard/testing/tolerances.py": "TOL = 1\n",
     "docs/decisions/tolerances.md": "tol\n",
     "docs/decisions/gates.md": "gates\n",
@@ -284,3 +285,154 @@ def test_protect_bash_fails_closed_without_jq():
     )
     assert r.returncode == 2
     assert "jq not on PATH" in r.stderr
+
+
+# ------------------------------------------------------------------ abbreviated flags (sixth verification)
+
+
+@pytest.mark.parametrize("flag", ["--u", "--up", "--upd", "--updat", "--ch", "--che", "--chec", "--updat=1"])
+def test_abbreviated_flags_are_rejected_and_write_nothing(tree, flag):
+    """argparse accepts unique prefixes by default; `--u` would then run the human-only update. It must not."""
+    r = _run(tree, flag)
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert not (tree / "docs" / "decisions" / "protected.sha256").exists()
+
+
+def test_abbreviated_root_flag_is_rejected(tree):
+    """`--ro` must not be read as `--root`: the manifest is not written under the given root."""
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), "--update", "--ro", str(tree)], capture_output=True, text=True, check=False
+    )
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert not (tree / "docs" / "decisions" / "protected.sha256").exists()
+
+
+# ------------------------------------------------ any protect_manifest call but a plain --check is human-only
+
+MANIFEST_BLOCKED = [
+    "python scripts/protect_manifest.py --upd",
+    "python scripts/protect_manifest.py --u",
+    "cd scripts && python protect_manifest.py --u",
+    "python -m scripts.protect_manifest --u",
+    "python -m scripts.protect_manifest",
+    "python scripts/protect_manif*.py --update",
+    "python scripts/protect_manif*.py --u",
+    "python scripts/protect_m?nifest.py --u",
+    "python scripts/p[r]otect_manifest.py --u",
+    "python ./scripts/protect_manifest.py --u",
+    "python .\\scripts\\protect_manifest.py --u",
+    "python C:\\work\\eqhazard\\scripts\\protect_manifest.py --u",
+    "uv run python scripts/protect_manifest.py --u",
+    "uv run python scripts/protect_manifest.py",
+    "python scripts/protect_manifest.py --check --upd",
+    "python scripts/protect_manifest.py --root /tmp/x --update",
+    "python scripts/protect_manifest.py --check; python scripts/protect_manifest.py --u",
+    "python scripts/protect_manifest.py --check && python scripts/protect_manifest.py --u",
+    "PYTHONPATH=. python scripts/protect_manifest.py --u",
+    "cd scripts; python protect_manifest.py --u",
+    "python scripts/*manifest.py --u",
+    "python scripts/prot*.py --u",
+    "python scripts/???????_manifest.py --u",
+    "python -c \"import runpy; runpy.run_path('scripts/protect_manifest.py')\"",
+]
+
+
+@pytest.mark.private_harness
+@pytest.mark.slow
+@pytest.mark.parametrize("mode", ["real_jq", "crlf_jq"])
+@pytest.mark.parametrize("command", MANIFEST_BLOCKED)
+def test_protect_bash_blocks_every_protect_manifest_call_but_check(command, mode, crlf_jq):
+    """Abbreviated flags, cd, -m, globs, path spellings and chaining do not get past the hook."""
+    r = _hook(command, mode, crlf_jq)
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert "Blocked" in r.stderr
+
+
+@pytest.mark.private_harness
+@pytest.mark.slow
+@pytest.mark.parametrize("mode", ["real_jq", "crlf_jq"])
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python scripts/protect_manifest.py --check",
+        "uv run python scripts/protect_manifest.py --check",
+        "python3 ./scripts/protect_manifest.py --check",
+    ],
+)
+def test_protect_bash_allows_plain_check(command, mode, crlf_jq):
+    """The read-only check stays available."""
+    r = _hook(command, mode, crlf_jq)
+    assert r.returncode == 0, (r.returncode, r.stderr)
+
+
+# ------------------------------------------------ sixth verification: records, .git, regen_golden, python writers
+
+BLOCKED_6 = [
+    "git config core.hooksPath /tmp/h",
+    "git config --local core.hookspath x",
+    "git config --global core.hooksPath x",
+    "git -c core.hooksPath=/tmp/h commit -m x",
+    "git -c core.hooksPath=/tmp/h commit --allow-empty -m x",
+    "git config --unset core.hooksPath; git commit -m x",
+    "git config core.hooksPath",
+    "echo x > artifacts/gates/00.json",
+    "echo x >> artifacts/gates/00.verifier.json",
+    "cp x artifacts/gates/00.json",
+    "mv x artifacts/gates/00.verifier.json",
+    "rm artifacts/gates/00.json",
+    "sed -i s/a/b/ artifacts/gates/00.json",
+    "echo x > .git/hooks/pre-commit",
+    "cp x .git/hooks/commit-msg",
+    "chmod +x .git/hooks/pre-commit; echo x > .git/hooks/pre-commit",
+    "echo x > .git/config",
+    "sed -i s/a/b/ .git/config",
+    "cp x scripts/regen_golden.py",
+    "echo x > scripts/regen_golden.py",
+    "sed -i s/a/b/ scripts/regen_golden.py",
+    "echo x > KICKOFF_v2.md",
+    "echo x > Kickoff_notes.MD",
+    "python -c \"import pathlib; pathlib.Path('phase_gates.json').write_text('x')\"",
+    "python -c \"import os; os.replace('x', 'phase_gates.json')\"",
+    "python -c \"import os; os.rename('x', 'artifacts/gates/00.json')\"",
+    "python -c \"import shutil; shutil.copy('x', 'scripts/gate.py')\"",
+    "python -c \"import shutil; shutil.move('x', 'artifacts/gates/00.json')\"",
+    "python -c \"import pathlib; pathlib.Path('init.sh').touch()\"",
+    "python -c \"import pathlib; pathlib.Path('init.sh').unlink()\"",
+    "python -c \"import json; json.dump({}, fp)\" artifacts/gates/00.json",
+    "python3 -c \"import json, pathlib; json.dump({}, pathlib.Path('artifacts/gates/00.json').open('wb'))\"",
+    "Remove-Item artifacts\\gates\\00.json",
+    "Set-Content artifacts\\gates\\00.json x",
+]
+
+ALLOWED_6 = [
+    "uv run python scripts/gate.py --verdict 00 PASS --note ok",
+    "uv run python scripts/gate.py --mark 00",
+    "cat artifacts/gates/00.json",
+    "git config user.name x",
+    "git config --get user.email",
+    "git commit -m 'gate 00: artifacts'",
+    "python -c \"print(1)\"",
+    "python -c \"import pathlib; print(pathlib.Path('README.md').read_text())\"",
+    "uv run python scripts/regen_golden.py --reason 'new fixture' tests/regression",
+]
+
+
+@pytest.mark.private_harness
+@pytest.mark.slow
+@pytest.mark.parametrize("mode", ["real_jq", "crlf_jq"])
+@pytest.mark.parametrize("command", BLOCKED_6)
+def test_protect_bash_blocks_records_git_internals_regen_and_python_writers(command, mode, crlf_jq):
+    """Gate records, .git/hooks, .git/config, core.hooksPath, regen_golden.py, KICKOFF*.md and pathlib/os/shutil writers."""
+    r = _hook(command, mode, crlf_jq)
+    assert r.returncode == 2, (r.returncode, r.stderr)
+    assert "Blocked" in r.stderr
+
+
+@pytest.mark.private_harness
+@pytest.mark.slow
+@pytest.mark.parametrize("mode", ["real_jq", "crlf_jq"])
+@pytest.mark.parametrize("command", ALLOWED_6)
+def test_protect_bash_still_allows_sanctioned_commands_after_sixth_round(command, mode, crlf_jq):
+    """gate.py --verdict/--mark, reads of the records and ordinary git/python commands stay allowed."""
+    r = _hook(command, mode, crlf_jq)
+    assert r.returncode == 0, (r.returncode, r.stderr)

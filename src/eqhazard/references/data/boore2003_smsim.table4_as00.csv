@@ -1,0 +1,7 @@
+# source: Boore, D. M., Simulation of Ground Motion Using the Stochastic Method, Pure and Applied Geophysics 160, 635-676 (2003), read from the author's page http://www.daveboore.com/pubs_online/boore_stochastic_method_pageoph.pdf (PDF sha256 34bd00ab37293b59d2b98feee7dc0eab61e055fe46a9f2d4ee0de03954b8473b)
+# locator: Table 4 'Parameters for AS00 model (from Atkinson and Silva, 2000)', printed p. 654 (PDF page 20), read from the rendered page image
+# date_read: 2026-12-11
+# transcriber_call_id: boore2003_smsim.table4_as00-A
+# columns: rho_s,beta_s,V,R_tp,F,R0,R1,p1,Q0,eta,c_Q,c_s,slope,f_max,kappa0
+# notes: Units in order: g/cm^3, km/s, -, -, -, km, km, -, -, -, km/s, -, s/km, Hz, s. Printed bullets: rho_s,beta_s,V,<R>,F,R0 = 2.8, 3.5, 0.707, 0.55, 2.0, 1.0; geometrical spreading r < 40 km: 1/r, 40 km <= r: (1/40)(40/r)^0.5 (so R1 = 40 and p1 = 0.5 are read off the printed hinge and exponent, not separate printed numbers); Q, cQ: 180 f^0.45, 3.5 km/s (Q0 = 180, eta = 0.45); source duration 0.5/fa (c_s = 0.5); path duration 0.05 R (slope = 0.05); site diminution (fmax, kappa): 100.0, 0.030.
+2.8,3.5,0.707,0.55,2.0,1.0,40,0.5,180,0.45,3.5,0.5,0.05,100.0,0.030
