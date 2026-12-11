@@ -13,9 +13,40 @@ adds a module replaces its two slot lines, in the same commit that adds the clas
 Phase 02 does the same for the intensity-measure modules (``# slot-import-im: <module>`` becomes
 ``from eqhazard.im.<module> import ENTRIES as <MODULE>_ENTRIES``; ``# slot-all-im: <module>`` becomes
 ``*<MODULE>_ENTRIES,``), placed before the motion slots because ``eqhazard.im`` sorts first.
+
+Phase 03 pre-allocates one import slot and one tuple slot per ground-motion module (ask14, bssa14, cb14, the
+correlation model bj08, cy14, i14), placed before the intensity-measure slots because ``eqhazard.gmm`` sorts first.
+The worker keeps the slot comment (``# slot-import-gmm: <module> (Wn)`` and ``# slot-all-gmm: <module> (Wn)``) and
+adds its import line (``from eqhazard.gmm.<module> import ENTRIES as <MODULE>_ENTRIES``; for bj08 the module is
+``eqhazard.gmm.correlation.bj08``) or its splat line (``*<MODULE>_ENTRIES,``) directly after it. Separators are
+never edited. ``GMMLogicTree`` is a combinator and is not registered (R7).
 """
 
 from eqhazard.core.interfaces import ModelEntry
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: ask14 (W1)
+from eqhazard.gmm.ask14 import ENTRIES as ASK14_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: bssa14 (W2)
+from eqhazard.gmm.bssa14 import ENTRIES as BSSA14_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: cb14 (W3)
+from eqhazard.gmm.cb14 import ENTRIES as CB14_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: bj08 (W7)
+from eqhazard.gmm.correlation.bj08 import ENTRIES as BJ08_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: cy14 (W4)
+from eqhazard.gmm.cy14 import ENTRIES as CY14_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-gmm: i14 (W5)
+from eqhazard.gmm.i14 import ENTRIES as I14_ENTRIES
 
 # ----------------------------------------------------------------------------
 from eqhazard.im.duration import ENTRIES as DURATION_ENTRIES
@@ -61,10 +92,35 @@ from eqhazard.source.msr import ENTRIES as MSR_ENTRIES
 from eqhazard.source.point import ENTRIES as POINT_ENTRIES
 
 # ----------------------------------------------------------------------------
+# phase 08 slots (the worker that adds a stochastic model replaces its two slot lines in the commit that adds the class)
+# ----------------------------------------------------------------------------
+from eqhazard.stochastic.boore_point import ENTRIES as BOORE_POINT_ENTRIES
+
+# ----------------------------------------------------------------------------
+# slot-import-stochastic: rdk (W6)
+# ----------------------------------------------------------------------------
 
 __all__ = ["ALL"]
 
 ALL: tuple[ModelEntry, ...] = (
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: ask14 (W1)
+    *ASK14_ENTRIES,
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: bssa14 (W2)
+    *BSSA14_ENTRIES,
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: cb14 (W3)
+    *CB14_ENTRIES,
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: bj08 (W7)
+    *BJ08_ENTRIES,
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: cy14 (W4)
+    *CY14_ENTRIES,
+    # ----------------------------------------------------------------------------
+    # slot-all-gmm: i14 (W5)
+    *I14_ENTRIES,
     # ------------------------------------------------------------------------
     *DURATION_ENTRIES,
     # ------------------------------------------------------------------------
@@ -96,5 +152,10 @@ ALL: tuple[ModelEntry, ...] = (
     *MFD_ENTRIES,
     *MSR_ENTRIES,
     *POINT_ENTRIES,
+    # phase 08 slots
+    # ------------------------------------------------------------------------
+    *BOORE_POINT_ENTRIES,
+    # ------------------------------------------------------------------------
+    # slot-all-stochastic: rdk (W6)
     # ------------------------------------------------------------------------
 )

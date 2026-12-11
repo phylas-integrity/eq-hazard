@@ -16,7 +16,7 @@ import pytest
 
 from eqhazard.core import units
 from eqhazard.testing import provenance as prov
-from eqhazard.testing.tolerances import assert_array_roundoff
+from eqhazard.testing.tolerances import assert_array_roundoff, assert_roundoff, roundoff_atol
 
 pytestmark = pytest.mark.unit
 
@@ -408,3 +408,36 @@ def test_conversion_scan_catches_planted_violations():
     planted_d = "def to_g(a):\n    pass\n\n\ndef cm_to_ms2(a):\n    pass\n\n\ndef per_msec(a):\n    pass\n"
     assert len(scan_conversion_functions({"tests/planted.py": planted_d})) == 3
     assert scan_conversion_functions({UNITS_PATH: planted_d}) == []
+
+
+# =========================================================================================================
+# Phase 03 region (contract phase-03 section 2.2): ln acceleration shift used by every GMM (S1)
+# =========================================================================================================
+def test_ln_acceleration_shift_is_ln_of_the_conversion_factor(monkeypatch):
+    """ln_acceleration_shift(src, dst) = ln(convert_acceleration(1, src, dst)); g -> m/s^2 is ln g_n (S1, R3).
+
+    Reference key: ``standard_gravity``. The expected ln g_n is built from the printed quote with exact decimal
+    arithmetic (Decimal.ln at 28 digits), never typed; a sign error (m/s^2 -> g) fails the bound by 2 |ln g_n|.
+    """
+    ln_g = float((_printed_decimal() * Decimal("0.01")).ln())
+    shift = units.ln_acceleration_shift("g", "m/s^2")
+    assert_roundoff(shift - ln_g, scale=ln_g, n_ops=4, dtype=np.float64, label="ln_acceleration_shift g -> m/s^2")
+    assert abs(2.0 * ln_g) > roundoff_atol(4, ln_g, np.float64), "a flipped sign would pass: the test is vacuous"
+    back = units.ln_acceleration_shift("m/s^2", "g")
+    assert_roundoff(shift + back, scale=ln_g, n_ops=4, dtype=np.float64, label="shift reversal")
+    assert units.ln_acceleration_shift("m/s^2", "m/s^2") == 0.0
+    cm_shift = units.ln_acceleration_shift("cm/s^2", "m/s^2")
+    expected_cm = -float(Decimal(100).ln())
+    assert_roundoff(cm_shift - expected_cm, scale=expected_cm, n_ops=4, dtype=np.float64, label="cm/s^2 -> m/s^2")
+    chain = units.ln_acceleration_shift("g", "cm/s^2") + cm_shift
+    assert_roundoff(chain - shift, scale=ln_g, n_ops=8, dtype=np.float64, label="g -> cm/s^2 -> m/s^2 chain")
+    x = jnp.asarray([0.01, 0.5, 2.0])
+    via_exp = jnp.exp(jnp.log(x) + shift)
+    assert_array_roundoff(
+        via_exp, units.convert_acceleration(x, "g", "m/s^2"), n_ops=8, dtype=x.dtype, label="exp(ln x + shift)"
+    )
+    with pytest.raises(ValueError, match="unknown acceleration unit"):
+        units.ln_acceleration_shift("ft/s^2", "m/s^2")
+    monkeypatch.setattr(prov, "_load", lambda: UNVERIFIED_REGISTRY)
+    with pytest.raises(prov.UnverifiedReference, match="standard_gravity"):
+        units.ln_acceleration_shift("g", "m/s^2")

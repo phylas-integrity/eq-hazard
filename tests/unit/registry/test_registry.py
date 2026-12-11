@@ -1,6 +1,7 @@
 """Model registry: explicit immutable tuple, select() filters, unique keys, empty selection is an error."""
 
 import dataclasses
+import pathlib
 import subprocess
 import sys
 
@@ -93,3 +94,40 @@ def test_entries_are_frozen():
     """A ModelEntry cannot be mutated after registration."""
     with pytest.raises(dataclasses.FrozenInstanceError):
         ROWS[0].factory = lambda: None  # type: ignore[misc]  # why: frozen row; assignment must raise
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Phase 03 slot scaffold (contract phase-03 section 2.12; lesson 10)
+# ---------------------------------------------------------------------------------------------------------
+GMM_SLOTS = {
+    "ask14": ("W1", "ask14", "ASK14"),
+    "bssa14": ("W2", "bssa14", "BSSA14"),
+    "cb14": ("W3", "cb14", "CB14"),
+    "correlation.bj08": ("W7", "bj08", "BJ08"),
+    "cy14": ("W4", "cy14", "CY14"),
+    "i14": ("W5", "i14", "I14"),
+}
+SEPARATOR = "# " + "-" * (len("# ----------------------------------------------------------------------------") - 2)
+
+
+def test_gmm_slots_one_per_module_between_unchanged_separators():
+    """Each GMM module owns one import slot and one tuple slot: a comment line right after a separator line.
+
+    The worker that adds a module keeps the comment and puts its import (or splat) line directly after it, so the
+    test holds before and after the worker's commit; it fails if a slot is missing, doubled or loses its separator.
+    """
+    lines = pathlib.Path(entries.__file__).read_text(encoding="utf-8").splitlines()
+    for module, (worker, slug, upper) in GMM_SLOTS.items():
+        for comment, filled in (
+            (f"# slot-import-gmm: {slug} ({worker})", f"from eqhazard.gmm.{module} import ENTRIES as {upper}_ENTRIES"),
+            (f"# slot-all-gmm: {slug} ({worker})", f"*{upper}_ENTRIES,"),
+        ):
+            hits = [i for i, line in enumerate(lines) if line.strip() == comment]
+            assert len(hits) == 1, f"{module}: expected one slot {comment!r}, found {len(hits)}"
+            at = hits[0]
+            assert lines[at - 1] == SEPARATOR or lines[at - 1].strip() == SEPARATOR.strip(), f"{module}: no separator"
+            follower = lines[at + 1].strip()
+            assert follower == filled or follower.startswith("#") or follower == "", (
+                f"{module}: unexpected {follower!r}"
+            )
+            assert lines.count(filled) <= 1

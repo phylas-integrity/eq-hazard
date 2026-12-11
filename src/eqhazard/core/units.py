@@ -47,6 +47,7 @@ __all__ = [
     "convert_length",
     "convert_moment",
     "convert_time",
+    "ln_acceleration_shift",
     "magnitude_from_moment",
     "moment_from_magnitude",
     "moment_magnitude_constants",
@@ -391,3 +392,154 @@ def magnitude_from_moment(M0: Float[Array, "*b"]) -> Float[Array, "*b"]:  # why:
 
 
 # END phase 04 region (IF-04b)
+
+
+# =========================================================================================================
+# BEGIN phase 08 region (IF-8): stress, density and velocity conversions (owner: Phase 08 W0a).
+# Exact definitional factors (DECISIONS-08 D2), not registry values. Moment, moment magnitude, angle and area are
+# Phase 04 IF-04b, above; this region never defines them. ``VELOCITY_UNITS`` (Phase 02, ``("m/s",)``) is left as is,
+# because IM units are read from it as ``VELOCITY_UNITS[0]``; the wider set accepted by ``convert_velocity`` is
+# ``VELOCITY_CONVERSION_UNITS``.
+# =========================================================================================================
+__all__ += [
+    "DENSITY_UNITS",
+    "STRESS_UNITS",
+    "VELOCITY_CONVERSION_UNITS",
+    "convert_density",
+    "convert_stress",
+    "convert_velocity",
+]
+
+STRESS_UNITS = ("Pa", "bar", "MPa")
+DENSITY_UNITS = ("kg/m^3", "g/cm^3")
+VELOCITY_CONVERSION_UNITS = ("m/s", "km/s", "cm/s")
+
+_PA_PER_BAR = 1.0e5  # exact: the bar is defined as 100 000 Pa, not a reference value
+_PA_PER_MPA = 1.0e6  # exact SI prefix mega, not a reference value
+_KG_M3_PER_G_CM3 = 1.0e3  # exact: 1 g = 1e-3 kg and 1 cm^3 = 1e-6 m^3, not a reference value
+
+# unit -> (numerator, denominator) of its size in the base unit (Pa, kg/m^3, m/s); one correctly rounded operation
+# results when either the numerator or the denominator of the combined ratio is 1.
+_STRESS_SIZE = {"Pa": (1.0, 1.0), "bar": (_PA_PER_BAR, 1.0), "MPa": (_PA_PER_MPA, 1.0)}
+_DENSITY_SIZE = {"kg/m^3": (1.0, 1.0), "g/cm^3": (_KG_M3_PER_G_CM3, 1.0)}
+_VELOCITY_SIZE = {"m/s": (1.0, 1.0), "km/s": (_M_PER_KM, 1.0), "cm/s": (1.0, _CM_PER_M)}
+
+
+def _convert_sized(
+    x: Float[Array, "..."], src: str, dst: str, sizes: dict[str, tuple[float, float]], kind: str
+) -> Float[Array, "..."]:
+    """Convert ``x`` from ``src`` to ``dst`` with the size table ``sizes``; ``kind`` names the quantity in errors."""
+    for u in (src, dst):
+        if u not in sizes:
+            raise ValueError(f"unknown {kind} unit {u!r}; expected one of {tuple(sizes)}")
+    if src == dst:
+        return x
+    num_src, den_src = sizes[src]
+    num_dst, den_dst = sizes[dst]
+    return x * (num_src * den_dst) / (den_src * num_dst)
+
+
+def convert_stress(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert stress (stress drop) between ``"Pa"``, ``"bar"`` (1 bar = 10^5 Pa, exact) and ``"MPa"``.
+
+    Parameters
+    ----------
+    x : Array
+        Stress in ``src`` units.
+    src, dst : str
+        Source and destination unit names, members of ``STRESS_UNITS``.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units; linear, differentiable in forward and reverse mode.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    return _convert_sized(x, src, dst, _STRESS_SIZE, "stress")
+
+
+def convert_density(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert density between ``"kg/m^3"`` and ``"g/cm^3"`` (1 g/cm^3 = 10^3 kg/m^3, exact).
+
+    Parameters
+    ----------
+    x : Array
+        Density in ``src`` units.
+    src, dst : str
+        Source and destination unit names, members of ``DENSITY_UNITS``.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    return _convert_sized(x, src, dst, _DENSITY_SIZE, "density")
+
+
+def convert_velocity(x: Float[Array, "..."], src: str, dst: str) -> Float[Array, "..."]:
+    """Convert velocity between ``"m/s"``, ``"km/s"`` and ``"cm/s"`` (SI prefixes, exact).
+
+    Parameters
+    ----------
+    x : Array
+        Velocity in ``src`` units.
+    src, dst : str
+        Source and destination unit names, members of ``VELOCITY_CONVERSION_UNITS``.
+
+    Returns
+    -------
+    Array
+        Same shape and dtype as ``x``, in ``dst`` units. ``cm/s`` to ``m/s`` is one IEEE division by 100.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    """
+    return _convert_sized(x, src, dst, _VELOCITY_SIZE, "velocity")
+
+
+# END phase 08 region (IF-8)
+
+
+# =========================================================================================================
+# BEGIN phase 03 region (contract phase-03 section 2.2): the ln shift between acceleration units (S1).
+# Phases 02 and 04 add their own regions above; nothing in this region is read by them.
+# =========================================================================================================
+def ln_acceleration_shift(src: str, dst: str) -> float:
+    """Return ``ln(convert_acceleration(1, src, dst))``, the additive shift of ln SA between two units.
+
+    A ground-motion model predicts ``ln Y`` with ``Y`` in g; ``ln Y[m/s^2] = ln Y[g] + ln_acceleration_shift("g",
+    "m/s^2")`` (S1). Only this module adds ``ln g_n`` (lesson 5). The factor is formed in Python floats so the
+    shift does not depend on the JAX default dtype.
+
+    Parameters
+    ----------
+    src, dst : str
+        Source and destination acceleration units (``ACCELERATION_UNITS``).
+
+    Returns
+    -------
+    float
+        ``ln(a[dst] / a[src])`` for one physical acceleration ``a``; 0.0 when ``src == dst``.
+
+    Raises
+    ------
+    ValueError
+        For an unknown unit name.
+    eqhazard.testing.provenance.UnverifiedReference
+        If ``"g"`` is involved and ``standard_gravity`` is UNVERIFIED.
+    """
+    return math.log(_ms2_per_unit(src) / _ms2_per_unit(dst))
+
+
+# END phase 03 region (contract phase-03 section 2.2)

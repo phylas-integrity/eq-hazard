@@ -1,9 +1,10 @@
-"""Every shipped reference is UNVERIFIED, so reference(key) refuses each one.
+"""Every reference that is not yet VERIFIED is refused by reference(key).
 
 Iterates over every key in the shipped registry (read through ``eqhazard.testing.provenance.REGISTRY``),
-calls ``reference(key)`` and shows that it raises ``UnverifiedReference`` for all of them, printing the primary
-source each entry is waiting for. This is deliberate: no reference value is entered from memory, so a test
-that needs a reference fails loudly instead of passing on an unchecked number.
+calls ``reference(key)`` and shows that it raises ``UnverifiedReference`` for every entry that is not yet VERIFIED,
+printing the primary source each entry is waiting for; verified entries are shown as ACCEPTED. This is deliberate:
+no reference value is entered from memory, so a test that needs a
+reference fails loudly instead of passing on an unchecked number.
 
 Run with ``uv run python examples/03_unverified_references_refuse.py``.
 """

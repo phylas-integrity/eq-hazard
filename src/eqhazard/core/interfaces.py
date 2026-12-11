@@ -146,6 +146,9 @@ class ModelMetadata:
         Family label used by ``registry.select(family=...)``, e.g. ``"gmm"``, ``"im"``.
     dtypes_verified : frozenset of str
         Dtypes the verification tier covers.
+    reference_keys : tuple of str
+        Reference-registry keys (containers or leaves) the model reads; tests derive their ``reference_blocked``
+        marks from their status (IF-3, Phase 03).
     """
 
     key: str
@@ -159,6 +162,7 @@ class ModelMetadata:
     oracles: tuple[str, ...] = ()
     family: str = ""
     dtypes_verified: frozenset[str] = frozenset({"float64"})
+    reference_keys: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Reject an empty key."""
@@ -374,6 +378,9 @@ class RuptureContext(eqx.Module):
         Depth to top of rupture and down-dip width [km].
     rjb, rrup, rx : Array of shape ``(scenario,)``
         Joyner-Boore distance, rupture distance and signed strike-normal distance [km].
+    ry0, zhyp : Array of shape ``(scenario,)`` or None
+        Distance off the end of the rupture along strike [km] and hypocentre depth [km] (IF-3, Phase 03);
+        None means unknown, and a model that needs one raises ``ValueError`` naming it.
     estimated : tuple of str
         Names of inputs that were estimated rather than given (static metadata, see rules/hazard.md).
     """
@@ -386,6 +393,8 @@ class RuptureContext(eqx.Module):
     rjb: Float[Array, " scenario"]
     rrup: Float[Array, " scenario"]
     rx: Float[Array, " scenario"]
+    ry0: Float[Array, " scenario"] | None = None
+    zhyp: Float[Array, " scenario"] | None = None
     estimated: tuple[str, ...] = eqx.field(static=True, default=())
 
 
@@ -396,15 +405,20 @@ class SiteContext(eqx.Module):
     ----------
     vs30 : Array of shape ``(scenario,)``
         Time-averaged shear-wave velocity of the top 30 m [m/s].
-    z1p0, z2p5 : Array of shape ``(scenario,)``
-        Depths to Vs = 1.0 km/s and 2.5 km/s [km].
+    z1p0, z2p5 : Array of shape ``(scenario,)`` or None
+        Depths to Vs = 1.0 km/s and 2.5 km/s [km]; None means unknown (IF-3): each ground-motion model then
+        applies its own paper's default relation and records it in ``GMMPrediction.estimated``.
+    vs30_measured : Bool Array of shape ``(scenario,)`` or None
+        True where Vs30 was measured rather than inferred (IF-3); a model whose sigma needs it raises
+        ``ValueError`` naming it when None.
     estimated : tuple of str
         Names of inputs that were estimated rather than given.
     """
 
     vs30: Float[Array, " scenario"]
-    z1p0: Float[Array, " scenario"]
-    z2p5: Float[Array, " scenario"]
+    z1p0: Float[Array, " scenario"] | None = None
+    z2p5: Float[Array, " scenario"] | None = None
+    vs30_measured: Bool[Array, " scenario"] | None = None
     estimated: tuple[str, ...] = eqx.field(static=True, default=())
 
 
@@ -596,12 +610,16 @@ class GMMPrediction(eqx.Module):
         Median ln SA.
     tau, phi, sigma : Array of shape ``(scenario, period)``
         Between-event, within-event and total standard deviations, ``sigma^2 = tau^2 + phi^2``.
+    estimated : tuple of str
+        Inputs the model estimated rather than received (IF-3, static metadata); entries read
+        ``"<input>=<reference key>:<locator>"``.
     """
 
     mean_ln: Float[Array, "scenario period"]
     tau: Float[Array, "scenario period"]
     phi: Float[Array, "scenario period"]
     sigma: Float[Array, "scenario period"]
+    estimated: tuple[str, ...] = eqx.field(static=True, default=())
 
 
 class RuptureSet(eqx.Module):

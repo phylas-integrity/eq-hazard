@@ -56,10 +56,19 @@ def test_provenance_rules_script_prints_the_full_table_and_mixed_suite():
 
 
 def test_unverified_references_script_refuses_every_registry_key():
-    """03 exits 0, shows every registry key refused with status=UNVERIFIED and never accepts one."""
+    """03 exits 0, refuses every key that is not a VERIFIED leaf and accepts exactly the VERIFIED leaves."""
+    import tomllib
+
+    from eqhazard.testing.provenance import REGISTRY
+
+    entries = tomllib.loads(REGISTRY.read_text(encoding="utf-8"))
+    # reference(key) accepts only a leaf entry whose own status is VERIFIED; a split container key is refused.
+    verified = {k for k, v in entries.items() if v.get("status") == "VERIFIED"}
     out = _run("03_unverified_references_refuse.py")
-    assert "Registry keys found: 32" in out
-    assert "Refused 32 of 32 references." in out
-    assert out.count("status=UNVERIFIED") == 32
-    assert "ACCEPTED" not in out
+    total = len(entries)
+    refused = total - len(verified)
+    assert f"Registry keys found: {total}" in out
+    assert f"Refused {refused} of {total} references." in out
+    assert out.count("status=UNVERIFIED") == refused
+    assert set(re.findall(r"^ACCEPTED (\S+)$", out, flags=re.M)) == verified
     assert "This is deliberate." in out

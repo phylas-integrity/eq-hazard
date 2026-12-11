@@ -41,9 +41,9 @@ tag name to count; a mixed suite is never collapsed to one label.
 uv run python examples/03_unverified_references_refuse.py
 ```
 
-Iterates over every key in the shipped reference registry and calls `reference(key)`. Each call raises
-`UnverifiedReference` because every entry is `UNVERIFIED`; the script prints the primary source each one is
-waiting for and ends with `Refused 32 of 32 references.` This is deliberate: no value is entered from
+Iterates over every key in the shipped reference registry and calls `reference(key)`. Each entry that is not yet
+`VERIFIED` raises `UnverifiedReference`; the script prints the primary source each one is waiting for, shows the
+verified ones as `ACCEPTED` and ends with a `Refused N of M references.` line. This is deliberate: no value is entered from
 memory, so nothing can pass on an unchecked number.
 
 ## Tests

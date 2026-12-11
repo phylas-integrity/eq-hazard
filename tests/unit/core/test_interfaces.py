@@ -154,3 +154,43 @@ def test_wrong_shape_data_class_rejected():
     """Mismatched named dims across fields are rejected by the jaxtyping hook."""
     with pytest.raises(jaxtyping.TypeCheckError):
         I.GMMPrediction(jnp.ones((3, 2)), jnp.ones((3, 2)), jnp.ones((3, 2)), jnp.ones((3, 5)))
+
+
+# =========================================================================================================
+# Phase 03 (IF-3): optional site and rupture inputs, estimated entries on predictions, reference keys
+# =========================================================================================================
+def test_if3_optional_inputs_are_empty_pytree_nodes_and_estimated_is_static():
+    """IF-3: None inputs add no pytree leaf, ``estimated`` is static aux data, and jit sees both.
+
+    Law: an unknown input (None) must not become a traced leaf, so one compiled function serves a site with and
+    without ``z1p0`` and ``vs30_measured``; ``estimated`` strings are static metadata, never arrays.
+    Reference key: none.
+    """
+    import jax
+
+    n = jnp.ones(3)
+    bare = I.SiteContext(n)
+    full = I.SiteContext(n, n, n, vs30_measured=jnp.array([True, False, True]))
+    assert len(jax.tree_util.tree_leaves(bare)) == 1
+    assert len(jax.tree_util.tree_leaves(full)) == 4
+    assert jax.tree_util.tree_structure(bare) != jax.tree_util.tree_structure(full)
+    pred = I.GMMPrediction(*(jnp.ones((3, 2)),) * 4, estimated=("z1p0=k:loc",))
+    other = I.GMMPrediction(*(jnp.ones((3, 2)),) * 4, estimated=("z2p5=k:loc",))
+    assert len(jax.tree_util.tree_leaves(pred)) == 4
+    assert jax.tree_util.tree_structure(pred) != jax.tree_util.tree_structure(other)
+    seen = []
+
+    @eqx.filter_jit
+    def f(site, prediction):
+        seen.append((site.z1p0 is None, prediction.estimated))
+        return prediction.mean_ln * jnp.sum(site.vs30)
+
+    assert float(f(bare, pred)[0, 0]) == 3.0
+    assert float(f(full, pred)[0, 0]) == 3.0
+    assert seen == [(True, ("z1p0=k:loc",)), (False, ("z1p0=k:loc",))]
+    vm = jax.vmap(lambda v: I.SiteContext(v).vs30 * 2.0)(jnp.ones((4, 3)))
+    assert vm.shape == (4, 3)
+    md = I.ModelMetadata("k", "n", reference_keys=("ask14", "kaklamanos2011"))
+    assert md.reference_keys == ("ask14", "kaklamanos2011")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        md.reference_keys = ()  # type: ignore[misc]  # why: frozen metadata; assignment must raise
