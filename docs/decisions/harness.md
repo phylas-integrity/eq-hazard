@@ -18,7 +18,7 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fd3751141a9519799f1cb8f871e5e7ebbcc4346ceb7348bdce03a8ee077dfde7` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `e79d4b28161e2a515e997794097f03c66c656bb2f97f5d7b6f77ee0c4a7990dd` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6e92339b849096de069a33c9acbf7997d4a28c64b5441dd4414185bd85a1f357` |
 | `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0066d81e81f368d691c9ec0334b1571abcc7cd717a5d32f90960ef36c126e4e6` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
 | `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6ff99fa0dacc47a9cf5870f480fd004bd47965b92c3c1bde436a17a33878923e` |
@@ -189,3 +189,13 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
   `python -c` writers that build the path from pieces are not seen. A forged record whose sha is an older commit that differs from HEAD only under `artifacts/gates/` is accepted by design (the code is the same); the records themselves are now path-protected.
 - The import table's sha256 column was refreshed for `scripts/gate.py`, `tests/harness/test_gate_script.py` and `tests/harness/test_hooks.py`, which this round edited
   (`test_real_harness_record_matches_working_tree` compares them). The manifest was refreshed twice in this round: once before that table was refreshed, once after; the final state is `--check` clean.
+
+## Changes after the seventh independent verification of gate 00
+
+- `.claude/hooks/protect-bash.sh`: the hook turned newlines into spaces before testing for chain characters, so `python scripts/gate.py --status` followed by a line break and
+  `rm phase_gates.json` looked like one plain sanctioned command and took the early exit 0. CR is now converted to a line break (it used to be deleted, which joined the two lines),
+  and a line break in the command disables the sanctioned-writer early exit, exactly as `;` does. CRLF and lone-CR variants are covered.
+- Same hook: a redirect whose target is a glob (`> phase_g*.json`, `> src/eqhazard/testing/toleranc*.py`, quoted or not) is blocked when its basename (at least 5 literal characters)
+  can match a protected basename (`phase_gates.json`, `tolerances.py`, `claude.md`, `settings.json`, the sanctioned scripts and so on). `> *.md` and `> out*.txt` stay allowed.
+- New tests in `tests/harness/test_hooks.py` (red first: 24 failed against the old hook): newline/CR chained writes after `gate.py`, `write_table.py` and `regen_golden.py`, glob redirect targets, and benign controls.
+- The import table's sha256 for `tests/harness/test_hooks.py` was refreshed; the manifest was refreshed once, at the end of the round.

@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "verifier5: hook exits 0 for relative paths when cwd is a subdirectory and for \\??\\GLOBALROOT / \\??\\UNC paths; check_tables accepts case-alias registry path data/ALPHA.csv; protect_manifest.py --update not blocked",
- "sha": "06c1b3c5551e535d5f31c8d396374156804e7dcd",
- "time": "2026-12-08T15:48:18.727725+00:00"
+ "note": "check 00 PASS 16/16, but protect-bash.sh bypass: an allowed gate/write_table/regen_golden command followed by a newline and a write command exits 0 (newline->space happens before the metachar test), e.g. 'python scripts/gate.py --status<LF>rm phase_gates.json' rc=0; also 'echo x > phase_g*.json' rc=0. P00-C16 requires exit 2 on write commands targeting protected paths.",
+ "sha": "901c25b8e4c5e984ffa4f722fadaf0027d4b5f78",
+ "time": "2026-12-11T20:51:56.634915+00:00"
 }

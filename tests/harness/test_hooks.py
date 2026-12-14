@@ -746,7 +746,12 @@ PROTECTED_6 = [
     "Kickoff.md",
     "kickoff_notes.MD",
 ]
-ALLOWED_6 = ["artifacts/other/run.json", "artifacts/gates_notes.txt", "docs/kickoff_notes.txt", ".github/workflows/fast.yml"]
+ALLOWED_6 = [
+    "artifacts/other/run.json",
+    "artifacts/gates_notes.txt",
+    "docs/kickoff_notes.txt",
+    ".github/workflows/fast.yml",
+]
 
 
 @pytest.mark.private_harness
@@ -792,3 +797,61 @@ def test_settings_deny_every_protect_manifest_spelling_and_hooks_path():
     ):
         assert entry in deny, entry
     assert not any("--update" in e and "protect_manif" in e for e in deny), "the flag-text entries are superseded"
+
+
+# Seventh verifier round: newline/CR chaining after a sanctioned writer, glob redirect targets.
+def _bash_hook(command: str, mode: str, shims):
+    return _run("protect-bash.sh", {"tool_input": {"command": command}}, project=str(ROOT), path=_jq_path(mode, shims))
+
+
+NEWLINE_CHAIN = [
+    "python scripts/gate.py --status\nrm phase_gates.json",
+    "python scripts/gate.py --status\r\nrm phase_gates.json",
+    "python scripts/gate.py --status\rrm phase_gates.json",
+    "python scripts/gate.py --status\nmv x src/eqhazard/testing/tolerances.py",
+    "python scripts/write_table.py a\nrm .claude/settings.json",
+    "python scripts/write_table.py a\r\nrm .claude/settings.json",
+    "python scripts/regen_golden.py a --reason x\nrm CLAUDE.md",
+    "python scripts/regen_golden.py a --reason x\r\nrm CLAUDE.md",
+]
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("command", NEWLINE_CHAIN)
+def test_protect_bash_blocks_newline_and_cr_chained_writes(command, mode, shims):
+    """A line break chains commands; the sanctioned-writer early exit must not take it."""
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 2, (command, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "echo x > phase_g*.json",
+        "echo x >> phase_g?tes.json",
+        "echo x > 'tolerances.p*'",
+        "echo x > src/eqhazard/testing/toleranc*.py",
+    ],
+)
+def test_protect_bash_blocks_glob_redirect_targets(command, mode, shims):
+    """A glob redirect target that can expand to a protected name is blocked."""
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 2, (command, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python scripts/gate.py --status",
+        "python scripts/gate.py --status\n",
+        "echo x > out*.txt",
+        "echo x > *.md",
+        "ls\npwd",
+    ],
+)
+def test_protect_bash_seventh_round_allows_benign(command, mode, shims):
+    """Plain sanctioned commands, a trailing newline and unrelated globs stay allowed."""
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 0, (command, r.returncode, r.stderr)
