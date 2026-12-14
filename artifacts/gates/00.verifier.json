@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "check 00 PASS 16/16, but protect-bash.sh bypass: an allowed gate/write_table/regen_golden command followed by a newline and a write command exits 0 (newline->space happens before the metachar test), e.g. 'python scripts/gate.py --status<LF>rm phase_gates.json' rc=0; also 'echo x > phase_g*.json' rc=0. P00-C16 requires exit 2 on write commands targeting protected paths.",
- "sha": "901c25b8e4c5e984ffa4f722fadaf0027d4b5f78",
- "time": "2026-12-11T20:51:56.634915+00:00"
+ "note": "8th verifier. Fix7 newline/CR/glob-redirect verified closed. Open: (1) protect-paths allows ~/eq-hazard/phase_gates.json (tilde not expanded; rc=0) - Edit tool expands ~; (2) protect-bash allows glob ARGUMENTS to write verbs (rm phase_g*, mv x phase_*.json, tee tolerance*) and backslash/quote splitting (rm phase_ga\\tes.json, phase_ga''tes.json), phase_gates.json not in manifest; (3) settings deny evaded by option order: git commit -m x --no-verify, -nm, -m x -n match allow git commit -m *; (4) P00-C01 fresh-clone init.sh did not finish in this run (hung >2h wall after 3:09PM; earlier record passed). Other criteria test files all green (no failures).",
+ "sha": "387452eaf797c9b3bcbac9f6e8203fdd3ca9c336",
+ "time": "2026-12-14T16:21:14.928129+00:00"
 }
