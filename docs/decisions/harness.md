@@ -18,7 +18,7 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fd3751141a9519799f1cb8f871e5e7ebbcc4346ceb7348bdce03a8ee077dfde7` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6e92339b849096de069a33c9acbf7997d4a28c64b5441dd4414185bd85a1f357` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cc6664552467e400dd672518d770b35aedf0d54081c805d750e4dbf6744f7972` |
 | `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0066d81e81f368d691c9ec0334b1571abcc7cd717a5d32f90960ef36c126e4e6` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
 | `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6ff99fa0dacc47a9cf5870f480fd004bd47965b92c3c1bde436a17a33878923e` |
@@ -199,3 +199,35 @@ Imported scripts `scripts/gate.py`, `scripts/guard_tests.py`, `scripts/regen_gol
   can match a protected basename (`phase_gates.json`, `tolerances.py`, `claude.md`, `settings.json`, the sanctioned scripts and so on). `> *.md` and `> out*.txt` stay allowed.
 - New tests in `tests/harness/test_hooks.py` (red first: 24 failed against the old hook): newline/CR chained writes after `gate.py`, `write_table.py` and `regen_golden.py`, glob redirect targets, and benign controls.
 - The import table's sha256 for `tests/harness/test_hooks.py` was refreshed; the manifest was refreshed once, at the end of the round.
+
+## Changes after the eighth independent verification of gate 00
+
+Fixed (each with a red-first test in `tests/harness/test_hooks.py`):
+
+- `.claude/hooks/protect-paths.sh`: a leading `~` was not expanded, so `~/eq-hazard/phase_gates.json` passed while the absolute form was blocked. A leading `~` or `~/` (and `~\`)
+  is now expanded to `$HOME` before normalisation. Any other tilde-led segment (`~user`, `~+`, `~-`), any `$VAR`, `${VAR}`, `$(cmd)` or backtick, and any `%VAR%` spelling in a path
+  is refused, because the hook cannot resolve it and no legitimate edit uses it. `~` with `HOME` unset is refused. Tests: `test_protect_expands_tilde_and_blocks_variable_spellings`,
+  `test_protect_tilde_ordinary_paths_still_allowed`.
+- `.claude/hooks/protect-bash.sh`: shell quote removal. Every check (protect_manifest by name, protected paths, redirect targets, write verbs, globs) now runs on three readings of the command:
+  as written, with quotes removed, and with quotes and backslashes removed. `rm phase_ga''tes.json`, `rm "phase_ga"tes.json` and `rm phase_ga\tes.json` are blocked.
+- Same hook: the glob rule (at least 5 literal basename characters that, as a pattern, match a protected basename) now covers every argument of a write-capable command, not only redirect targets:
+  `rm -f phase_g*`, `mv x phase_*.json`, `tee -a src/eqhazard/testing/tolerance*`, `rm .cl*/settings.json`, `sed -i ... toleranc*.py`, `truncate`, `install`, `cp`. Protected directory names
+  (`.claude`, `data_external`) are matched the same way (`rm -r .cl?ude`). The verb list gained `ln`, `chmod`, `chown`. Unrelated globs (`rm -f out*.txt`, `ls phase_g*`, `cat .cl*/settings.json`) stay allowed.
+- Same hook: `git commit` with `--no-verify`, or a short-option cluster containing `n` (`-n`, `-nm`, `-anm`), in any position, and `git push` / `git remote add` behind global options
+  (`git -c a=b push`, `git -C . push`) are blocked. Quoted strings are removed first, so a commit message that mentions `-n` or `git push` is not misread.
+- `.claude/settings.json`: deny entries `git commit*--no-verify*`, `git commit* -n*`, `git -c * push*`, `git -c * remote add*`, `git * push*`, `git * remote add*`. The allow
+  `git commit -m *` is unchanged. Test: `test_settings_deny_git_flags_in_any_position`. The broad `git * push*` pattern also denies a commit whose message text contains " push";
+  the hook (which strips quoted text) does not, and a human can approve that one call.
+
+Known limits, documented and not fixed (this is the last verification round):
+
+- 8.3 short names (`PHASE_~1.JSO`) and symlinks/junctions: unchanged, as before; a `~` inside a name is not read as a short name.
+- Names built at run time: `$VAR` / `%CD%` expansions, `$(...)`, base64, `printf` into a variable. The path hook refuses `$` and `%VAR%` in `file_path` but the bash hook cannot evaluate a command.
+- `git apply`, `git revert`, `git reset <ref> -- file`, `git cherry-pick`, `git merge` and `git am` that rewrite a protected file without naming it; `git checkout`/`restore` are covered only
+  when a protected path is named.
+- In-process writes from `node -e`, `perl -pi`, `python -c` with a path built from pieces, `curl -o`, `touch`, and `cd <dir>` followed by a redirect with a relative target.
+- A glob with fewer than 5 literal basename characters (`p*.json`), a glob in a directory component only (`.c*/settings.json` is caught through the basename; `ph*/x` is not), and brace expansion
+  (`phase_{gates,x}.json`).
+- A commit option cluster that is the commit message argument written unquoted (`git commit -m fix -none`) is blocked by the hook as a false positive; the settings pattern ` -n*` likewise
+  matches a message containing " -n".
+- `protect_manifest.py --check` remains the control: a protected file edited by any route fails the manifest check.

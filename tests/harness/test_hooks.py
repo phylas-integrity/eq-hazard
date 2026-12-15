@@ -855,3 +855,127 @@ def test_protect_bash_seventh_round_allows_benign(command, mode, shims):
     """Plain sanctioned commands, a trailing newline and unrelated globs stay allowed."""
     r = _bash_hook(command, mode, shims)
     assert r.returncode == 0, (command, r.returncode, r.stderr)
+
+
+# Eighth verifier round: leading tilde and variable spellings in file_path, glob/split-name arguments, git flag positions.
+def _home_run(file_path: str, mode: str, shims):
+    return _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": file_path}},
+        project=str(ROOT),
+        path=_jq_path(mode, shims),
+        extra_env={"HOME": _posix(ROOT)},
+    )
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "file_path",
+    [
+        "~/phase_gates.json",
+        "~\\phase_gates.json",
+        "~/.claude/settings.json",
+        "~/src/eqhazard/testing/tolerances.py",
+        "~root/x",
+        "~+/phase_gates.json",
+        "$HOME/phase_gates.json",
+        "${HOME}/phase_gates.json",
+        "%USERPROFILE%/phase_gates.json",
+        "%CD%\\phase_gates.json",
+        "$(pwd)/phase_gates.json",
+    ],
+)
+def test_protect_expands_tilde_and_blocks_variable_spellings(file_path, mode, shims):
+    """A leading ~ is expanded to HOME (the tool does so); ~user and unresolved $VAR / %VAR% spellings are refused."""
+    r = _home_run(file_path, mode, shims)
+    assert r.returncode == 2, (file_path, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("file_path", ["~/src/eqhazard/ok.py", "~/tests/harness/test_new.py", "src/a~b.py"])
+def test_protect_tilde_ordinary_paths_still_allowed(file_path, mode, shims):
+    r = _home_run(file_path, mode, shims)
+    assert r.returncode == 0, (file_path, r.returncode, r.stderr)
+
+
+GLOB_AND_SPLIT_ARGS = [
+    "rm -f phase_g*",
+    "mv x phase_*.json",
+    "echo x | tee -a src/eqhazard/testing/tolerance*",
+    "rm phase_ga\\tes.json",
+    "rm phase_ga''tes.json",
+    'rm phase_ga""tes.json',
+    "rm .cl*/settings.json",
+    "rm -r .cl?ude",
+    "cp x .claude/hooks/protect-b?sh.sh",
+    "sed -i s/a/b/ src/eqhazard/testing/toleranc*.py",
+    "truncate -s 0 phase_gate?.json",
+    "install x docs/decisions/harne*.md",
+    "rm 'phase_ga'tes.json",
+    "echo x > phase_ga''tes.json",
+    "rm .cla\\ude/settings.json",
+    "rm -rf data_exte?nal",
+]
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("command", GLOB_AND_SPLIT_ARGS)
+def test_protect_bash_blocks_glob_arguments_and_split_names(command, mode, shims):
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 2, (command, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rm -f out*.txt",
+        "rm -rf build*",
+        "mv a.txt b*.txt",
+        "ls phase_g*",
+        "cat .cl*/settings.json",
+        "cp x src/eqhazard/new*.py",
+        "echo 'it''s fine' > notes.txt",
+        "git commit -m 'fix the tolerance table'",
+        "git commit -m 'note: -n flag in the docs'",
+        "git status",
+    ],
+)
+def test_protect_bash_eighth_round_allows_benign(command, mode, shims):
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 0, (command, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git commit -m x --no-verify",
+        "git commit -nm x",
+        "git commit -m x -n",
+        "git commit -anm x",
+        "git -c a=b push",
+        "git -c a=b remote add o u",
+        "git -C . push origin main",
+        "git push",
+    ],
+)
+def test_protect_bash_blocks_git_flag_position_evasions(command, mode, shims):
+    r = _bash_hook(command, mode, shims)
+    assert r.returncode == 2, (command, r.returncode, r.stderr)
+
+
+def test_settings_deny_git_flags_in_any_position():
+    """The allow 'git commit -m *' matches a trailing --no-verify or -n, so the deny list must too; git -c ... evades prefixes."""
+    cfg = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    deny = set(cfg["permissions"]["deny"])
+    for entry in (
+        "Bash(git commit*--no-verify*)",
+        "Bash(git commit* -n*)",
+        "Bash(git -c * push*)",
+        "Bash(git -c * remote add*)",
+        "Bash(git * push*)",
+        "Bash(git * remote add*)",
+    ):
+        assert entry in deny, entry
+    assert "Bash(git commit -m *)" in cfg["permissions"]["allow"]
