@@ -18,7 +18,7 @@ Substitutions applied (A0): `src/cfdlab/` to `src/eqhazard/`, `cfdlab.`/`import 
 | `tests/harness/_bash.py` | `tests/harness/_bash.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `57af1e14cd8b8bdcdcd42516ce94b72a31dab124aa55938050e14848bc4aee6f` |
 | `tests/harness/test_gate_script.py` | `tests/harness/test_gate_script.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `fd3751141a9519799f1cb8f871e5e7ebbcc4346ceb7348bdce03a8ee077dfde7` |
 | `tests/harness/test_guard_selftest.py` | `tests/harness/test_guard_selftest.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `2b189aeaae97b9446ee8582a5b55eaec3adb4c012016d89e1758b1c25e3c7a2b` |
-| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `cc6664552467e400dd672518d770b35aedf0d54081c805d750e4dbf6744f7972` |
+| `tests/harness/test_hooks.py` | `tests/harness/test_hooks.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0ce919b17889c456cca330a01354961018b04ab0820acc7d99609a517f1608e4` |
 | `tests/harness/test_init.py` | `tests/harness/test_init.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `0066d81e81f368d691c9ec0334b1571abcc7cd717a5d32f90960ef36c126e4e6` |
 | `tests/harness/test_jaxtyping_hook.py` | `tests/harness/test_jaxtyping_hook.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `b132753b14880e945efa1c663fae49f1f1462d02ca8d6ad27016d2cccc2c1d3f` |
 | `tests/harness/test_provenance.py` | `tests/harness/test_provenance.py` | `0284b8e5b74661884684eac0eb8ec644f40fb418` | `6ff99fa0dacc47a9cf5870f480fd004bd47965b92c3c1bde436a17a33878923e` |
@@ -231,3 +231,26 @@ Known limits, documented and not fixed (this is the last verification round):
 - A commit option cluster that is the commit message argument written unquoted (`git commit -m fix -none`) is blocked by the hook as a false positive; the settings pattern ` -n*` likewise
   matches a message containing " -n".
 - `protect_manifest.py --check` remains the control: a protected file edited by any route fails the manifest check.
+
+## Changes after the ninth independent verification of gate 00
+
+Fixed (each with a red-first test in `tests/harness/test_hooks.py`):
+
+- P00-C01 fresh-clone failure: the tilde cases of `test_protect_expands_tilde_and_blocks_variable_spellings` passed in the main tree and failed in a clone under the Windows temp directory.
+  Cause: Git Bash (MSYS) rewrites a forward-slash `HOME` under the temp directory to `/tmp/...` but leaves a backslash `CLAUDE_PROJECT_DIR` as `C:\Users\...\Temp\...`, so `~/phase_gates.json`
+  resolved to a path that never matched the project root. `.claude/hooks/protect-paths.sh` now reads a `/tmp/...` spelling of `HOME` or of the project directory in its Windows form
+  (`cygpath -m`, when present) before comparing. Tests: `test_protect_tilde_with_project_under_temp_dir` (project in pytest's `tmp_path`, `HOME` in posix and native spelling, backslash
+  project) and the negative control `test_protect_tilde_home_elsewhere_is_allowed` (`HOME` outside the project is allowed); the existing helper now gives project and `HOME` the same spelling.
+- `.claude/hooks/protect-bash.sh`: `git commit` options that are prefixes of `--no-verify` (`--no-v`, `--no-ve`, `--no-ver`, `--no-veri`, `--no-verif`) are blocked, as are quoted single-word
+  arguments that the shell joins (`git "push"`, `git 'push'`, `git "remote" add`, `git "commit" -n`, `"--no-verify"`). Quoted single words are unquoted before multi-word quoted strings are dropped.
+  `--no-edit`, `--no-gpg-sign` and commit messages that mention `push` or `--no-verify` stay allowed.
+- `.claude/settings.json`: deny entries `git commit*--no-v*`, `git *"push"*`, `git *'push'*`, `git *"remote"*`, `git *'remote'*`. Test: `test_settings_deny_git_flags_in_any_position`.
+
+Known limits, documented and not fixed (this is the last verification round):
+
+- Git aliases defined on the command line (`git -c alias.x='push' x`, `git -c alias.p=push p`) or by `git config alias.x ...` and then used (`git x`): the subcommand never appears under its own name.
+  `core.hooksPath` is blocked by name; alias definitions are not.
+- Other abbreviations and spellings of git options and subcommands that this hook does not enumerate (for example `--no-verify` written through a response file, an environment variable such as
+  `GIT_CONFIG_PARAMETERS`, or a subcommand built from variables).
+- The `/tmp` handling relies on `cygpath`; without it a project under the temp directory with a `/tmp`-form `HOME` is not recognised (fails open for `~/` paths only in that mismatched spelling).
+- `protect_manifest.py --check` remains the control.

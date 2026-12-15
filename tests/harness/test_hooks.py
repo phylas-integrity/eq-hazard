@@ -862,7 +862,7 @@ def _home_run(file_path: str, mode: str, shims):
     return _run(
         "protect-paths.sh",
         {"tool_input": {"file_path": file_path}},
-        project=str(ROOT),
+        project=_posix(ROOT),
         path=_jq_path(mode, shims),
         extra_env={"HOME": _posix(ROOT)},
     )
@@ -896,6 +896,37 @@ def test_protect_expands_tilde_and_blocks_variable_spellings(file_path, mode, sh
 def test_protect_tilde_ordinary_paths_still_allowed(file_path, mode, shims):
     r = _home_run(file_path, mode, shims)
     assert r.returncode == 0, (file_path, r.returncode, r.stderr)
+
+
+# Ninth verifier round: HOME and CLAUDE_PROJECT_DIR must resolve to the same place whatever the clone location. Git Bash
+# (MSYS) rewrites a forward-slash HOME under the Windows temp directory to /tmp/..., so the project here lives in pytest's
+# tmp_path (under the temp directory on Windows) and the project is given with backslashes, as Claude Code does.
+@pytest.mark.parametrize("mode", JQ_MODES)
+@pytest.mark.parametrize("home_form", ["posix", "native"])
+def test_protect_tilde_with_project_under_temp_dir(mode, home_form, shims, tmp_path):
+    home = _posix(tmp_path) if home_form == "posix" else str(tmp_path)
+    kw = dict(project=str(tmp_path), path=_jq_path(mode, shims), extra_env={"HOME": home})
+    r = _run("protect-paths.sh", {"tool_input": {"file_path": "~/phase_gates.json"}}, **kw)
+    assert r.returncode == 2, (home_form, r.returncode, r.stderr)
+    r = _run("protect-paths.sh", {"tool_input": {"file_path": "~/.claude/settings.json"}}, **kw)
+    assert r.returncode == 2, (home_form, r.returncode, r.stderr)
+
+
+@pytest.mark.parametrize("mode", JQ_MODES)
+def test_protect_tilde_home_elsewhere_is_allowed(mode, shims, tmp_path):
+    """Negative control: with HOME outside the project, ~/phase_gates.json is not a project file."""
+    home = tmp_path / "home"
+    proj = tmp_path / "proj"
+    home.mkdir()
+    proj.mkdir()
+    r = _run(
+        "protect-paths.sh",
+        {"tool_input": {"file_path": "~/phase_gates.json"}},
+        project=str(proj),
+        path=_jq_path(mode, shims),
+        extra_env={"HOME": _posix(home)},
+    )
+    assert r.returncode == 0, (r.returncode, r.stderr)
 
 
 GLOB_AND_SPLIT_ARGS = [
@@ -939,6 +970,12 @@ def test_protect_bash_blocks_glob_arguments_and_split_names(command, mode, shims
         "git commit -m 'fix the tolerance table'",
         "git commit -m 'note: -n flag in the docs'",
         "git status",
+        "git commit -m 'note: --no-verify and git push'",
+        'git commit -m "push"',
+        "git commit -m x --no-edit",
+        "git commit -m x --no-gpg-sign",
+        "git commit --amend --no-edit",
+        'git log "push"',
     ],
 )
 def test_protect_bash_eighth_round_allows_benign(command, mode, shims):
@@ -958,6 +995,22 @@ def test_protect_bash_eighth_round_allows_benign(command, mode, shims):
         "git -c a=b remote add o u",
         "git -C . push origin main",
         "git push",
+        # ninth round: unambiguous prefixes of --no-verify and quoted subcommands
+        "git commit -m x --no-verif",
+        "git commit -m x --no-veri",
+        "git commit -m x --no-ver",
+        "git commit -m x --no-ve",
+        "git commit -m x --no-v",
+        "git commit --no-v -m x",
+        "git commit -m x \"--no-verify\"",
+        'git "push"',
+        "git 'push'",
+        'git -c a=b "push" origin',
+        "git -C . 'push'",
+        'git "remote" add o u',
+        "git 'remote' 'add' o u",
+        'git "commit" -m x --no-verify',
+        'git "commit" -n',
     ],
 )
 def test_protect_bash_blocks_git_flag_position_evasions(command, mode, shims):
@@ -976,6 +1029,12 @@ def test_settings_deny_git_flags_in_any_position():
         "Bash(git -c * remote add*)",
         "Bash(git * push*)",
         "Bash(git * remote add*)",
+        # ninth round
+        "Bash(git commit*--no-v*)",
+        "Bash(git *\"push\"*)",
+        "Bash(git *'push'*)",
+        "Bash(git *\"remote\"*)",
+        "Bash(git *'remote'*)",
     ):
         assert entry in deny, entry
     assert "Bash(git commit -m *)" in cfg["permissions"]["allow"]
