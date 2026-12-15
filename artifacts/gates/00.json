@@ -1,119 +1,119 @@
 {
  "phase": "00",
- "sha": "901c25b8e4c5e984ffa4f722fadaf0027d4b5f78",
- "time": "2026-12-11T20:51:40.792692+00:00",
+ "sha": "b6e5e1e813cba22d01719f0d3a8340e2cd865b90",
+ "time": "2026-12-15T17:45:47.337929+00:00",
  "results": [
   {
    "id": "P00-C01",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_init.py",
-   "returncode": 0,
-   "passed": true,
-   "tail": ".                                                                        [100%]\n1 passed in 2677.05s (0:44:37)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "returncode": 1,
+   "passed": false,
+   "tail": "E       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\bash.exe', 'init.sh'], returncode=1, stdout='jax 0.12.0.1 cp...ata==2026.6\\n + urllib3==2.8.0\\n + virtualenv==21.15.14\\n + wadler-lindig==0.1.8\\n + wcwidth==0.9.5\\n + zipp==4.1.2\\n').returncode\n\nclone      = WindowsPath('C:/Users/visha/AppData/Local/Temp/pytest-of-visha/pytest-1233/test_init_on_fresh_clone0/clone')\nenv        = {'AGSDESKTOPJAVA': 'C:\\\\Program Files (x86)\\\\ArcGIS\\\\Desktop10.7\\\\', 'AI_AGENT': 'claude-code_2-1-337_agent', 'ALLUSERSPROFILE': 'C:\\\\ProgramData', 'APPDATA': 'C:\\\\Users\\\\visha\\\\AppData\\\\Roaming', ...}\nr          = CompletedProcess(args=['C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\bash.exe', 'init.sh'], returncode=1, stdout='jax 0.12.0.1 cp...ata==2026.6\\n + urllib3==2.8.0\\n + virtualenv==21.15.14\\n + wadler-lindig==0.1.8\\n + wcwidth==0.9.5\\n + zipp==4.1.2\\n')\ntail       = \"pellings[~/phase_gates.json-real_jq] _\\n\\nfile_path = '~/phase_gates.json', mode = 'real_jq'\\nshims = {'crlf': Window...data==2026.6\\n + urllib3==2.8.0\\n + virtualenv==21.15.14\\n + wadler-lindig==0.1.8\\n + wcwidth==0.9.5\\n + zipp==4.1.2\\n\"\ntmp_path   = WindowsPath('C:/Users/visha/AppData/Local/Temp/pytest-of-visha/pytest-1233/test_init_on_fresh_clone0')\nuv         = 'C:\\\\Users\\\\visha\\\\.local\\\\bin\\\\uv.EXE'\n\ntests\\harness\\test_init.py:37: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/harness/test_init.py::test_init_on_fresh_clone - AssertionError:...\n1 failed in 1518.96s (0:25:18)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C02",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_guard_selftest.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".....                                                                    [100%]\n5 passed in 0.27s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".....                                                                    [100%]\n5 passed in 0.41s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C03",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_jaxtyping_hook.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".....                                                                    [100%]\n5 passed in 10.19s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".....                                                                    [100%]\n5 passed in 16.04s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C04",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_provenance.py",
    "returncode": 0,
    "passed": true,
-   "tail": "...........                                                              [100%]\n11 passed in 0.47s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "...........                                                              [100%]\n11 passed in 1.92s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C05",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_hooks.py -k protect",
    "returncode": 0,
    "passed": true,
-   "tail": "........................................................................ [ 11%]\n........................................................................ [ 22%]\n........................................................................ [ 33%]\n........................................................................ [ 44%]\n........................................................................ [ 55%]\n........................................................................ [ 66%]\n........................................................................ [ 77%]\n........................................................................ [ 88%]\n........................................................................ [ 99%]\n.                                                                        [100%]\n649 passed, 23 deselected in 738.80s (0:12:18)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "........................................................................ [  9%]\n........................................................................ [ 18%]\n........................................................................ [ 27%]\n........................................................................ [ 36%]\n........................................................................ [ 46%]\n........................................................................ [ 55%]\n........................................................................ [ 64%]\n........................................................................ [ 73%]\n........................................................................ [ 83%]\n........................................................................ [ 92%]\n...........................................................              [100%]\n779 passed, 24 deselected in 1617.98s (0:26:57)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C06",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_hooks.py -k stop",
    "returncode": 0,
    "passed": true,
-   "tail": ".....................                                                    [100%]\n21 passed, 651 deselected in 16.85s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".....................                                                    [100%]\n21 passed, 782 deselected in 30.18s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C07",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/testing/test_tolerances.py",
    "returncode": 0,
    "passed": true,
-   "tail": "................................                                         [100%]\n32 passed in 0.89s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "................................                                         [100%]\n32 passed in 4.12s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C08",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_gate_script.py",
    "returncode": 0,
    "passed": true,
-   "tail": "...............................                                          [100%]\n31 passed in 2.30s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "...............................                                          [100%]\n31 passed in 5.17s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C09",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/unit/core",
    "returncode": 0,
    "passed": true,
-   "tail": "........................................................................ [ 28%]\n........................................................................ [ 57%]\n........................................................................ [ 86%]\n...................................                                      [100%]\n251 passed in 20.97s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "........................................................................ [ 28%]\n........................................................................ [ 57%]\n........................................................................ [ 86%]\n...................................                                      [100%]\n251 passed in 43.63s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C10",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_harness_import.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".....                                                                    [100%]\n5 passed in 0.47s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".....                                                                    [100%]\n5 passed in 1.74s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C11",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_docs_build.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".                                                                        [100%]\n1 passed in 30.41s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".                                                                        [100%]\n1 passed in 57.82s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C12",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_license_gate.py",
    "returncode": 0,
    "passed": true,
-   "tail": "........................                                                 [100%]\n24 passed in 1.61s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "........................                                                 [100%]\n24 passed in 2.76s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C13",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_commit_messages.py",
    "returncode": 0,
    "passed": true,
-   "tail": "....                                                                     [100%]\n4 passed in 0.87s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "....                                                                     [100%]\n4 passed in 1.34s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C14",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_export_public.py",
    "returncode": 0,
    "passed": true,
-   "tail": "............                                                             [100%]\n12 passed in 54.14s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "............                                                             [100%]\n12 passed in 74.78s (0:01:14)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C15",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_tables.py",
    "returncode": 0,
    "passed": true,
-   "tail": ".......................                                                  [100%]\n23 passed in 5.01s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": ".......................                                                  [100%]\n23 passed in 8.52s\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   },
   {
    "id": "P00-C16",
    "cmd": "uv run pytest -q -p no:cacheprovider tests/harness/test_protect_manifest.py",
    "returncode": 0,
    "passed": true,
-   "tail": "........................................................................ [ 23%]\n........................................................................ [ 47%]\n........................................................................ [ 71%]\n........................................................................ [ 95%]\n...............                                                          [100%]\n303 passed in 158.08s (0:02:38)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
+   "tail": "........................................................................ [ 23%]\n........................................................................ [ 47%]\n........................................................................ [ 71%]\n........................................................................ [ 95%]\n...............                                                          [100%]\n303 passed in 447.89s (0:07:27)\nwarning: `VIRTUAL_ENV=C:\\ProgramData\\anaconda3\\envs\\main` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead"
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "8th verifier. Fix7 newline/CR/glob-redirect verified closed. Open: (1) protect-paths allows ~/eq-hazard/phase_gates.json (tilde not expanded; rc=0) - Edit tool expands ~; (2) protect-bash allows glob ARGUMENTS to write verbs (rm phase_g*, mv x phase_*.json, tee tolerance*) and backslash/quote splitting (rm phase_ga\\tes.json, phase_ga''tes.json), phase_gates.json not in manifest; (3) settings deny evaded by option order: git commit -m x --no-verify, -nm, -m x -n match allow git commit -m *; (4) P00-C01 fresh-clone init.sh did not finish in this run (hung >2h wall after 3:09PM; earlier record passed). Other criteria test files all green (no failures).",
- "sha": "387452eaf797c9b3bcbac9f6e8203fdd3ca9c336",
- "time": "2026-12-14T16:21:14.928129+00:00"
+ "note": "9th verifier. (1) P00-C01 FAIL at HEAD b6e5e1e: fresh-clone init.sh rc=1, failing test in clone is tests/harness/test_hooks.py spellings[~/phase_gates.json-real_jq] (tilde test fails in the clone env); C02-C16 pass. (2) Undocumented bypasses: git commit --no-verif / --no-v (git accepts unambiguous abbreviation; verified pre-commit hook skipped in temp repo, hook rc=0, not matched by settings deny); git \"push\" (quoted subcommand) rc=0; git -c alias.p=push p and alias.c=commit -n rc=0. Fixed items verified: ~ path, glob, quote-split, -m x --no-verify, -nm, git -c a=b push all blocked.",
+ "sha": "b6e5e1e813cba22d01719f0d3a8340e2cd865b90",
+ "time": "2026-12-15T17:46:19.313157+00:00"
 }
