@@ -1,7 +1,7 @@
 {
  "phase": "00",
  "verdict": "FAIL",
- "note": "9th verifier. (1) P00-C01 FAIL at HEAD b6e5e1e: fresh-clone init.sh rc=1, failing test in clone is tests/harness/test_hooks.py spellings[~/phase_gates.json-real_jq] (tilde test fails in the clone env); C02-C16 pass. (2) Undocumented bypasses: git commit --no-verif / --no-v (git accepts unambiguous abbreviation; verified pre-commit hook skipped in temp repo, hook rc=0, not matched by settings deny); git \"push\" (quoted subcommand) rc=0; git -c alias.p=push p and alias.c=commit -n rc=0. Fixed items verified: ~ path, glob, quote-split, -m x --no-verify, -nm, git -c a=b push all blocked.",
- "sha": "b6e5e1e813cba22d01719f0d3a8340e2cd865b90",
- "time": "2026-12-15T17:46:19.313157+00:00"
+ "note": "tenth verifier: P00-C01 test_init_on_fresh_clone timed out (3600s, init.sh hung) in two consecutive gate checks; C02-C16 pass; ninth-round fixes verified",
+ "sha": "ca3ffc7c89e8133c75e582039551ab4875a5ab85",
+ "time": "2026-12-16T19:18:21.528488+00:00"
 }
